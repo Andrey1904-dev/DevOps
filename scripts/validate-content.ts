@@ -1,0 +1,28 @@
+import { readFileSync } from "node:fs";
+import lessons from "../content/lessons/index.json";
+import skills from "../content/curriculum/skills.json";
+import { validateLessons } from "../packages/content-engine";
+const issues = validateLessons(lessons, skills, ["navigation-files"]);
+for (const lesson of lessons) {
+  try {
+    const body = readFileSync(lesson.markdownPath, "utf8");
+    for (const block of lesson.contentBlocks) {
+      if (!body.includes(`## ${block.title}\n\n${block.body}`))
+        issues.push({
+          lessonId: lesson.id,
+          message: `Markdown/JSON расходятся: ${block.id}`,
+        });
+    }
+    if (body.trim().length < 100)
+      issues.push({ lessonId: lesson.id, message: "Пустой Markdown-файл" });
+  } catch {
+    issues.push({ lessonId: lesson.id, message: "Markdown-файл отсутствует" });
+  }
+}
+if (issues.length) {
+  console.error(issues);
+  process.exitCode = 1;
+} else
+  console.log(
+    `Контент: ${lessons.length} урока, структура и зависимости корректны.`,
+  );

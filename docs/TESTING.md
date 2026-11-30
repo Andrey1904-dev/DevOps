@@ -1,0 +1,22 @@
+# Проверки
+## Команды
+- npm run lint: ESLint + typescript-eslint; ошибки не отключать ради сборки.
+- npm run typecheck: strict TS web/packages/scripts/agent/tests.
+- npm test: Vitest domain/content/storage/security и RTL учебный сценарий.
+- npm run validate-content: JSON/Zod, уникальность, ссылки, DAG, Markdown existence; ошибки exit1.
+- npm run build: TS, Vite production и versioned offline shell.
+- npm run test:lab: настоящие Docker и HTTP integrations, образ предварительно собрать.
+- npm run test:e2e: Playwright Chromium/WebKit, workflow первого урока/идемпотентность/reload/review/notes, widths320..1440, axe serious/critical и screenshots.
+- npm audit --audit-level=high: известные advisories текущих зависимостей.
+
+## Что реально проверялось
+Vitest прошёл initial21, затем31 тест; после образовательных исправлений запуск повторяется, окончательный результат в PROGRESS. RTL в jsdom проверяет DOM события и реальные Dexie APIs через fake-indexeddb, не браузерный layout. Storage tests проверяют roundtrip, атомарный отказ при конфликте, schema rejection, review merge и сохранение локальных настроек.
+Docker image build и integration выполнены на Linux: initial fail/wrong fail/correct pass/reset fail/alternative pass, docker inspect ограничения. HTTP: pair/session/host/origin/reused code/lockout/missing container vs failed checker. Это настоящие компоненты, не mock backend.
+
+## Ограничения
+Managed sites-preview дважды завершился `relay could not open browser port 4173`; browser QA, screenshots, Lighthouse, iOS offline и install не выполнены. Playwright tests подготовлены для CI/доступного preview, не объявляются пройденными. В текущей среде не запускается обходной preview.
+Нет Supabase, поэтому Auth/RLS двумя пользователями/cloud sync/Postgres restore не проверены. Нет физического Mac M4/iPhone. Linux Docker подтверждает checker/security, не полную Apple/Safari совместимость. Полный release gate пока открыт.
+
+CI workflow подготовлен, удалённый GitHub запуск отсутствует: remote не задан. Отчёты сохраняются workflow после реального запуска. Будущая проверка production SW должна использовать production-serving environment, так как dev SW не регистрирует.
+
+Финальный результат этой сессии: 35/35 tests, lint/typecheck/content/build и реальные Docker/HTTP integration PASS. Gitleaks8.24.2 directory scan не нашёл утечек; npm audit — 0 advisories. Эти проверки не закрывают browser/release gate.

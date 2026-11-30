@@ -1,0 +1,12 @@
+# Известные ограничения
+- Полный продукт и первый учебный релиз не завершены. Только 3 эталонных урока; ещё не ~20 и не полный карьерный маршрут.
+- Browser preview relay недоступен: Chromium/WebKit, реальные screenshots, контрастность и physical Mac/iPhone не проверены. Подготовленные E2E не означают успешный прогон.
+- Supabase Auth/RLS/cloud sync/offline queue отсутствуют; UI явно local-only.
+- Нет PTY/xterm, VM/Compose, доказательств из агента в PWA, mastery/exam engine. Одна Docker lab доступна отдельно после изучения будущих команд, не назначается первому ученику.
+- Campaign/skills/career показывают фактический начальный статус и план. Нет вакансий/откликов/резюме/экзаменов/advanced analytics/Telegram.
+- Planner задаёт 2/2 и время, но не адаптирует уроки/отпуск/перерывы автоматически. Review пока без дневного лимита.
+- PWA shell/cache создан, но actual offline/browser update flow и install iOS не проверены; SVG icon может требовать PNG/apple-touch icons для полного iOS UX.
+- Markdown-файлы и JSON contentBlocks дублируют текст. Текст блоков проверяется на точное совпадение валидатором; нужен единый compilation pipeline для полного устранения дублирования метаданных.
+- MASTER_SPEC.md — исполнимая выжимка, не дословные 54 исходных раздела. Полное исходное сообщение приоритетно.
+- Большой initial JS требует измерения после lazy Markdown split; Lighthouse не запускался, показатели не заявляются.
+- Нет GitHub remote/repository/production. CI файлы подготовлены, remote checks ещё не выполнялись.

@@ -1,0 +1,12 @@
+{
+  "id":"navigation-files","version":"1.0.0","skillIds":["linux-files"],"environment":"container","architecture":["arm64","amd64"],
+  "initialState":"Пустой /workspace; непривилегированный пользователь uid 1000",
+  "resources":{"cpu":0.5,"memoryMiB":128,"pids":32,"workspaceMiB":16,"ttlMinutes":30},
+  "task":"Создайте в /workspace каталог reports и обычный файл reports/status.txt с единственной строкой NEXUS ready. Проверьте результат чтением файла.",
+  "prerequisites":["Linux: навигация, mkdir, printf, перенаправление и cat"],
+  "hints":["Сначала определите текущий каталог и требуемую структуру.","Каталог должен существовать раньше файла внутри него.","mkdir создаёт каталог, printf и перенаправление записывают строку, cat читает файл.","В /workspace: mkdir reports; printf 'NEXUS ready\\n' > reports/status.txt; cat reports/status.txt"],
+  "successCriteria":["reports — каталог","status.txt — обычный файл, не symlink","содержимое NEXUS ready с допустимым завершающим переводом строки"],
+  "checkScript":"check.sh","resetScript":"reset.sh",
+  "referenceSolution":"mkdir -p /workspace/reports; printf 'NEXUS ready\\n' > /workspace/reports/status.txt",
+  "safeShutdown":"Завершите shell командой exit. Нажмите Завершить в локальном агенте; контейнер и временные данные будут удалены."
+}

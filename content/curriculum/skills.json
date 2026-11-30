@@ -1,0 +1,21 @@
+[
+  {
+    "id": "it-system-model",
+    "title": "Состав IT-системы",
+    "prerequisites": []
+  },
+  {
+    "id": "engineering-roles",
+    "title": "Инженерные роли и ответственность",
+    "prerequisites": [
+      "it-system-model"
+    ]
+  },
+  {
+    "id": "computer-components",
+    "title": "Компоненты компьютера",
+    "prerequisites": [
+      "it-system-model"
+    ]
+  }
+]
