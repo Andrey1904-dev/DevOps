@@ -141,7 +141,7 @@ const settingSchema = z.union([
 const eventSchema = z
   .object({
     id,
-    type: z.literal("quiz-submitted"),
+    type: z.enum(["quiz-submitted","lab-checked"]),
     lessonId: id,
     assessmentId: id,
     occurredAt: instant,

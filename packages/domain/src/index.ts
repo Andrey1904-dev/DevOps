@@ -1,7 +1,7 @@
 /** Personal learning evidence is not an independent certification. */
 export interface LearningEvent {
   id: string;
-  type: "quiz-submitted";
+  type: "quiz-submitted" | "lab-checked";
   lessonId: string;
   assessmentId: string;
   occurredAt: string;
@@ -13,6 +13,11 @@ export interface LearningEvent {
   selectedOptionIds?: string[];
 }
 
+export const labLessons = {
+  "navigation-files": "linux-navigation",
+  "first-day-files": "first-day-finale",
+  "gennady-legacy": "gennady-legacy",
+} as const;
 export const XP_REWARDS = Object.freeze({ theory: 10 });
 export const REVIEW_INTERVALS = [1, 3, 7, 14, 30, 60] as const;
 export const DEFAULT_TIMEZONE = "Asia/Yekaterinburg";
@@ -74,7 +79,13 @@ export function validateEvent(event: LearningEvent): void {
     typeof event !== "object" ||
     typeof event.id !== "string" ||
     !event.id.trim() ||
-    event.type !== "quiz-submitted" ||
+    (event.type !== "quiz-submitted" &&
+      !(
+        event.type === "lab-checked" &&
+        Object.hasOwn(labLessons, event.assessmentId) &&
+        labLessons[event.assessmentId as keyof typeof labLessons] ===
+          event.lessonId
+      )) ||
     typeof event.lessonId !== "string" ||
     !event.lessonId.trim() ||
     typeof event.assessmentId !== "string" ||
@@ -109,6 +120,7 @@ export function validateEvent(event: LearningEvent): void {
 }
 
 export interface LearningProgress {
+  practicalLessonIds: string[];
   xp: number;
   level: number;
   completedLessonIds: string[];
@@ -122,17 +134,27 @@ export function deriveProgress(
   requirements?: Readonly<Record<string, readonly string[]>>,
 ): LearningProgress {
   const attempts = mergeEvents([], events);
+  const practical = new Set<string>();
   const theory = new Set<string>();
   const independent = new Set<string>();
   for (const attempt of attempts) {
     if (!attempt.correct) continue;
+    if (attempt.type === "lab-checked") {
+      practical.add(attempt.lessonId);
+      continue;
+    }
     theory.add(attempt.lessonId);
     // This means only an independently passed theory check, never confirmed practical mastery.
     if (attempt.hintLevel === 0 && !attempt.usedAI)
       independent.add(attempt.lessonId);
   }
   // One award per stable lesson ID: reload, repeated attempts, and content revisions cannot farm XP.
-  const xp = theory.size * XP_REWARDS.theory;
+  const xp =
+    theory.size * XP_REWARDS.theory +
+    [...practical].reduce(
+      (total, id) => total + (id === "gennady-legacy" ? 100 : 40),
+      0,
+    );
   if (requirements) {
     for (const lessonId of [...theory]) {
       const required = requirements[lessonId];
@@ -166,6 +188,7 @@ export function deriveProgress(
     }
   }
   return {
+    practicalLessonIds: [...practical],
     xp,
     level: levelForXP(xp),
     completedLessonIds: [...theory],

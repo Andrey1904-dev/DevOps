@@ -1,3 +1,4 @@
+import WebSocket from "ws";
 import { spawn, execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { get } from "node:http";
@@ -162,6 +163,24 @@ try {
     "-c",
     "cd /workspace/academy/handoff; printf 'NEXUS ready\\n' > active/status.txt; cp active/status.txt backup/status.txt; mv notes.txt archive/notes.txt; rm obsolete.txt",
   ]);
+  const checkBoss = async () =>
+    (
+      await (
+        await request("/boss", session.token, ORIGIN, {
+          ...firstDay,
+          reason: "same",
+        })
+      ).json()
+    ).passed;
+  assert.equal(await checkBoss(), false);
+  await promisify(execFile)("docker", [
+    "exec",
+    "devops-academy-first-day",
+    "sh",
+    "-c",
+    "mkdir -p handover/backup && cp legacy/active/server.conf handover && cp handover/server.conf handover/backup",
+  ]);
+  assert.equal(await checkBoss(), true);
   const firstDayPositive = await request(
     "/check",
     session.token,
@@ -208,6 +227,28 @@ try {
   assert.equal(unavailableBody.status, "execution-error");
   assert.equal("passed" in unavailableBody, false);
   assert.equal((await request("/start", session.token)).status, 200);
+  const terminal = new WebSocket(
+    ORIGIN.replace("http:", "ws:") + "/terminal/navigation-files",
+    ["academy", session.token],
+    { origin: ORIGIN },
+  );
+  await new Promise<void>((resolve, reject) => {
+    const timeout = setTimeout(() => {
+      terminal.terminate();
+      reject(new Error("PTY timeout"));
+    }, 10000);
+    let output = "";
+    terminal.on("error", reject);
+    terminal.on("open", () => terminal.send("id -u; uname -m\n"));
+    terminal.on("message", (chunk) => {
+      output += chunk.toString();
+      if (/1000\r?\naarch64|1000\r?\nx86_64/.test(output)) {
+        clearTimeout(timeout);
+        terminal.close();
+        resolve();
+      }
+    });
+  });
   const negative = await request("/check", session.token);
   assert.equal(negative.status, 200);
   const negativeBody = (await negative.json()) as {

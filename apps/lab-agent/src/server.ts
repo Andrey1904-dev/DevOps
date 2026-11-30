@@ -1,3 +1,7 @@
+import { attachTerminal } from "./terminal.ts";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+const requireAsset = createRequire(import.meta.url);
 import { createServer, type IncomingMessage } from "node:http";
 import { randomBytes, randomInt } from "node:crypto";
 import { execFile } from "node:child_process";
@@ -52,13 +56,13 @@ async function body(req: IncomingMessage): Promise<Record<string, unknown>> {
     unknown
   >;
 }
-const page = `<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>DevOps Academy · локальная лаборатория</title><style>body{font:18px system-ui;max-width:760px;margin:40px auto;padding:20px;background:#111a18;color:#e7eee8}button,input,select{font:inherit;padding:12px;margin:5px;max-width:100%;box-sizing:border-box}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#22302a;padding:20px}button{cursor:pointer}label{display:block}p{line-height:1.6}</style><h1>Локальная Linux-лаборатория</h1><p>Реальный изолированный контейнер. Отдельный локальный интерфейс. Встроенного терминала пока нет: команды выполняются вручную в Terminal на Mac. Нужны уроки навигации, создания, копирования, перемещения, чтения и безопасного удаления файлов.</p><label>Лаборатория <select id="lab"><option value="navigation-files">Навигация и первый файл</option><option value="first-day-files">Итоговая миссия: передача смены</option></select></label><p id="task"></p><label>Код из окна запуска агента <input id="code" inputmode="numeric" autocomplete="off"></label><button id="pair">Подключить на 15 минут</button><div id="controls" hidden><button data-action="start">Создать лабораторию</button><button data-action="check">Проверить результат</button><button data-action="reset">Сбросить мои учебные файлы</button><button data-action="stop">Завершить и удалить лабораторию</button><button id="export">Скачать последнюю проверку</button><p>После запуска откройте Terminal и выполните:</p><pre id="terminal"></pre><p>Команда exit закрывает shell. Сброс и завершение удаляют временные данные выбранной лаборатории. Домашние файлы Mac не подключены. Контейнер удаляется через 30 минут при работающем агенте.</p></div><button id="health">Диагностика Docker</button><pre id="result" role="status">Агент слушает только 127.0.0.1. Код сопряжения действует 5 минут.</pre><script>let token='',last=null;const out=document.querySelector('#result'),select=document.querySelector('#lab');const tasks={'navigation-files':'Создайте в /workspace каталог reports и файл reports/status.txt со строкой NEXUS ready.','first-day-files':'Перейдите в /workspace/academy/handoff. Прочитайте notes.txt и keep.txt. Создайте active/status.txt со строкой NEXUS ready и переводом строки; скопируйте в backup/status.txt; переместите notes.txt в archive/notes.txt; прочитайте результат; удалите только obsolete.txt; сохраните keep.txt. Проверяется состояние файлов, сам факт чтения cat требует вашего объяснения.'};const containers={'navigation-files':'devops-academy-navigation','first-day-files':'devops-academy-first-day'};function selected(){last=null;document.querySelector('#task').textContent=tasks[select.value];document.querySelector('#terminal').textContent='docker exec -it '+containers[select.value]+' bash';}select.onchange=selected;selected();async function call(action,data={}){try{const r=await fetch('/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-Academy-Session':token},body:JSON.stringify({...data,labId:select.value})});const v=await r.json();out.textContent=JSON.stringify(v,null,2);if(v.token){token=v.token;document.querySelector('#controls').hidden=false;document.querySelector('#pair').disabled=true;}if(action==='check')last=r.ok?v:null;if(action==='reset'||action==='start'||action==='stop')last=null;return v}catch(e){out.textContent='Ошибка соединения с локальным агентом: '+e.message;}}document.querySelector('#pair').onclick=()=>call('pair',{code:document.querySelector('#code').value});document.querySelector('#health').onclick=()=>call('health');document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{if((b.dataset.action==='reset'||b.dataset.action==='stop')&&!confirm('Удалить временные данные выбранной лаборатории?'))return;call(b.dataset.action)});document.querySelector('#export').onclick=()=>{if(!last){out.textContent='Сначала выполните проверку';return}const url=URL.createObjectURL(new Blob([JSON.stringify(last,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='academy-lab-result.json';a.click();URL.revokeObjectURL(url)};</script></html>`;
+const page = `<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="/xterm.css"><script src="/xterm.js"></script><title>DevOps Academy · локальная лаборатория</title><style>body{font:18px system-ui;max-width:760px;margin:40px auto;padding:20px;background:#111a18;color:#e7eee8}button,input,select{font:inherit;padding:12px;margin:5px;max-width:100%;box-sizing:border-box}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#22302a;padding:20px}button{cursor:pointer}label{display:block}p{line-height:1.6}</style><h1>Локальная Linux-лаборатория</h1><p>Реальный изолированный контейнер. Отдельный локальный интерфейс. После создания контейнера подключи терминал. Нужны уроки навигации, создания, копирования, перемещения, чтения и безопасного удаления файлов.</p><label>Лаборатория <select id="lab"><option value="navigation-files">Навигация и первый файл</option><option value="first-day-files">Итоговая миссия: передача смены</option></select></label><details id="boss" hidden><summary>Босс · Геннадий уволился</summary><p>После передачи первой смены найди в /workspace/legacy две конфигурации. Открой каждую и выбери конфигурацию с большей revision. Сохрани её в /workspace/handover/server.conf и создай независимую копию в handover/backup/server.conf. Оставь исходники целыми.</p><label>Если рабочий файл повреждён, как поможет жёсткая ссылка на него?<select id="reason"><option value="">Выбери объяснение</option><option value="same">Оба имени указывают на одни данные, нужна отдельная копия</option><option value="restore">Второе имя хранит прежнюю версию</option></select></label><button id="bosscheck">Проверить босс-миссию</button></details><p id="task"></p><label>Код из окна запуска агента <input id="code" inputmode="numeric" autocomplete="off"></label><button id="pair">Подключить на 15 минут</button><div id="controls" hidden><button data-action="start">Создать лабораторию</button><button data-action="check">Проверить результат</button><button data-action="reset">Сбросить мои учебные файлы</button><button data-action="stop">Завершить и удалить лабораторию</button><button id="export">Скачать последнюю проверку</button><button id="connect">Подключить терминал</button><div id="console"></div><p>Команда для отдельного окна Terminal</p><pre id="terminal"></pre><p>Команда exit закрывает shell. Сброс и завершение удаляют временные данные выбранной лаборатории. Домашние файлы Mac не подключены. Контейнер удаляется через 30 минут при работающем агенте.</p></div><button id="health">Диагностика Docker</button><pre id="result" role="status">Агент слушает только 127.0.0.1. Код сопряжения действует 5 минут.</pre><script>let token='',last=null;const out=document.querySelector('#result'),select=document.querySelector('#lab');const tasks={'navigation-files':'Создайте в /workspace каталог reports и файл reports/status.txt со строкой NEXUS ready.','first-day-files':'Перейдите в /workspace/academy/handoff. Прочитайте notes.txt и keep.txt. Создайте active/status.txt со строкой NEXUS ready и переводом строки; скопируйте в backup/status.txt; переместите notes.txt в archive/notes.txt; прочитайте результат; удалите только obsolete.txt; сохраните keep.txt. Проверяется состояние файлов, сам факт чтения cat требует вашего объяснения.'};const containers={'navigation-files':'devops-academy-navigation','first-day-files':'devops-academy-first-day'};document.querySelector('#bosscheck').onclick=()=>call('boss',{reason:document.querySelector('#reason').value});function selected(){document.querySelector('#boss').hidden=select.value!=='first-day-files';last=null;document.querySelector('#task').textContent=tasks[select.value];document.querySelector('#terminal').textContent='docker exec -it '+containers[select.value]+' bash';}let socket,term;function disconnect(){socket?.close();term?.dispose();socket=null;term=null}select.onchange=()=>{disconnect();selected()};document.querySelector('#connect').onclick=()=>{disconnect();const t=new Terminal({cols:80,rows:24});term=t;t.open(document.querySelector('#console'));const w=new WebSocket('ws://'+location.host+'/terminal/'+select.value,['academy',token]);socket=w;w.binaryType='arraybuffer';w.onopen=()=>t.focus();w.onmessage=e=>t.write(new Uint8Array(e.data));w.onclose=()=>{if(term===t)t.writeln('Терминал отключён')};t.onData(d=>{if(w.readyState===1)w.send(d)})};selected();async function call(action,data={}){try{const r=await fetch('/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-Academy-Session':token},body:JSON.stringify({...data,labId:select.value})});const v=await r.json();out.textContent=JSON.stringify(v,null,2);if(v.token){token=v.token;document.querySelector('#controls').hidden=false;document.querySelector('#pair').disabled=true;}if(action==='check'||action==='boss')last=r.ok?v:null;if(action==='reset'||action==='start'||action==='stop')last=null;return v}catch(e){out.textContent='Ошибка соединения с локальным агентом: '+e.message;}}document.querySelector('#pair').onclick=()=>call('pair',{code:document.querySelector('#code').value});document.querySelector('#health').onclick=()=>call('health');document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{if((b.dataset.action==='reset'||b.dataset.action==='stop')&&!confirm('Удалить временные данные выбранной лаборатории?'))return;call(b.dataset.action)});document.querySelector('#export').onclick=()=>{if(!last){out.textContent='Сначала выполните проверку';return}const url=URL.createObjectURL(new Blob([JSON.stringify(last,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='academy-lab-result.json';a.click();URL.revokeObjectURL(url)};</script></html>`;
 const server = createServer(async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader(
     "Content-Security-Policy",
-    "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'",
+    "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' ws://127.0.0.1:4318; base-uri 'none'; frame-ancestors 'none'",
   );
   const json = (status: number, value: unknown) => {
     res.writeHead(status, {
@@ -68,6 +72,21 @@ const server = createServer(async (req, res) => {
   };
   if (!allowedRequest(req.headers.host, req.headers.origin))
     return json(403, { error: "Недопустимые Host или Origin" });
+  if (
+    req.method === "GET" &&
+    (req.url === "/xterm.js" || req.url === "/xterm.css")
+  ) {
+    const css = req.url.endsWith(".css");
+    res.setHeader("Content-Type", css ? "text/css" : "application/javascript");
+    res.end(
+      readFileSync(
+        css
+          ? requireAsset.resolve("@xterm/xterm/css/xterm.css")
+          : requireAsset.resolve("@xterm/xterm"),
+      ),
+    );
+    return;
+  }
   if (req.url === "/" && req.method === "GET") {
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
     res.end(page);
@@ -171,16 +190,26 @@ const server = createServer(async (req, res) => {
           terminal: "docker exec -it " + lab.container + " bash",
         });
       }
-      if (req.url === "/check") {
+      if (req.url === "/check" || req.url === "/boss") {
+        const boss = req.url === "/boss";
+        if (boss && lab.id !== "first-day-files")
+          return json(400, { error: "Выбери лабораторию передачи смены" });
         try {
           await ownedContainer(lab);
           let passed = false;
           let output = "";
           try {
             output = (
-              await docker(["exec", lab.container, "/opt/academy/check.sh"])
+              await docker([
+                "exec",
+                lab.container,
+                boss ? "/opt/academy/boss.sh" : "/opt/academy/check.sh",
+              ])
             ).stdout;
-            passed = true;
+            passed = !boss || data.reason === "same";
+            if (!passed)
+              output =
+                "Объясни, почему резервная копия должна быть независимой";
           } catch (error) {
             const feedback = checkerFailure(error);
             if (!feedback) throw error;
@@ -188,7 +217,7 @@ const server = createServer(async (req, res) => {
           }
           return json(200, {
             schemaVersion: 1,
-            labId: lab.id,
+            labId: boss ? "gennady-legacy" : lab.id,
             labVersion: lab.version,
             source: "personal-local-agent",
             independentCertification: false,
@@ -265,6 +294,27 @@ for (const lab of Object.values(LABS)) {
     /* No owned lab exists, a foreign name is protected, or Docker is unavailable. */
   }
 }
+attachTerminal(
+  server,
+  (token) => (sessionValid(token, session) ? session!.expires : 0),
+  async (id) => {
+    const lab = getLab(id);
+    const result = await docker([
+      "inspect",
+      "--format",
+      '{{.Id}} {{index .Config.Labels "devops-academy.lab"}}',
+      lab.container,
+    ]);
+    const [container, owner] = result.stdout.trim().split(" ");
+    if (
+      owner !== id ||
+      !/^[0-9a-f]{64}$/.test(container) ||
+      (expirations.get(id) ?? 0) <= Date.now()
+    )
+      throw new Error("Лаборатория недоступна");
+    return container;
+  },
+);
 server.listen(PORT, "127.0.0.1", () =>
   console.log(
     `DevOps Academy: ${ORIGIN}\nЛокальный код сопряжения (5 минут): ${pairingCode}\nНе передавайте код другим приложениям. Срок лаборатории 30 минут. Данные временные.`,

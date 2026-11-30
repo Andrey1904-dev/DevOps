@@ -49,6 +49,8 @@ import {
   Activity,
   Bookmark,
 } from "lucide-react";
+import LabEvidence from "./LabEvidence";
+const CloudBackup = lazy(()=>import("./CloudBackup"));
 const Markdown = lazy(() => import("./Markdown"));
 import { MissionBrief, PersonalizedExplanation } from "./MissionBrief";
 import Tickets from "./Tickets";
@@ -1386,7 +1388,7 @@ function Skills() {
                 Теория:{" "}
                 {p.theoryLessonIds.includes(l.id) ? "проверена" : "предстоит"}
               </li>
-              <li>Самостоятельная практика: предстоит</li>
+              <li>Практика в Docker: {p.practicalLessonIds.includes(l.id) ? "проверена агентом" : "предстоит"}</li>
               <li>Объективная и отложенная проверки: предстоят</li>
             </ul>
             <Link to={`/lesson/${l.id}`} className="text-button">
@@ -1511,6 +1513,7 @@ function Review() {
   );
 }
 function Labs() {
+  const progress=useProgress();
   return (
     <>
       <PageHeading
@@ -1525,9 +1528,7 @@ function Labs() {
         <span className="badge">ЛОКАЛЬНЫЙ LINUX · DOCKER</span>
         <h2>Подготовьте рабочее место</h2>
         <p>
-          Облачное приложение не подключено к локальному агенту. Терминал
-          появится после настройки реального окружения; сейчас команды здесь не
-          исполняются.
+          Создай лабораторию в локальном агенте и подключи терминал. Команды выполняются внутри выбранного контейнера.
         </p>
         <div className="requirements">
           <div>
@@ -1552,11 +1553,8 @@ function Labs() {
           Диагностика агента покажет доступность Docker. Инструкция находится в
           docs/LABORATORIES.md.
         </p>
-        <small className="muted">
-          На iPhone доступны теория, тесты и повторения. Docker-лаборатории
-          требуют компьютера.
-        </small>
-      </div>
+        <a href="http://127.0.0.1:4318" target="_blank" rel="noreferrer">Открыть терминал и задание</a>
+      </div><section className="panel"><h2>Босс · Геннадий уволился</h2><p>{progress.practicalLessonIds.includes("gennady-legacy") ? "Миссия пройдена · 100 XP" : "Открой лабораторию передачи смены. Найди актуальную конфигурацию, подготовь независимую копию и объясни выбор."}</p></section><LabEvidence/>
     </>
   );
 }
@@ -1696,6 +1694,7 @@ function SettingsPage() {
         text="Ваши данные сохраняются локально в этом браузере. Управляйте ими осознанно."
       />
       <div className="settings-grid">
+        <Suspense fallback={null}><CloudBackup /></Suspense>
         <PersonalizationSettings value={settings.personalization} />
         <section className="panel form-panel">
           <h2>Профиль ученика</h2>

@@ -136,3 +136,18 @@ test("personalization survives reload and keeps hints across equivalent contexts
     page.getByRole("heading", { name: "Подсказки · 1 / 4" }),
   ).toBeVisible();
 });
+
+test("lab evidence survives reload, grants practical credit once and leaves theory untouched", async ({page})=>{
+  await page.goto("/labs");
+  const result={schemaVersion:1,source:"personal-local-agent",independentCertification:false,status:"checked",labVersion:"1.0.0",labId:"navigation-files",checkedAt:new Date().toISOString(),passed:true};
+  for(const digit of ["a","b"]){
+    await page.locator("input[type=file]").setInputFiles({name:"result.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({...result,attemptId:digit.repeat(32)}))});
+    await expect(page.getByRole("status")).toContainText("Практика зачтена");
+    await page.reload();
+  }
+  await page.goto("/");
+  await expect(page.getByText("40 / 100 XP",{exact:true})).toBeVisible();
+  await expect(page.getByText(`0 / ${lessons.length}`,{exact:true})).toBeVisible();
+  await page.goto("/skills");
+  await expect(page.getByText("Практика в Docker: проверена агентом")).toHaveCount(1);
+});
