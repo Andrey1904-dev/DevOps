@@ -50,6 +50,18 @@ import {
   Bookmark,
 } from "lucide-react";
 const Markdown = lazy(() => import("./Markdown"));
+import { MissionBrief, PersonalizedExplanation } from "./MissionBrief";
+import PersonalizationSettings from "./PersonalizationSettings";
+import missionData from "../../../content/personalization/missions.json";
+import {
+  selectVariant,
+  checkMissionAnswer,
+  type Mission,
+} from "../../../packages/content-engine/personalization";
+import {
+  parsePersonalization,
+  humorLine,
+} from "../../../packages/domain/src/personalization";
 import rawLessons from "../../../content/lessons/index.json";
 import {
   deriveProgress,
@@ -281,6 +293,7 @@ function Dashboard() {
     lessons.find((l) => !p.theoryLessonIds.includes(l.id)) || lessons[0];
   const schedule = (settings.schedule as StudySchedule) || defaultSchedule;
   const today = dayPlan(new Date().toISOString(), schedule);
+  const profile = parsePersonalization(settings.personalization);
   return (
     <>
       <div className="page-intro">
@@ -293,8 +306,9 @@ function Dashboard() {
             <span className="heading-dot">.</span>
           </h1>
           <p>
-            Разбирайтесь в технологиях. Практикуйтесь. Становитесь
-            самостоятельнее.
+            {profile.storyDensity === "none"
+              ? "Разбирайтесь в технологиях. Практикуйтесь. Становитесь самостоятельнее."
+              : humorLine(profile, "intro")}
           </p>
         </div>
         <div className="date-label">
@@ -684,6 +698,23 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
   const [prompt, setPrompt] = useState("");
   const [bookmarked, setBookmarked] = useState(false);
   const task = lesson.practiceTasks[0];
+  const { data: settings } = useSettings();
+  const profile = parsePersonalization(settings.personalization);
+  const mission = missionData.find((m) => m.taskId === task.id) as Mission;
+  const [variantOffset, setVariantOffset] = useState(0);
+  const baseVariant = selectVariant(mission, profile, lessons.indexOf(lesson));
+  const variant =
+    mission.variants[
+      (mission.variants.findIndex((v) => v.id === baseVariant.id) +
+        variantOffset) %
+        mission.variants.length
+    ]!;
+  useEffect(() => {
+    setSelected([]);
+    setResult(null);
+    setPrompt("");
+  }, [variant.id]);
+
   const p = useProgress();
   useEffect(() => {
     db.settings
@@ -727,14 +758,13 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
     if (!selected.length || saving) return;
     setSaving(true);
     setError("");
-    const correct =
-      [...selected].sort().join("|") ===
-      [...task.correctOptionIds].sort().join("|");
+    const correct = checkMissionAnswer(lesson, mission, variant.id, selected);
     const event: LearningEvent = {
       id: crypto.randomUUID(),
       type: "quiz-submitted",
       lessonId: lesson.id,
       assessmentId: task.id,
+      variantId: variant.id,
       lessonVersion: lesson.version,
       selectedOptionIds: [...selected],
       occurredAt: new Date().toISOString(),
@@ -776,7 +806,7 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
   }
   function makePrompt() {
     setPrompt(
-      `Ты наставник DevOps Academy. Я абсолютный новичок. Тема: ${lesson.title}. Теория проверена по ${p.theoryLessonIds.length} темам, практические компетенции ещё не подтверждены. Задание: ${task.prompt}. Моя попытка: ${selected.map((s) => task.options.find((o) => o.id === s)?.text).join("; ") || "Ещё не сформулирована"}. Ошибка: ${result === false ? "Ответ не прошёл проверку" : "Не указана"}. Максимальная подсказка: ${hint}. Помоги разобраться вопросами, не выдавай готовое решение. Объясни новые термины. После разбора предложи альтернативную задачу.`,
+      `Ты наставник DevOps Academy. Я абсолютный новичок. Тема: ${lesson.title}. Теория проверена по ${p.theoryLessonIds.length} темам, практические компетенции ещё не подтверждены. Задание (${variant.organization}, вариант ${variant.id}): ${variant.prompt}. Моя попытка: ${selected.map((s) => task.options.find((o) => o.id === s)?.text).join("; ") || "Ещё не сформулирована"}. Ошибка: ${result === false ? "Ответ не прошёл проверку" : "Не указана"}. Максимальная подсказка: ${hint}. Помоги разобраться вопросами, не выдавай готовое решение. Объясни новые термины. После разбора предложи альтернативную задачу того же уровня. Тон: ${profile.humor}; ненормативная лексика: ${profile.allowProfanity ? "разрешена" : "запрещена"}. Никаких сюжетных спойлеров GTA VI, унижения ученика или невыученных команд.`,
     );
   }
   return (
@@ -839,6 +869,16 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
         <article className="reading panel">
           {tab === "theory" ? (
             <>
+              <MissionBrief
+                mission={mission}
+                variant={variant}
+                profile={profile}
+                compact
+              />
+              <PersonalizedExplanation
+                lessonId={lesson.id}
+                style={profile.explanationStyle}
+              />
               <div className="objective">
                 <Target size={23} />
                 <div>
@@ -916,8 +956,24 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
             </>
           ) : tab === "practice" ? (
             <>
+              <MissionBrief
+                mission={mission}
+                variant={variant}
+                profile={profile}
+              />
+              <button
+                className="text-button"
+                disabled={saving}
+                onClick={() => setVariantOffset((i) => i + 1)}
+              >
+                Другой рабочий контекст
+              </button>
+              <p className="muted">
+                Контекст меняется. Проверка, сложность и учёт подсказок общие;
+                повторной награды за тему нет.
+              </p>
               <span className="label">АКТИВНАЯ ПРОВЕРКА</span>
-              <h2>{task.prompt}</h2>
+              <h2>{variant.prompt}</h2>
               <p className="muted">
                 {task.correctOptionIds.length > 1
                   ? "Выберите все верные варианты."
@@ -977,6 +1033,9 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
                       ? "Понимание темы проверено"
                       : "Пока не получилось — разберёмся"}
                   </strong>
+                  <p className="mentor-quip">
+                    {humorLine(profile, result ? "success" : "retry")}
+                  </p>
                   <p>
                     {result || hint === 4
                       ? task.explanation
@@ -1141,25 +1200,51 @@ function Campaign() {
   const p = useProgress();
   const stages = [
     [
-      "Введение и фундамент",
+      "Первый рабочий день",
       "Разобраться в IT и устройстве компьютера",
       "3 урока доступны",
     ],
-    ["Linux", "Файлы, процессы, пользователи и диагностика", "В разработке"],
-    ["Сети", "От IP-адреса до поиска причины неисправности", "Запланировано"],
     [
-      "Системное администрирование",
-      "Linux, Windows, AD и поддержка пользователей",
+      "Наследство Геннадия",
+      "Linux: файлы, процессы, пользователи и диагностика",
+      "В разработке",
+    ],
+    [
+      "Интернет опять сломался",
+      "Сети: от IP-адреса до поиска причины неисправности",
       "Запланировано",
     ],
-    ["Автоматизация", "Git, Bash, Python и API", "Запланировано"],
-    ["Junior DevOps", "Контейнеры, доставка и конфигурация", "Запланировано"],
     [
-      "DevOps Engineer",
-      "Kubernetes, инфраструктура и надёжность",
+      "Администратор без права на панику",
+      "Системное администрирование: Linux, Windows, AD и поддержка пользователей",
       "Запланировано",
     ],
-    ["DevSecOps", "Безопасность на всём жизненном цикле", "Запланировано"],
+    ["Хватит делать это вручную", "Git, Bash, Python и API", "Запланировано"],
+    [
+      "На моём компьютере работает",
+      "Docker: контейнеры и воспроизводимые окружения",
+      "Запланировано",
+    ],
+    [
+      "Деплой в пятницу",
+      "CI/CD, Ansible, deployment и rollback",
+      "Запланировано",
+    ],
+    [
+      "Production горит",
+      "DevOps Engineer: Kubernetes, инфраструктура и надёжность",
+      "Запланировано",
+    ],
+    [
+      "Кто положил пароль в репозиторий",
+      "DevSecOps: безопасность на всём жизненном цикле",
+      "Запланировано",
+    ],
+    [
+      "Los Angeles",
+      "Финальный проект безопасной инфраструктуры LS CLOUD",
+      "Запланировано",
+    ],
   ];
   return (
     <>
@@ -1174,7 +1259,9 @@ function Campaign() {
             className={`campaign-stage panel ${i === 0 ? "current" : ""}`}
             key={title}
           >
-            <span className="stage-number">{String(i).padStart(2, "0")}</span>
+            <span className="stage-number">
+              {String(i + 1).padStart(2, "0")}
+            </span>
             <div>
               <span className="label">{status}</span>
               <h2>{title}</h2>
@@ -1665,6 +1752,7 @@ function SettingsPage() {
         text="Ваши данные сохраняются локально в этом браузере. Управляйте ими осознанно."
       />
       <div className="settings-grid">
+        <PersonalizationSettings value={settings.personalization} />
         <section className="panel form-panel">
           <h2>Профиль ученика</h2>
           <form

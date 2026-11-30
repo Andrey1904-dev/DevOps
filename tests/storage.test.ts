@@ -270,3 +270,43 @@ describe("transactional full backup restoration", () => {
     expect(await db.reviews.count()).toBe(0);
   });
 });
+
+it("round-trips the interest profile and themed attempt without changing the evidence", async () => {
+  const { defaultPersonalization } =
+    await import("../packages/domain/src/personalization");
+  const base = backup();
+  const value = {
+    ...base,
+    events: [{ ...base.events[0], variantId: "it-basics-ticket-cars-v1" }],
+    settings: [
+      ...base.settings,
+      { id: "personalization", value: defaultPersonalization },
+    ],
+  };
+  await importData(value);
+  const exported = await exportData();
+  expect(
+    exported.settings.find((s) => s.id === "personalization")?.value,
+  ).toEqual(defaultPersonalization);
+  expect(exported.events[0].variantId).toBe("it-basics-ticket-cars-v1");
+  expect((await db.events.toArray())[0].correct).toBe(true);
+});
+
+it("never reduces disclosed help when merging a backup from another context/device", async () => {
+  const key = "hint:intro-check:1.0.0";
+  await db.settings.put({ id: key, value: 1 });
+  await importData({ ...backup(), settings: [{ id: key, value: 4 }] });
+  expect((await db.settings.get(key))?.value).toBe(4);
+  await importData({ ...backup(), settings: [{ id: key, value: 0 }] });
+  expect((await db.settings.get(key))?.value).toBe(4);
+});
+it("rejects an invalid interest profile before changing history", async () => {
+  await expect(
+    importData({
+      ...backup(),
+      settings: [{ id: "personalization", value: { humor: "invented" } }],
+    }),
+  ).rejects.toThrow("Некорректная резервная копия");
+  expect(await db.events.count()).toBe(0);
+  expect(await db.settings.count()).toBe(0);
+});

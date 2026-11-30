@@ -2,7 +2,11 @@ import { readFileSync } from "node:fs";
 import lessons from "../content/lessons/index.json";
 import skills from "../content/curriculum/skills.json";
 import { validateLessons } from "../packages/content-engine";
+import missions from "../content/personalization/missions.json";
+import { validateMissions } from "../packages/content-engine/personalization";
 const issues = validateLessons(lessons, skills, ["navigation-files"]);
+for (const message of validateMissions(missions, lessons))
+  issues.push({ lessonId: "personalization", message });
 for (const lesson of lessons) {
   try {
     const body = readFileSync(lesson.markdownPath, "utf8");

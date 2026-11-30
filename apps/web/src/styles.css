@@ -2424,3 +2424,97 @@ hr {
     font-size: 12px;
   }
 }
+.mission-brief {
+  padding: 22px;
+  background: var(--accent-bg);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  margin-bottom: 26px;
+}
+.mission-brief h2 {
+  margin-top: 12px;
+  font-size: 22px;
+}
+.reading .mission-brief p {
+  font-size: 15px;
+}
+.mentor-quip {
+  font-style: italic;
+  border-left: 2px solid var(--accent);
+  padding-left: 13px;
+  color: var(--muted);
+}
+.mission-brief small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.mission-brief summary {
+  cursor: pointer;
+  font-size: 14px;
+  padding: 12px 0;
+}
+.mission-brief dt {
+  font-weight: 600;
+  margin-top: 16px;
+  font-size: 14px;
+}
+.mission-brief dd {
+  margin: 5px 0 15px;
+  line-height: 1.8;
+  color: var(--muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.personalization-settings {
+  grid-row: span 2;
+}
+.personalization-settings fieldset {
+  border: 1px solid var(--line);
+  padding: 15px;
+  border-radius: 6px;
+}
+.personalization-settings legend {
+  font-size: 14px;
+  padding: 0 7px;
+}
+.personalization-settings .checkbox-label {
+  flex-direction: row;
+  align-items: center;
+  line-height: 1.6;
+  margin: 14px 0;
+}
+.humor-preview {
+  padding: 17px;
+  background: var(--accent-bg);
+  border-radius: 7px;
+  margin: 22px 0;
+}
+.humor-preview p {
+  margin: 10px 0 0;
+}
+.personalized-explanation {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 20px;
+}
+@media (max-width: 480px) {
+  .mission-brief {
+    padding: 18px 14px;
+  }
+  .mission-brief h2 {
+    font-size: 20px;
+  }
+  .personalization-settings {
+    grid-row: auto;
+  }
+}
+@media (min-width: 1024px) {
+  .explanations-balanced {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 24px;
+  }
+  .explanations-balanced > p {
+    grid-column: 1/-1;
+  }
+}

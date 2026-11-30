@@ -9,6 +9,7 @@ export interface LearningEvent {
   hintLevel: 0 | 1 | 2 | 3 | 4;
   usedAI: boolean;
   lessonVersion?: string;
+  variantId?: string;
   selectedOptionIds?: string[];
 }
 
@@ -61,6 +62,7 @@ function sameEvent(a: LearningEvent, b: LearningEvent): boolean {
     a.hintLevel === b.hintLevel &&
     a.usedAI === b.usedAI &&
     a.lessonVersion === b.lessonVersion &&
+    a.variantId === b.variantId &&
     JSON.stringify(a.selectedOptionIds?.slice().sort()) ===
       JSON.stringify(b.selectedOptionIds?.slice().sort())
   );
@@ -84,6 +86,10 @@ export function validateEvent(event: LearningEvent): void {
     !Number.isInteger(event.hintLevel) ||
     event.hintLevel < 0 ||
     event.hintLevel > 4 ||
+    (event.variantId !== undefined &&
+      (typeof event.variantId !== "string" ||
+        !event.variantId.trim() ||
+        event.variantId.length > 200)) ||
     (event.lessonVersion !== undefined &&
       (typeof event.lessonVersion !== "string" ||
         !event.lessonVersion.trim() ||

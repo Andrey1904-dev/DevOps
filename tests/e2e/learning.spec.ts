@@ -98,12 +98,43 @@ test("hint and note survive navigation; invalid import shows error", async ({
     "Сначала собираю факты, затем проверяю гипотезу.",
   );
   await page.goto("/settings");
-  await page
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "invalid.json",
-      mimeType: "application/json",
-      buffer: Buffer.from("{}"),
-    });
+  await page.locator("input[type=file]").setInputFiles({
+    name: "invalid.json",
+    mimeType: "application/json",
+    buffer: Buffer.from("{}"),
+  });
   await expect(page.getByRole("status")).toContainText("Неподдерживаемая");
+});
+
+test("personalization survives reload and keeps hints across equivalent contexts", async ({
+  page,
+}) => {
+  await page.goto("/settings");
+  await page.getByLabel("Режим подачи").selectOption("cars");
+  await page.getByLabel("Интенсивность юмора").selectOption("professional");
+  await page.getByLabel("Разрешить ненормативную лексику").uncheck();
+  await page.getByRole("button", { name: "Сохранить персонализацию" }).click();
+  await expect(
+    page.getByText(
+      "Персонализация сохранена. Она применяется с первого урока.",
+    ),
+  ).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Режим подачи")).toHaveValue("cars");
+  await expect(
+    page.getByLabel("Разрешить ненормативную лексику"),
+  ).not.toBeChecked();
+  await page.goto("/lesson/it-basics");
+  await expect(
+    page.getByText("Рабочий тикет · BAVARIA PERFORMANCE"),
+  ).toBeVisible();
+  await page.getByRole("tab", { name: "Проверка понимания" }).click();
+  await page
+    .getByRole("button", { name: "Получить следующую подсказку" })
+    .click();
+  await page.getByRole("button", { name: "Другой рабочий контекст" }).click();
+  await expect(page.getByText("Рабочий тикет · LS CLOUD")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Подсказки · 1 / 4" }),
+  ).toBeVisible();
 });

@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from "dexie";
 import { z } from "zod";
+import { personalizationSchema } from "../../../packages/domain/src/personalization";
 import {
   type LearningEvent,
   type ReviewState,
@@ -74,6 +75,9 @@ const scheduleSchema = z
   })
   .strict();
 const settingSchema = z.union([
+  z
+    .object({ id: z.literal("personalization"), value: personalizationSchema })
+    .strict(),
   z.object({ id: z.literal("name"), value: z.string().max(60) }).strict(),
   z.object({ id: z.literal("schedule"), value: scheduleSchema }).strict(),
   z.object({ id: z.literal("lastLesson"), value: id }).strict(),
@@ -125,6 +129,7 @@ const eventSchema = z
     assessmentId: id,
     occurredAt: instant,
     lessonVersion: id.optional(),
+    variantId: id.optional(),
     selectedOptionIds: z
       .array(id)
       .max(100)
@@ -266,8 +271,19 @@ export async function importData(input: unknown): Promise<number> {
     const settings = new Map(
       (await db.settings.toArray()).map((row) => [row.id, row]),
     );
-    for (const incoming of value.settings)
-      if (!settings.has(incoming.id)) settings.set(incoming.id, incoming);
+    for (const incoming of value.settings) {
+      const local = settings.get(incoming.id);
+      if (!local) settings.set(incoming.id, incoming);
+      else if (
+        incoming.id.startsWith("hint:") &&
+        typeof local.value === "number" &&
+        typeof incoming.value === "number"
+      )
+        settings.set(incoming.id, {
+          id: incoming.id,
+          value: Math.max(local.value, incoming.value),
+        });
+    }
     const reviews = new Map(
       (await db.reviews.toArray()).map((row) => [row.id, row]),
     );

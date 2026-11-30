@@ -1,5 +1,7 @@
 # Передача контекста — 2026-11-30
 
+**Актуально:** ветка feat/personalization, 48/48 тестов; следующие задачи и новые файлы — в разделе «Актуализация после дополнения55–68» ниже. Исходная запись первой сессии сохранена как история.
+
 ## Где продолжать
 /workspace/devops-academy, ветка main, независимая база, remote не задан. В начале новой задачи читать AGENTS.md, MASTER_SPEC.md, PROGRESS.md, BACKLOG.md и git status. Исходные репозитории/БД не изменялись. Не перепроектировать работающие модули.
 
@@ -40,3 +42,11 @@ Web4173. Managed preview: sites-preview start /workspace/devops-academy, отк�
 
 ## Git и разрешения
 Все исходники и docs включаются в локальный коммит этой сессии; незакоммиченных изменений после завершения быть не должно (проверить git status). Hash смотреть git log -1. Рабочая директория не production. Нет разрешения на production deploy/расходы/real secrets/старые repo/глобальные настройки. Текущая локальная работа не требует участия пользователя.
+
+# Актуализация после дополнения55–68
+Текущая ветка **feat/personalization**, baseline e987bac. Последняя задача — работающая персонализация первых3 уроков + профиль + сохранение/restore и документы; не начинать заново. Все изменения этой сессии должны быть сохранены локальным коммитом, final hash — git log -1. Перед завершением git status должен быть пустым.
+Новые исходники: packages/domain/src/personalization.ts (schema/default/tone/theme), packages/content-engine/personalization.ts (contract validation/selection/canonical checker/eligibility), content/personalization/{missions,explanations}.json, apps/web/src/{PersonalizationSettings,MissionBrief}.tsx. main/storage/domain events дополнены без удаления старой истории. Setting key personalization входит в backup v1, optional variantId сохраняет совместимость. Hint storage общая по task/version; restore теперь берёт максимум, чтобы не уменьшать раскрытую помощь.
+Документы WORLD_AND_NARRATIVE/PERSONALIZATION обязательны к чтению вместе с исходными инструкциями. MASTER_SPEC дополнен нормативными55–68; исходные1–54 всё ещё выжимка. Default dark+profanity соответствует прямому выбору пользователя; professional и profanity off поддерживаются независимо. Без спойлеров GTA VI и насмешек над незнанием. Контекст не меняет навыки, tools, complexity, criterion, самостоятельность и XP.
+Реальные проверки: lint/typecheck/build/content+mission validation PASS,48/48 tests. Новый RTL тест профиля и варианты/checker/backup tests. Playwright сценарий расширен, но НЕ запущен — повторный relay4173 timeout. Browser QA не выполнен; не обходить preview инфраструктуру. Docker/lab integration не повторялась, код агента неизменен; предыдущий результат PASS исторический.
+Сейчас3 урока/12 контекстов/3 quiz/9cards/1 отдельная Dockerlab. Не считать варианты новыми уроками или новым независимым evidence. Полный incident engine, персонажи на всей программе, боссы, CITY DRIVE реальные сценарии, облако и20уроков ещё впереди. Выбор формата incident в настройках — подача задачи, не готовая multi-step lab.
+Следующее: восстановить browser preview → подготовленные Chromium/WebKit/mobile/a11y/reload/profile tests → исправления → продолжение законченной стартовой главы. Действия пользователя/разрешения для текущей локальной работы не нужны. Ничего не публиковалось, расходов нет.

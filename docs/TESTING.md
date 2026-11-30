@@ -20,3 +20,8 @@ Managed sites-preview дважды завершился `relay could not open br
 CI workflow подготовлен, удалённый GitHub запуск отсутствует: remote не задан. Отчёты сохраняются workflow после реального запуска. Будущая проверка production SW должна использовать production-serving environment, так как dev SW не регистрирует.
 
 Финальный результат этой сессии: 35/35 tests, lint/typecheck/content/build и реальные Docker/HTTP integration PASS. Gitleaks8.24.2 directory scan не нашёл утечек; npm audit — 0 advisories. Эти проверки не закрывают browser/release gate.
+
+## Сессия персонализации (дополнение55–68)
+`npm run lint`, `npm run typecheck`, `npm test` (48/48 в6 файлах), `npm run build` с content+mission validator прошли. Новые tests проверяют6 режимов,4 юмора и profanity opt-out, общий checker во всех12 вариантах, неизменность контракта, eligibility по prerequisites, XP идемпотентность между темами, roundtrip профиля/variantId, отказ malformed profile, max hints при restore и UI сохранения/применения автомобильного professional режима.
+Один первоначальный тест ошибочно ожидал доступность третьей миссии только после it-system-model: её канонический prerequisite включает также engineering-roles. Исправлена ошибочная предпосылка теста, производственные gates не ослаблялись.
+Playwright дополнен сценарием profile/reload/context/hints. `sites-preview start /workspace/devops-academy` снова завершился relay4173 timeout; браузерные E2E/visual/mobile/a11y в этой сессии не запускались. Docker code не менялся, лабораторные интеграции не повторялись; их предыдущий PASS остаётся историческим результатом.

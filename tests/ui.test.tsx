@@ -87,3 +87,55 @@ it("theory → hinted attempt → persisted XP → notes → review, without con
     ).toBe(true),
   );
 });
+
+it("saves professional automotive preferences and applies them in the first lesson", async () => {
+  window.history.replaceState({}, "", "/settings");
+  const user = userEvent.setup();
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  render(
+    <QueryClientProvider client={client}>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </QueryClientProvider>,
+  );
+  await user.selectOptions(screen.getByLabelText("Режим подачи"), "cars");
+  await user.selectOptions(
+    screen.getByLabelText("Интенсивность юмора"),
+    "professional",
+  );
+  await user.click(screen.getByLabelText("Разрешить ненормативную лексику"));
+  await user.selectOptions(
+    screen.getByLabelText("Стиль объяснений"),
+    "technical",
+  );
+  await user.click(
+    screen.getByRole("button", { name: "Сохранить персонализацию" }),
+  );
+  await screen.findByText(
+    "Персонализация сохранена. Она применяется с первого урока.",
+  );
+  expect((await db.settings.get("personalization"))?.value).toMatchObject({
+    mode: "cars",
+    humor: "professional",
+    allowProfanity: false,
+    explanationStyle: "technical",
+  });
+  await user.click(screen.getByRole("link", { name: /^Академия$/ }));
+  await user.click(screen.getByRole("link", { name: /Что такое IT/ }));
+  await screen.findByText(/Рабочий тикет · BAVARIA PERFORMANCE/);
+  expect(screen.queryByText(/План «да и хрен с ним»/)).toBeNull();
+  await user.click(screen.getByRole("tab", { name: "Проверка понимания" }));
+  await user.click(
+    screen.getByRole("button", { name: "Получить следующую подсказку" }),
+  );
+  await user.click(
+    screen.getByRole("button", { name: "Другой рабочий контекст" }),
+  );
+  await screen.findByText(/Рабочий тикет · LS CLOUD/);
+  expect(
+    screen.getByRole("heading", { name: "Подсказки · 1 / 4" }),
+  ).toBeTruthy();
+});
