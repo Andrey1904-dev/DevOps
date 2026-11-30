@@ -1,5 +1,7 @@
 # Актуальная передача — ТЗ №003
 
+Для ТЗ №004 используй требования в MASTER_SPEC.md. Архив восстановлен в ~/Projects/devops-academy с исходного коммита 98c0921. Обе лаборатории собираются через npm run labs:build.
+
 **Начните с docs/LOCAL_HANDOFF.md и docs/LOCAL_SETUP_MACOS.md.** Они позволяют продолжить без облачной переписки. Готовый запрос — docs/CONTINUE_PROMPT.md.
 
 Ветка feat/personalization. Полный точный hash состояния передачи: `git rev-parse transfer-ready-2026-11-30`. База e3a8dbc сохранена; remote не настроен. Экспорт через git bundle содержит все исходники/историю/tags. После завершения коммита рабочее дерево должно быть чистым. Коммит переноса указан в итоговом отчёте и TRANSFER_INFO.txt, экспорт не включает личные данные браузера.
@@ -17,3 +19,5 @@
 Следующая задача: на Mac подтвердить установку,66 тестов,2labsARM64, затемPlaywrightdark/light320..1440/screenshotreview/backup/lesson2tasks/dailyplanner/notes/tickets. Исправить обнаруженные дефекты отдельным коммитом. Далее evidence/boss gate → безопасныйterminal/import → isolatedAuth/RLS/sync →career; не начинать это до локальной стабильности.
 
 Действия пользователя: скачать bundle, установить Node24/Git и DockerDesktopARM64 дляlabs, выполнить команды переноса изLOCAL_SETUP_MACOS, открыть проект в локальномCodex. Облачная задача после подготовки экспорта завершается без новых больших функций.
+
+На этом Mac из корня проекта используй `export PATH="$PWD/.git/local/bin:$PATH"` для подготовленных Node и npm. После установки и запуска Docker Desktop выполни `npm run labs:build`, `npm run test:lab` и `npm run test:terminal`. Затем проверь перенос валидной резервной копии в чистый профиль и продолжи интеграцию терминала.

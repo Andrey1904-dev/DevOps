@@ -463,7 +463,7 @@ function Dashboard() {
         <section>
           <div className="section-title">
             <h2>План на сегодня</h2>
-            <Link to="/planner">
+            <Link to="/planner" aria-label="Открыть расписание">
               <CalendarDays size={18} />
             </Link>
           </div>

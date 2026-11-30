@@ -38,7 +38,7 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: docker build -t devops-academy-navigation:1 labs/navigation-files
+      - run: npm run labs:build
       - run: npm run test:lab
 
   secrets:

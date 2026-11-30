@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import lessons from "../../content/lessons/index.json";
+import lessons from "../../content/lessons/index.json" with { type: "json" };
 test("first lesson, objective attempt, idempotent XP, persisted reload and review", async ({
   page,
 }) => {
@@ -101,7 +101,7 @@ test("hint and note survive navigation; invalid import shows error", async ({
     mimeType: "application/json",
     buffer: Buffer.from("{}"),
   });
-  await expect(page.getByRole("status")).toContainText("Неподдерживаемая");
+  await expect(page.getByRole("status").filter({ hasText: "Некорректная резервная копия" })).toBeVisible();
 });
 
 test("personalization survives reload and keeps hints across equivalent contexts", async ({
