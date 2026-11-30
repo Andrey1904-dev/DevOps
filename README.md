@@ -1,46 +1,70 @@
 # DevOps Academy
-Русская образовательная платформа с нуля до DevSecOps. Новая независимая кодовая база. **Текущий этап — foundation/vertical slice, не полный продукт и не первый учебный релиз.**
 
-## Локальный запуск
-Нужен Node.js 24 и npm 11. Установлены точные версии; lockfile в Git.
+Персональная русскоязычная образовательная платформа с абсолютного нуля до DevSecOps. Новый независимый проект. **Текущий этап стабилизируется для локального продолжения; первый учебный релиз и вся академия не завершены.** Зарплата70 000₽ net — ориентир, не гарантия.
+
+## Начните здесь
+
+Для новичка на MacM4: [LOCAL_SETUP_MACOS](docs/LOCAL_SETUP_MACOS.md). Для локального Codex: [LOCAL_HANDOFF](docs/LOCAL_HANDOFF.md) и готовый [CONTINUE_PROMPT](docs/CONTINUE_PROMPT.md).
+
+Node24 LTS/npm11, затем из каталога репозитория:
 
 ```sh
-npm ci
+npm run doctor
+npm run local:setup
 npm run dev
 ```
 
-Приложение: http://localhost:4173. В managed Codex использовать `sites-preview start /workspace/devops-academy`; preview relay в текущей сессии не запустился, браузерная проверка пока не подтверждена.
+Сайт: http://127.0.0.1:4173. Cloud checkout и Sites preview не требуются. Docker нужен только лабораториям, аккаунт/API/платный хостинг не нужен. Переменные окружения для локального обучения не обязательны; `.env.example` без секретов.
+
+## Что работает
+
+- 20 законченных начальных уроков: IT/профессии/компьютер/CPU/RAM/накопители/ОС/процессы/файлы/клиент-сервер/интернет/Linux/VM-контейнер/setup/terminal/navigation/create/copy-move/read-delete/финальная файловая миссия.
+- 40 объективных вопросов,60 review cards,4ступени помощи на вопрос; ручные альтернативы и объяснения не засчитываются автоматически.
+- IndexedDB история, идемпотентный XP, несколько проверок урока, notes/bookmarks/reading position, snapshot export и атомарное восстановление.
+- 20 рабочих тикетов с историей/отчётом awaiting-review, без фиктивного подтверждения компетенций.
+- Ежедневный план2–4часа/default3×7, отдых/перерывы/усталость;2/2опционален, старые настройки не удалены.
+- Персонализация6режимов/4тона/отдельная лексика, оригинальный NEXUSсюжет; тематика не меняет проверку и сложность.
+- Две реальные изолированные Docker-лаборатории, loopback агент с сопряжением; встроенного xterm пока нет, используется настоящий Terminal/docker exec.
+
+## Команды качества и лабораторий
 
 ```sh
-npm run typecheck
-npm test
-npm run validate-content
-npm run build
-npm run test:e2e
-```
-
-Последняя команда требует Chromium/WebKit (`npx playwright install --with-deps chromium webkit`) и рабочего browser preview. Не считать подготовленные E2E пройденными.
-
-## Что реализовано
-- Три содержательных начальных урока, объективные теоретические проверки, четыре подсказки и разбор.
-- Локальная история попыток в IndexedDB, идемпотентный XP, начальные повторения.
-- Заметки, закладки, ручной контекст наставника для ChatGPT.
-- График 2/2 и настраиваемый часовой пояс, карта последующей программы.
-- Отдельный реальный Docker-агент и одна лаборатория. Запуск и ограничения: [LABORATORIES](docs/LABORATORIES.md).
-
-```sh
-docker build -t devops-academy-navigation:1 labs/navigation-files
+npm run check
+npm run labs:build
 npm run agent
+npm run test:terminal
+npm run test:lab
+npx playwright install chromium webkit
+npm run test:e2e
+npm audit --audit-level=high
 ```
 
-Локальное сопряжение: код из terminal, http://127.0.0.1:4318. Агент не открывается публично. Встроенного xterm пока нет; команды исполняются вручную в настоящем Terminal внутри контейнера. Учебные файлы временные.
+Агент: http://127.0.0.1:4318, одноразовый код в Terminal. Сначала изучите команды и условия соответствующего урока. Подробнее: [LABORATORIES](docs/LABORATORIES.md).
 
-## Данные и честные границы
-Supabase/Auth/cloud sync не настроены. Сейчас данные доступны только этому браузеру; экспортируйте резервную копию в настройках. Очистка browser storage удаляет локальные данные. Теоретический quiz не подтверждает практический навык. Ранги учебные; зарплата/трудоустройство не гарантируются.
-Service Worker формируется только production build; offline-тест в браузере ещё требуется. Наставник работает ручным копированием контекста, без API. На iPhone Docker недоступен.
+Остановка: Control+C в окнах сайта/агента. Безопасная дополнительная очистка:
 
-Продолжение: [PROGRESS](docs/PROGRESS.md), [BACKLOG](docs/BACKLOG.md), [HANDOFF](docs/HANDOFF.md), [MASTER_SPEC](MASTER_SPEC.md).
+```sh
+npm run labs:stop
+npm run labs:clean -- --confirm
+```
 
-## Персональная кампания
-В настройках доступны6 режимов подачи,4 интенсивности юмора, отдельное разрешение лексики, плотность сюжета, формат рабочего обращения и порядок объяснений. По умолчанию — смешанная кампания, чёрный юмор, лексика разрешена. Профиль сохраняется на устройстве и входит в backup.
-С первого урока работают12 контекстов3 общих заданий: игровые серверы, автомобильный сервис, облачная/корпоративная инфраструктура. Общий checker, prerequisites и XP не меняются. Интересы не считаются навыками. [Вселенная](docs/WORLD_AND_NARRATIVE.md), [механизм и ограничения](docs/PERSONALIZATION.md).
+Удаляются только временные контейнеры двух известных лабораторий с проверкой ownership. Никакого общего Docker prune или удаления пользовательского прогресса.
+
+## Контент и перенос
+
+Источники: individual JSON+Markdown в content/lessons; порядок в content/curriculum/order.json. После авторской правки:
+
+```sh
+npm run compile-content
+npm run check
+```
+
+Не публиковать поверхностный материал ради количества. `/workspace/academy` — путь **внутри учебного Linux**, не обязательный host checkout. Host paths относительные/вычисляются от scripts.
+
+После сохранённого чистого коммита `npm run export:project` создаёт Git bundle с историей и исходный tar.gz в `.local/export`. Remote сейчас не настроен. Перенос фиксирует tag `transfer-ready-2026-11-30`; Node/Docker приложения и пользовательский IndexedDB в bundle не входят. Прогресс экспортируйте отдельно в настройках.
+
+## Открытые ограничения
+
+Supabase Auth/RLS/cloud sync/queue ещё нет. Mac/iPhone пока обмениваются backup вручную. Нет полной mastery/exam/boss rewards/achievements/career/incident/PTY системы. Browser relay в облаке недоступен; физические MacM4/iPhone, visual/a11y/WebKit/production offline ещё требуют локальной приёмки. Service Worker генерируется, но это не доказательство проверенного offline. Не объявляйте релиз готовым по одной сборке.
+
+Факты и следующая задача: [PROGRESS](docs/PROGRESS.md), [BACKLOG](docs/BACKLOG.md), [HANDOFF](docs/HANDOFF.md).

@@ -168,3 +168,38 @@ describe("2/2 planning", () => {
     ).toThrow();
   });
 });
+
+it("requires every current assessment for theory completion while preserving earned XP on content extension", () => {
+  const event: LearningEvent = {
+    id: "multi1",
+    type: "quiz-submitted",
+    lessonId: "multi",
+    assessmentId: "one",
+    occurredAt: "2026-11-30T10:00:00Z",
+    correct: true,
+    hintLevel: 0,
+    usedAI: false,
+  };
+  const requirements = { multi: ["one", "two"] };
+  expect(deriveProgress([event], requirements)).toMatchObject({
+    xp: 10,
+    theoryLessonIds: [],
+    independentLessonIds: [],
+  });
+  expect(
+    deriveProgress(
+      [event, { ...event, id: "multi2", assessmentId: "two", hintLevel: 4 }],
+      requirements,
+    ),
+  ).toMatchObject({
+    xp: 10,
+    theoryLessonIds: ["multi"],
+    independentLessonIds: [],
+  });
+  expect(
+    deriveProgress(
+      [event, { ...event, id: "multi3", assessmentId: "two" }],
+      requirements,
+    ).independentLessonIds,
+  ).toEqual(["multi"]);
+});

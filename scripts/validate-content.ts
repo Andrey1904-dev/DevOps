@@ -4,7 +4,10 @@ import skills from "../content/curriculum/skills.json";
 import { validateLessons } from "../packages/content-engine";
 import missions from "../content/personalization/missions.json";
 import { validateMissions } from "../packages/content-engine/personalization";
-const issues = validateLessons(lessons, skills, ["navigation-files"]);
+const issues = validateLessons(lessons, skills, [
+  "navigation-files",
+  "first-day-files",
+]);
 for (const message of validateMissions(missions, lessons))
   issues.push({ lessonId: "personalization", message });
 for (const lesson of lessons) {
@@ -28,5 +31,5 @@ if (issues.length) {
   process.exitCode = 1;
 } else
   console.log(
-    `Контент: ${lessons.length} урока, структура и зависимости корректны.`,
+    `Контент: уроков — ${lessons.length}; структура и зависимости корректны.`,
   );

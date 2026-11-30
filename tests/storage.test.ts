@@ -310,3 +310,30 @@ it("rejects an invalid interest profile before changing history", async () => {
   expect(await db.events.count()).toBe(0);
   expect(await db.settings.count()).toBe(0);
 });
+
+it("restores ticket history without losing observations or duplicating retries", async () => {
+  const { recordTicketAction, initialTicket } =
+    await import("../packages/domain/src/tickets");
+  const started = recordTicketAction(initialTicket, {
+    id: "ticket-start",
+    at: "2026-11-30T10:00:00.000Z",
+    type: "started",
+    text: "В работе",
+  });
+  await db.settings.put({ id: "ticket:it-basics", value: started });
+  const extended = recordTicketAction(started, {
+    id: "ticket-note",
+    at: "2026-11-30T11:00:00.000Z",
+    type: "observation",
+    text: "Факты записаны",
+  });
+  await importData({
+    ...backup(),
+    settings: [{ id: "ticket:it-basics", value: extended }],
+  });
+  await importData({
+    ...backup(),
+    settings: [{ id: "ticket:it-basics", value: extended }],
+  });
+  expect((await db.settings.get("ticket:it-basics"))?.value).toEqual(extended);
+});

@@ -76,3 +76,33 @@ describe("checker failure versus execution error", () => {
     ).toBeUndefined();
   });
 });
+
+import { getLab, LABS } from "./security.ts";
+describe("fixed lab catalog", () => {
+  it("allows exactly the fixed two lab definitions and rejects prototype/path/command input", () => {
+    expect(Object.keys(LABS)).toEqual(["navigation-files", "first-day-files"]);
+    expect(getLab("first-day-files").container).toBe(
+      "devops-academy-first-day",
+    );
+    for (const id of [
+      "__proto__",
+      "constructor",
+      "../navigation-files",
+      "ubuntu:latest; id",
+      null,
+      123,
+    ])
+      expect(() => getLab(id)).toThrow();
+  });
+  it("uses same strict resource boundary for the second lab", () => {
+    const args = createArgs(123, "first-day-files");
+    expect(args).toContain("devops-academy-first-day:1");
+    expect(args).toContain("devops-academy.lab=first-day-files");
+    expect(args).toContain("devops-academy.expires=123");
+    expect(args).toContain("ALL");
+    expect(args).toContain("none");
+    expect(args).toContain("128m");
+    expect(args).not.toContain("--privileged");
+    expect(args).not.toContain("-v");
+  });
+});

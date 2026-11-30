@@ -1,6 +1,6 @@
 # Реальные лаборатории
 
-Статус: экспериментальный loopback-агент для одной настоящей контейнерной лаборатории `navigation-files` версии 1.0.0. Он не подключен к облачному PWA. Встроенного xterm-терминала пока нет; команды выполняются в Terminal через `docker exec`. Это частичная Phase 3, а не завершенный полигон. Изучите навигацию, `mkdir`, `printf`, перенаправление и `cat` прежде, чем приступать; стартовые три урока пока не дают этих предпосылок.
+Статус: экспериментальный loopback-агент для двух настоящих контейнерных лабораторий `navigation-files` и `first-day-files`, обе версии 1.0.0. Он не подключен к облачному PWA. Встроенного xterm-терминала пока нет; команды выполняются в Terminal через `docker exec`. Это частичная Phase 3, а не завершенный полигон. Изучите навигацию, `mkdir`, `printf`, перенаправление и `cat` прежде, чем приступать; приступать следует после соответствующих уроков Linux, а не сразу после вводных тем.
 
 ## Запуск на Mac
 
@@ -10,6 +10,7 @@
 
 ```sh
 docker build -t devops-academy-navigation:1 labs/navigation-files
+docker build -t devops-academy-first-day:1 labs/first-day-files
 npx tsx apps/lab-agent/src/server.ts
 ```
 
@@ -55,3 +56,42 @@ Integration требует предварительно собранного о�
 - `npx tsx apps/lab-agent/src/integration.ts`: PASS, реальные файловые состояния и ограничения контейнера, тестовый контейнер удален.
 - `npx tsx apps/lab-agent/src/http-integration.ts`: PASS, реальный HTTP сервер: отсутствие сессии, hostile Origin, Host rebinding, неверный и повторно использованный pairing code отклонены; одноразовое сопряжение и authenticated Docker health успешны. Дополнительно проверены блокировка после пяти неверных кодов, отказ принимать правильный код после блокировки, отрицательная проверка реального пустого контейнера и execution-error при отсутствии среды. Агент завершен после теста.
 - macOS M4, Safari/iPhone и визуальный браузерный UX этого отдельного интерфейса не проверены. Node TypeScript отдельно проверен командой `npx tsc --ignoreConfig --noEmit --target ES2022 --module ESNext --moduleResolution Bundler --allowImportingTsExtensions --skipLibCheck --types node apps/lab-agent/src/server.ts apps/lab-agent/src/integration.ts apps/lab-agent/src/http-integration.ts`; завершился успешно.
+
+
+## ТЗ002: итоговая лаборатория `first-day-files`
+
+Выберите «Итоговая миссия: передача смены» в локальном интерфейсе. Затем создайте лабораторию и откройте реальный shell:
+
+```sh
+docker exec -it devops-academy-first-day bash
+```
+
+Это не браузерная симуляция и не фальшивый терминал. Веб-PTY/xterm пока не реализован; Terminal Mac через Docker — безопасный альтернативный интерфейс. Корневые зависимости для PTY не добавлялись.
+
+Исходное состояние: `/workspace/academy/handoff/active`, `backup`, `archive` — пустые каталоги; рядом `notes.txt` (`Shift handover: storage checked.` + перевод строки), `obsolete.txt` (`TEMPORARY NOTE` + перевод строки), `keep.txt` (`Keep this handoff index.` + перевод строки).
+
+Итоговый контракт совпадает с уроком20:
+
+- `active/status.txt` содержит `NEXUS ready` и один перевод строки.
+- `backup/status.txt` — точная отдельная копия; исходный status сохранён.
+- `notes.txt` перемещён в `archive/notes.txt` без изменения содержимого, старого имени нет.
+- Удалён только временный `obsolete.txt`, `keep.txt` сохранён без изменений.
+- Обязательные файлы и каталоги не являются symlink; backup не hardlink исходного status.
+
+Проверка оценивает состояние, а не строку команды: абсолютные и относительные пути, альтернативные корректные инструменты принимаются. Сам факт выполнения `cat`, выбранный путь `cd`, самостоятельность и отсутствие помощи нельзя доказать одним состоянием файлов; это отдельно требует объяснения/повторной проверки, а не автоматически присваиваемой компетенции. Команды `find`, `grep`, скрипты и программирование от ученика не требуются. Внутренние доверенные check/reset scripts могут использовать средства shell для проверки и восстановления.
+
+Baseline хранится в read-only `/opt/academy/seed`, рабочие копии — в ограниченном tmpfs `/workspace`. Старт ожидает готовность seed через фиксированный trusted `ready.sh`; сброс возвращает все исходные файлы и пустые каталоги. Макет `/workspace` полностью временный, домашние файлы Mac не смонтированы. Перед reset/stop интерфейс просит локальное подтверждение удаления учебного состояния.
+
+Обе лаборатории имеют одинаковые ограничения: network none, root read-only, uid1000, все capabilities удалены, no-new-privileges, 0.5CPU/128MiB/32PID/16MiB workspace/TTL30min. Allowlist содержит ровно два фиксированных ID; неизвестные, prototype и path traversal значения отклоняются до Docker. Одновременно может существовать не более одного контейнера каждого фиксированного типа (максимум два); создание повторного окружения с тем же именем отклоняет Docker. TTL восстанавливается по меткам обоих контейнеров после перезапуска.
+
+### API совместимости
+
+`POST /pair` с локальным Origin и JSON `{code}` сохраняет прежний протокол. После сопряжения `POST /health`, `/start`, `/check`, `/reset`, `/stop` принимают JSON `{labId:"first-day-files"}` и `X-Academy-Session`. Если `labId` отсутствует, используется прежний `navigation-files` — старые клиенты совместимы. Любые произвольные Docker options, image, mounts, commands из браузера не используются.
+
+`/health` возвращает выбранный labId, наличие Docker/образа, архитектуру daemon, срок и список доступных фиксированных ID. `/start` возвращает срок и команду ручного подключения. `/check` возвращает `schemaVersion:1`, стабильные labId/labVersion, уникальные attemptId/checkedAt, `status:checked`, `passed`, feedback и источник `personal-local-agent`, `independentCertification:false`. Execution errors возвращают HTTP503 без passed. Данные не подписаны; импорт произвольного локального файла не является независимой сертификацией и не должен автоматически выдавать подтверждённый ранг или серверные XP.
+
+### Проверки ТЗ002
+
+Перед изменениями повторены существующие `npm run test:lab` и security4/4 — PASS. После добавления второй лаборатории: pinned Docker build, реальные файловые проверки initial/wrong/stale-backup/correct/symlink/keep-damage/reset/alternative, параметры контейнера и расширенные HTTP allowlist/lifecycle — PASS. Security6/6 — PASS. В первом запуске новой сборки выявлен неверный mode0444 у seed-каталогов (отсутствие traverse permission); исправлен на read-only0555, образ пересобран, проверки повторены. Это реальный исправленный дефект, а не изменённый критерий проверки.
+
+Следующие отдельные проверки: настоящий MacM4, Safari и визуальный локальный интерфейс. Наличие ARM64 в закреплённом multiarch OCI index уже проверено; физическое выполнение на M4 пока нет.

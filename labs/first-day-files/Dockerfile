@@ -1,0 +1,7 @@
+FROM ubuntu:24.04@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b
+COPY --chmod=0555 seed/ /opt/academy/seed/
+COPY --chmod=0444 expected-status.txt /opt/academy/expected-status.txt
+COPY --chmod=0555 check.sh reset.sh start.sh ready.sh /opt/academy/
+USER 1000:1000
+WORKDIR /workspace
+CMD ["/opt/academy/start.sh"]

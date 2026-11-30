@@ -41,3 +41,7 @@ Supabase Auth устанавливает идентичность; PostgreSQL х
 ## Проверяемость
 
 Vitest проверяет доменные границы: повторная награда, неуспешная попытка, конфликт ID, подсказки/ИИ, интервалы, границы уровня, календарь и часовой пояс. UI и сохранение требуют отдельных интеграционных/E2E-тестов. Успех unit tests не заменяет реальную проверку Supabase, Docker, WebKit и физического iPhone.
+
+## Актуализация передачи
+Источники20individualJSON+Markdown →order/skills/missions →собранныйindex, воспроизводимость проверяетCI. Две задачи каждогоурока отображаются и нужны дляcurrenttheorycompletion; стараяXPнаграда сохраняется, отдельнойawardдублирующейтаблицы не добавлено. Planner вынесен вPlanner.tsx, dailydefault180×7 иlegacyshift2/2. TicketState какверсионируемаяструктура settings:historyUUID/awaitingreview, atomicrestore объединяетисторию сconflictcheck.
+Для переноса архитектура не менялась. Hostroot вычисляют scripts, devloopbackdefault, agentstrictloopback, контейнерныеабсолютныепути остаютсяконтрактом. SafeTerminalfallback применяется доPTY. LOCAL_HANDOFF описывает границуфункций и следующийгейт.

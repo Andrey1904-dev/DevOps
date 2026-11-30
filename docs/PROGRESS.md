@@ -1,42 +1,27 @@
-# Фактический прогресс — 2026-11-30
+# Фактический прогресс — передача по ТЗ №003
 
-**Последняя сессия:** персонализация55–68, 48/48 тестов. Подробности в конце журнала; ранние результаты ниже относятся к первой сессии.
+Дата:30 ноября 2026. Ветка feat/personalization. Базовые коммиты e987bac/e3a8dbc сохранены, полезные изменения не откатывались. Финальное состояние отмечается tag transfer-ready-2026-11-30; hash доступен через git rev-parse этой метки и в отчёте. Production/remote публикации нет.
 
-Фаза 0 и Phase 1: foundation и реализованный вертикальный сценарий с тремя эталонами; браузерная приёмка остаётся открытой. Первый учебный релиз не достигнут.
+## Завершён текущий интеграционный этап
+Аудит исходных 3 уроков и расширение до 20 материалов,40quiz/60cards/160hints/40manual alternatives. Добавлены явные определения, второй вопрос в каждом эталоне, разнообразные ключи. Содержательное ревью и найденные дефекты сохранены в CONTENT_AUDIT_002/CONTENT_REVIEW_FINAL_002. Блокеры final-lab setup и ложных промежуточных checker claims исправлены: финальный путь включает сборку нужного образа/выборfirst-day-files, промежуточная практика явно ручная. Навигация не требует одного «магического» маршрута; критерий и альтернативы согласованы.
+Individual JSON+Markdown/order.json и воспроизводимый compile pipeline.40 контрактов/160 тематических вариантов используют общий checker. Движок выводит несколько задач, текущая теория требует все assessment IDs, XP за первое успешное событие темы сохраняется при расширении материала. Stable IDs/history не удаляются, max hints переживает смену версии/контекста/restore.
+20 реальных шаблонов обращений с инициатором/условиями/prerequisites/инструментами/историей/отчётом; результат awaiting-review, не самоподтверждение навыка. Snapshot/restore сохраняет ticket histories без дублей.
+Ежедневный planner180×7 по умолчанию,120/180/240 мин, персональные дни/добровольный отдых,2/2 дополнительно и совместимость старого schedule. Breaks, доступные задачи/prerequisites, fatigue review. Скорость/карьерные даты не выдумываются: observations ещё не собираются, full adaptation не заявлена.
+Две реальные Dockerlabs: navigation-files/first-day-files, собственные allowlisted состояния, reset/check/cleanup/resources, symlink/hardlink rejection. Node loopback агент и настоящий Terminal/docker exec; xterm/PTY не реализован. Итоговая файловая практика не равна готовому boss reward engine.
+Локальный запуск без cloud path: doctor/setup/dev/preview/labs build-stop-clean/check/export. .env.example без секретов, .gitignore исключает caches/data/build/env/export. LOCAL_SETUP_MACOS/LOCAL_HANDOFF/CONTINUE_PROMPT готовы.
 
-## Реализовано
-- Новый независимый Git-репозиторий в /workspace/devops-academy. Старые проекты и базы не затрагивались, remote отсутствует.
-- React/Vite/TypeScript6.0.3, Router/Tailwind/Query/Dexie/Zod, exact dependencies/lockfile, ESLint и CI workflow. TS7 отклонён из-за реального peer-конфликта с typescript-eslint, обход peer checks не применялся.
-- Адаптивный dashboard, академия/урок, карта кампании, начальные skills/review/planner/career/settings, темы, реальные нулевые показатели. Незавершённые части обозначены, фиктивной авторизации/терминала/аналитики нет.
-- 3 содержательных урока, 3 объективные проверки, 12 подсказок, 9 карточек, 3 открытых альтернативных задачи с ручными критериями. Все 7 уникальных официальных ссылок вернули HTTP200 при проверке.
-- Attempts с выбранным ответом/версией/подсказкой/AI, persistent max hint, idempotent XP, notes/bookmarks/reading position/manual mentor export. Quiz не подтверждает практику.
-- Review initial state без фиктивной попытки, реальные ответы меняют интервалы/историю. Начальный 2/2 planner с датой/часовым поясом/нагрузкой, не полноценная адаптация.
-- Полный snapshot export и атомарный additive restore events/settings/reviews. Конфликты не удаляют историю и не приводят к частичному импорту.
-- Production Service Worker/manifest/offline shell, lazy Markdown. Реальный browser offline ещё не проверен.
-- Реальный loopback Docker-агент, pairing/session/Host/Origin/rate lockout, одна воспроизводимая файловая лаборатория. Terminal workflow пока manual docker exec, не xterm.
+## Реальные проверки текущей сессии
+- Baseline:48/48; после интеграции **66/66 tests в 9 файлах** — PASS. Доменные правила, schema/DAG, несколько проверок, XP, review, planner, storage/restore, agent security, RTL learning/profile/planner/ticket.
+- Lint/typecheck/content+mission validation/production build — PASS на момент интеграционного прогона. Финальный чистый npm ci и повторный quality gate выполняются перед коммитом, результат в TESTING.
+- `npx tsx scripts/test-terminal-content.ts` и `npm run test:lab` — PASS на реальном Linux x86_64 Docker: двеlabs, исходное/неверное/корректное/альтернативное/reset/сохранность/изоляция; HTTP auth/Origin/Host/lockout/lifecycle. Временные test containers удалены.
+- Doctor: Node24.22.3/npm11.19.1/Git2.56.1/Docker29.9.2, Linuxx64 — PASS.
+- OCI pinned Ubuntu index реально содержит arm64/amd64, lockfile содержит darwin-arm64 native packages. Mac физически не проверен.
+- Официальные Node/Docker Mac/license страницы HTTP200. Уроки проверяли авторы/reviewer; NIST SSDF в повторной проверке дал 403, а не прежний 200; это не доказательство неверного адреса.
+- Browser preview relay4173 недоступен. Не запускались Chromium/WebKit/visual/a11y/Lighthouse/physical iPhone/productionoffline. Подготовленные E2E не выдаются за пройденные.
 
-## Реально выполненные проверки
-- `npm run lint` — PASS.
-- `npm run typecheck` — PASS.
-- `npm test` — 35/35 в 5 файлах (domain14/content6/storage10/agent4/UI1).
-- `npm run validate-content` — PASS, 3 урока, включая проверку соответствия блоков Markdown/JSON; провал блокирует build.
-- `npm run build` — PASS. Main593.68KB/181.90KB gzip, lazy Markdown164.22KB/49.18KB gzip. Warning main>500KB остаётся; Lighthouse не запускался.
-- `npm run test:lab` — PASS на настоящем Docker: initial/wrong fail, correct/alternative pass, reset, inspect isolation; HTTP auth/Host/Origin/pair/reuse/lockout/health/lifecycle, execution-error отдельно от negative result.
-- Реальный Docker build и multiarch manifest проверены агентом. Mac M4 физически не проверен.
-- `npm audit --audit-level=high` — 0 известных уязвимостей на момент прогона.
-- `docker run --rm -v /workspace/devops-academy:/repo:ro zricethezav/gitleaks:v8.24.2 dir /repo --no-banner --redact` — no leaks found, ~1.20MB scanned.
-- `git diff --check` — PASS; после staged review повторяется перед коммитом.
+## Что остаётся
+Первый релиз неполный: browser/mobile/offline и physicalARM64 приёмка, Auth/RLS/cloud sync/queue/account isolation, mastery/exams/achievements/ranks, full boss reward gate, incident engine, PTY/lab import, career/дальнейшая программа. MainJS~1.13MB доgzip, perf не измерен. Полная исходная MASTER_SPEC1–54 в файлах отсутствует, сохранена выжимка и нормативные дополнения; это не повод перепроектировать проект.
 
-## Непроверенное / отсутствующее
-sites-preview relay дважды не смог открыть 4173, в том числе после корректировки dev port. Playwright Chromium/WebKit E2E/visual/a11y подготовлены, но не запускались. Нет screenshots/Lighthouse/iPhone/M4/offline-install proof. RTL/jsdom не заменяет layout QA.
-Нет Supabase Auth/RLS/cloud sync/queue, PTY/xterm, mastery/exams, полноценного карьерного трекера и полного контента. Внешние ресурсы не создавались, production не опубликован, расходов нет. MASTER_SPEC содержит честно помеченную выжимку исходного сообщения.
+Согласно ТЗ 003 разработка останавливается после стабильного коммита/экспорта. **Первый локальный шаг** — doctor/setup/check, ARM64 Docker и browser/screenshots/reload/backup/daily-vs-legacy приёмка. Не начинать новую большую функцию до неё.
 
-## Следующая задача
-Восстановить доступный browser preview и пройти подготовленные E2E/mobile/a11y/screenshots. Исправить дефекты, завершить приёмку вертикального среза, затем расширять законченную стартовую главу и реальную практику по BACKLOG.
-
-# Сессия 2 — персонализация55–68 (2026-11-30)
-Продолжение существующего кода, baseline e987bac, новая ветка feat/personalization. Никакие работающие модули не переписаны и данные не удалены.
-Реализовано: профиль интересов и6 режимов подачи,4 тона с отдельным profanity switch (default dark+profanity),3 стиля объяснений, плотность сюжета и форма обращения; persistence/export/restore. Первые3 урока персонализированы:12 контекстов4 организаций, характеры Виктора/Макса/Сергея, бизнес-причина, common contracts и общий checker. Экран кампании использует утверждённые сюжетные оболочки, будущие главы честно обозначены запланированными. Terms/техническая теория сохранены, добавлены аналогии с границами. Variant ID сохраняется в новых событиях; старые совместимы. Смена темы не сбрасывает hints/не дублирует XP. При restore подсказки объединяются максимумом.
-Обновлены MASTER_SPEC (нормативные55–68), CURRICULUM/CONTENT_STANDARD/DESIGN_SYSTEM/BACKLOG/ACCEPTANCE; новые WORLD_AND_NARRATIVE/PERSONALIZATION. Всего по-прежнему3 законченных урока,3 quiz,9 review cards и1 отдельная лаборатория; тематические варианты не выданы за новые уроки/компетенции. Спойлерный игровой контент не используется.
-Проверки: lint/typecheck,48/48 tests и build+content/mission validation PASS. RTL подтверждает save→применение professional automotive→другой контекст с сохранённым hint. Новый Playwright сценарий подготовлен, не выполнен: очередной sites-preview relay4173 timeout. Browser/mobile/physical devices не проверены. Новых зависимостей/секретов/внешних ресурсов нет, Docker logic не менялась.
-Открыто: полная персонализация всей программы, самостоятельные дополнительные инциденты/боссы/история событий, CITY DRIVE контент, cloud profile/sync. Следующая задача — browser acceptance после восстановления preview, затем следующая законченная стартовая глава с теми же техническими gates. Первый релиз и вся академия ещё не готовы.
+Финальный quality gate: чистыйnpmci(304пакета),последующийcheck иповторныйcheck —66/66/lint/types/content/buildPASS;частичныйпрогресс1из2виденвUI/RTL. ПовторнаякомпиляциянеизменяетSHA256generatedcatalogs. Portablelabs:build/doctor иобаDocker/HTTP/terminalQAпрогонаPASS. npm audit0/Gitleaksno leaks. Состояниеостанавливаетсяпослекоммита/tag/export;проверкаэкспортногоcloneбудетвTRANSFER_INFOиитоговомотчёте,никакойновойкрупнойфункциинедобавляется.

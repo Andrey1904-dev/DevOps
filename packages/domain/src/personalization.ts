@@ -60,6 +60,7 @@ export function selectedTopic(
 export function humorLine(
   profile: Personalization,
   kind: "intro" | "success" | "retry",
+  context = "",
 ): string {
   const lines = {
     professional: {
@@ -92,7 +93,27 @@ export function humorLine(
         "Не сошлось. Перечитайте симптомы: они надёжнее уверенности вымышленного начальника.",
     },
   };
-  const base = lines[profile.humor][kind];
+  const alternatives = {
+    intro: [
+      "Макс принёс заявку со словами «там на минуту». Проверим условия, прежде чем верить календарю Макса.",
+      "В старой инструкции было «и так сойдёт». В новой появятся наблюдения и критерии результата.",
+    ],
+    success: [
+      "Ответ обоснован. Геннадий называл это везением; мы называем проверкой.",
+      "Проверка ответа пройдена. Бумажная победа пока не заменяет практическую работу.",
+    ],
+    retry: [
+      "Догадка не выдержала проверки. Это полезнее, чем уверенный отчёт без фактов.",
+      "Вернитесь к исходным данным. Красивое объяснение не отменяет противоречие условиям.",
+    ],
+  };
+  const pick = context
+    ? [...context].reduce((sum, c) => sum + c.charCodeAt(0), 0) % 3
+    : 0;
+  const base =
+    profile.humor === "professional" || pick === 0
+      ? lines[profile.humor][kind]
+      : alternatives[kind][pick - 1];
   return profile.allowProfanity &&
     ["dark", "uncensored"].includes(profile.humor)
     ? base + " План «да и хрен с ним» здесь не проходит проверку."

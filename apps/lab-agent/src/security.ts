@@ -28,14 +28,38 @@ export function sessionValid(
 export const LAB_ID = "navigation-files";
 export const IMAGE = "devops-academy-navigation:1";
 export const CONTAINER = "devops-academy-navigation";
-export function createArgs(expires = Date.now() + 30 * 60_000): string[] {
+export const LABS = Object.freeze({
+  "navigation-files": {
+    id: "navigation-files",
+    version: "1.0.0",
+    image: IMAGE,
+    container: CONTAINER,
+  },
+  "first-day-files": {
+    id: "first-day-files",
+    version: "1.0.0",
+    image: "devops-academy-first-day:1",
+    container: "devops-academy-first-day",
+  },
+});
+export type LabId = keyof typeof LABS;
+export function getLab(id: unknown = "navigation-files") {
+  if (typeof id !== "string" || !Object.hasOwn(LABS, id))
+    throw new Error("Лаборатория не входит в разрешённый каталог");
+  return LABS[id as LabId];
+}
+export function createArgs(
+  expires = Date.now() + 30 * 60_000,
+  id: unknown = "navigation-files",
+): string[] {
+  const lab = getLab(id);
   return [
     "run",
     "-d",
     "--name",
-    CONTAINER,
+    lab.container,
     "--label",
-    "devops-academy.lab=navigation-files",
+    `devops-academy.lab=${lab.id}`,
     "--label",
     `devops-academy.expires=${expires}`,
     "--network",
@@ -57,7 +81,7 @@ export function createArgs(expires = Date.now() + 30 * 60_000): string[] {
     "/workspace:rw,noexec,nosuid,size=16777216,uid=1000,gid=1000",
     "--user",
     "1000:1000",
-    IMAGE,
+    lab.image,
   ];
 }
 

@@ -17,5 +17,124 @@
     "prerequisites": [
       "it-system-model"
     ]
+  },
+  {
+    "id": "cpu-basics-skill",
+    "title": "Процессор: кто выполняет инструкции",
+    "prerequisites": [
+      "computer-components"
+    ]
+  },
+  {
+    "id": "ram-basics-skill",
+    "title": "Оперативная память: рабочее место программ",
+    "prerequisites": [
+      "cpu-basics-skill"
+    ]
+  },
+  {
+    "id": "storage-basics-skill",
+    "title": "Накопители: где живут сохранённые данные",
+    "prerequisites": [
+      "ram-basics-skill"
+    ]
+  },
+  {
+    "id": "os-basics-skill",
+    "title": "Операционная система: диспетчер ресурсов",
+    "prerequisites": [
+      "storage-basics-skill"
+    ]
+  },
+  {
+    "id": "programs-processes-skill",
+    "title": "Программы и процессы: установленное и запущенное",
+    "prerequisites": [
+      "os-basics-skill"
+    ]
+  },
+  {
+    "id": "files-directories-skill",
+    "title": "Файлы и каталоги: порядок вместо потерянного отчёта",
+    "prerequisites": [
+      "programs-processes-skill"
+    ]
+  },
+  {
+    "id": "client-server-skill",
+    "title": "Клиент и сервер: кто просит, кто отвечает",
+    "prerequisites": [
+      "files-directories-skill"
+    ]
+  },
+  {
+    "id": "internet-basics-skill",
+    "title": "Как работает интернет: путь запроса",
+    "prerequisites": [
+      "client-server-skill"
+    ]
+  },
+  {
+    "id": "linux-basics-skill",
+    "title": "Что такое Linux: ядро, система и дистрибутив",
+    "prerequisites": [
+      "internet-basics-skill"
+    ]
+  },
+  {
+    "id": "vm-containers-skill",
+    "title": "Виртуальная машина и контейнер: разные границы",
+    "prerequisites": [
+      "linux-basics-skill"
+    ]
+  },
+  {
+    "id": "linux-workspace-skill",
+    "title": "Подготовка учебного Linux-окружения на Mac",
+    "prerequisites": [
+      "vm-containers-skill"
+    ]
+  },
+  {
+    "id": "terminal-basics-skill",
+    "title": "Первое знакомство с терминалом",
+    "prerequisites": [
+      "linux-workspace-skill"
+    ]
+  },
+  {
+    "id": "linux-navigation-skill",
+    "title": "Навигация: где я и куда иду",
+    "prerequisites": [
+      "terminal-basics-skill"
+    ]
+  },
+  {
+    "id": "files-create-skill",
+    "title": "Создание файлов и каталогов",
+    "prerequisites": [
+      "linux-navigation-skill"
+    ]
+  },
+  {
+    "id": "files-copy-move-skill",
+    "title": "Копирование и перемещение",
+    "prerequisites": [
+      "files-create-skill"
+    ]
+  },
+  {
+    "id": "files-read-delete-skill",
+    "title": "Чтение файлов и безопасное удаление",
+    "prerequisites": [
+      "files-copy-move-skill"
+    ]
+  },
+  {
+    "id": "first-day-finale-skill",
+    "title": "Итоговая миссия: передача первой смены",
+    "prerequisites": [
+      "files-read-delete-skill"
+    ]
   }
 ]

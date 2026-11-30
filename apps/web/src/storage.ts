@@ -1,5 +1,9 @@
 import Dexie, { type EntityTable } from "dexie";
 import { z } from "zod";
+import {
+  ticketStateSchema,
+  mergeTicketStates,
+} from "../../../packages/domain/src/tickets";
 import { personalizationSchema } from "../../../packages/domain/src/personalization";
 import {
   type LearningEvent,
@@ -32,6 +36,8 @@ class AcademyDB extends Dexie {
 }
 export const db = new AcademyDB();
 export const defaultSchedule: StudySchedule = {
+  mode: "daily",
+  dailyMinutes: 180,
   cycleStart: "2026-11-30",
   timezone: "Asia/Yekaterinburg",
   workMinutes: 90,
@@ -51,8 +57,13 @@ const calendarDay = z
     );
   }, "Некорректная календарная дата");
 const minutes = z.number().int().min(0).max(1440);
-const scheduleSchema = z
+export const scheduleSchema = z
   .object({
+    mode: z.enum(["daily", "shift"]).optional(),
+    dailyMinutes: z.number().int().min(120).max(240).optional(),
+    weekdayMinutes: z
+      .partialRecord(z.enum(["0", "1", "2", "3", "4", "5", "6"]), minutes)
+      .optional(),
     cycleStart: calendarDay,
     timezone: z
       .string()
@@ -75,6 +86,12 @@ const scheduleSchema = z
   })
   .strict();
 const settingSchema = z.union([
+  z
+    .object({
+      id: z.string().regex(/^ticket:[a-zA-Z0-9_-]+$/),
+      value: ticketStateSchema,
+    })
+    .strict(),
   z
     .object({ id: z.literal("personalization"), value: personalizationSchema })
     .strict(),
@@ -274,6 +291,14 @@ export async function importData(input: unknown): Promise<number> {
     for (const incoming of value.settings) {
       const local = settings.get(incoming.id);
       if (!local) settings.set(incoming.id, incoming);
+      else if (incoming.id.startsWith("ticket:"))
+        settings.set(incoming.id, {
+          id: incoming.id,
+          value: mergeTicketStates(
+            ticketStateSchema.parse(local.value),
+            ticketStateSchema.parse(incoming.value),
+          ),
+        });
       else if (
         incoming.id.startsWith("hint:") &&
         typeof local.value === "number" &&

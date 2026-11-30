@@ -38,7 +38,7 @@ it("theory → hinted attempt → persisted XP → notes → review, without con
   const right = task.options.find((o) => o.id === task.correctOptionIds[0])!;
   await user.click(screen.getByLabelText(right.text, { exact: true }));
   await user.click(screen.getByRole("button", { name: "Проверить ответ" }));
-  await screen.findByText("Понимание темы проверено");
+  await screen.findByText("Ответ прошёл проверку");
   const events = await db.events.toArray();
   expect(events).toHaveLength(1);
   expect(events[0]).toMatchObject({
@@ -73,6 +73,7 @@ it("theory → hinted attempt → persisted XP → notes → review, without con
     </QueryClientProvider>,
   );
   await screen.findByText("10 / 100 XP");
+  await screen.findByText("Проверок пройдено: 1 / 2");
   expect(screen.getByText("0", { selector: ".stat strong" })).toBeTruthy();
   await user.click(screen.getByRole("link", { name: /Повторение/ }));
   await screen.findByText("3 карточек в вашей коллекции");
@@ -138,4 +139,37 @@ it("saves professional automotive preferences and applies them in the first less
   expect(
     screen.getByRole("heading", { name: "Подсказки · 1 / 4" }),
   ).toBeTruthy();
+});
+
+it("persists a working ticket report as awaiting manual review without awarding XP", async () => {
+  window.history.replaceState({}, "", "/tickets");
+  const user = userEvent.setup();
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  render(
+    <QueryClientProvider client={client}>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </QueryClientProvider>,
+  );
+  await user.click(
+    await screen.findByRole("button", { name: "Взять в работу" }),
+  );
+  const area = await screen.findByLabelText("Наблюдение или итоговый отчёт");
+  await user.type(
+    area,
+    "Форма сохраняет введённый текст; причина пока не установлена.",
+  );
+  await user.click(
+    screen.getByRole("button", { name: "Передать отчёт на проверку" }),
+  );
+  await screen.findByText(
+    "Отчёт сохранён и ожидает ручной проверки. Навык и XP автоматически не начислены.",
+  );
+  expect((await db.settings.get("ticket:it-basics"))?.value).toMatchObject({
+    status: "awaiting-review",
+  });
+  expect(await db.events.count()).toBe(0);
 });

@@ -5,3 +5,10 @@ dist/
 !.env.example
 playwright-report/
 test-results/
+.DS_Store
+.local/
+*.log
+*.bundle
+*.tar.gz
+*.zip
+coverage/

@@ -70,6 +70,19 @@ assert.equal(
   "",
   "HTTP integration requires no preexisting lab",
 );
+const existingSecond = await promisify(execFile)("docker", [
+  "ps",
+  "-a",
+  "--filter",
+  "name=^/devops-academy-first-day$",
+  "--format",
+  "{{.Names}}",
+]);
+assert.equal(
+  existingSecond.stdout.trim(),
+  "",
+  "HTTP integration requires no preexisting first-day lab",
+);
 const first = await launch();
 try {
   assert.equal((await request("/health")).status, 401);
@@ -107,6 +120,83 @@ try {
   assert.equal(health.status, 200);
   assert.equal(((await health.json()) as { docker: boolean }).docker, true);
   assert.equal((await request("/unknown", session.token)).status, 404);
+  assert.equal(
+    (await request("/start", session.token, ORIGIN, { labId: "__proto__" }))
+      .status,
+    400,
+  );
+  assert.equal(
+    (await request("/start", session.token, ORIGIN, { labId: "../../etc" }))
+      .status,
+    400,
+  );
+  const secondHealth = await request("/health", session.token, ORIGIN, {
+    labId: "first-day-files",
+  });
+  assert.equal(secondHealth.status, 200);
+  assert.equal(
+    ((await secondHealth.json()) as { labId: string }).labId,
+    "first-day-files",
+  );
+  const firstDay = { labId: "first-day-files" };
+  assert.equal(
+    (await request("/start", session.token, ORIGIN, firstDay)).status,
+    200,
+  );
+  const firstDayNegative = await request(
+    "/check",
+    session.token,
+    ORIGIN,
+    firstDay,
+  );
+  assert.equal(firstDayNegative.status, 200);
+  assert.equal(
+    ((await firstDayNegative.json()) as { passed: boolean; labId: string })
+      .passed,
+    false,
+  );
+  await promisify(execFile)("docker", [
+    "exec",
+    "devops-academy-first-day",
+    "sh",
+    "-c",
+    "cd /workspace/academy/handoff; printf 'NEXUS ready\\n' > active/status.txt; cp active/status.txt backup/status.txt; mv notes.txt archive/notes.txt; rm obsolete.txt",
+  ]);
+  const firstDayPositive = await request(
+    "/check",
+    session.token,
+    ORIGIN,
+    firstDay,
+  );
+  assert.equal(firstDayPositive.status, 200);
+  const firstDayEvidence = (await firstDayPositive.json()) as {
+    passed: boolean;
+    labId: string;
+    source: string;
+  };
+  assert.equal(firstDayEvidence.passed, true);
+  assert.equal(firstDayEvidence.labId, "first-day-files");
+  assert.equal(firstDayEvidence.source, "personal-local-agent");
+  assert.equal(
+    (await request("/reset", session.token, ORIGIN, firstDay)).status,
+    200,
+  );
+  const afterReset = await request("/check", session.token, ORIGIN, firstDay);
+  assert.equal(afterReset.status, 200);
+  assert.equal(
+    ((await afterReset.json()) as { passed: boolean }).passed,
+    false,
+  );
+
+  assert.equal(
+    (await request("/stop", session.token, ORIGIN, firstDay)).status,
+    200,
+  );
+  assert.equal(
+    (await request("/check", session.token, ORIGIN, firstDay)).status,
+    503,
+  );
+
   const unavailable = await request("/check", session.token);
   // Refuse to run this destructive lab lifecycle test if a preexisting user's lab exists.
   assert.equal(

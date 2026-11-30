@@ -119,6 +119,7 @@ export interface LearningProgress {
 
 export function deriveProgress(
   events: readonly LearningEvent[],
+  requirements?: Readonly<Record<string, readonly string[]>>,
 ): LearningProgress {
   const attempts = mergeEvents([], events);
   const theory = new Set<string>();
@@ -132,6 +133,38 @@ export function deriveProgress(
   }
   // One award per stable lesson ID: reload, repeated attempts, and content revisions cannot farm XP.
   const xp = theory.size * XP_REWARDS.theory;
+  if (requirements) {
+    for (const lessonId of [...theory]) {
+      const required = requirements[lessonId];
+      if (
+        !required?.length ||
+        !required.every((id) =>
+          attempts.some(
+            (a) =>
+              a.lessonId === lessonId && a.assessmentId === id && a.correct,
+          ),
+        )
+      )
+        theory.delete(lessonId);
+    }
+    for (const lessonId of [...independent]) {
+      const required = requirements[lessonId];
+      if (
+        !required?.length ||
+        !required.every((id) =>
+          attempts.some(
+            (a) =>
+              a.lessonId === lessonId &&
+              a.assessmentId === id &&
+              a.correct &&
+              a.hintLevel === 0 &&
+              !a.usedAI,
+          ),
+        )
+      )
+        independent.delete(lessonId);
+    }
+  }
   return {
     xp,
     level: levelForXP(xp),
@@ -202,6 +235,12 @@ export function scheduleReview(
 }
 
 export interface StudySchedule {
+  /** Omitted mode preserves legacy 2/2 records. New accounts use daily. */
+  mode?: "daily" | "shift";
+  dailyMinutes?: number;
+  weekdayMinutes?: Partial<
+    Record<"0" | "1" | "2" | "3" | "4" | "5" | "6", number>
+  >;
   /** The first of two consecutive working days; never inferred from weekdays. */
   cycleStart: string;
   timezone?: string;
@@ -242,17 +281,36 @@ export function dateInTimezone(
 export function dayPlan(
   date: string,
   schedule: StudySchedule,
-): { date: string; isWorkDay: boolean; minutes: number } {
+): {
+  date: string;
+  isWorkDay: boolean;
+  minutes: number;
+  mode: "daily" | "shift";
+  isRestDay: boolean;
+} {
   const localDay = /^\d{4}-\d{2}-\d{2}$/.test(date)
     ? date
     : dateInTimezone(date, schedule.timezone);
   const difference = parseDay(localDay) - parseDay(schedule.cycleStart);
   const cycleIndex = ((difference % 4) + 4) % 4;
   const isWorkDay = cycleIndex < 2;
+  const mode = schedule.mode ?? "shift";
+  const weekday = String(new Date(`${localDay}T00:00:00Z`).getUTCDay()) as
+    "0" | "1" | "2" | "3" | "4" | "5" | "6";
   const minutes =
     schedule.overrides?.[localDay] ??
-    (isWorkDay ? (schedule.workMinutes ?? 90) : (schedule.offMinutes ?? 180));
+    (mode === "daily"
+      ? (schedule.weekdayMinutes?.[weekday] ?? schedule.dailyMinutes ?? 180)
+      : isWorkDay
+        ? (schedule.workMinutes ?? 90)
+        : (schedule.offMinutes ?? 180));
   if (!Number.isInteger(minutes) || minutes < 0 || minutes > 1440)
     throw new Error("Некорректная учебная нагрузка");
-  return { date: localDay, isWorkDay, minutes };
+  return {
+    date: localDay,
+    isWorkDay: mode === "daily" ? minutes > 0 : isWorkDay,
+    minutes,
+    mode,
+    isRestDay: minutes === 0,
+  };
 }

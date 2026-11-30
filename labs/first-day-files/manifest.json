@@ -1,0 +1,62 @@
+{
+  "id": "first-day-files",
+  "version": "1.0.0",
+  "skillIds": [
+    "linux-navigation-skill",
+    "files-create-skill",
+    "files-copy-move-skill",
+    "files-read-delete-skill",
+    "first-day-finale-skill"
+  ],
+  "environment": "container",
+  "architecture": [
+    "arm64",
+    "amd64"
+  ],
+  "lessonRange": [
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "initialState": "/workspace/academy/handoff/{active,backup,archive} — пустые каталоги; notes.txt, obsolete.txt и keep.txt в handoff с фиксированным содержимым. Эталоны в read-only /opt/academy/seed.",
+  "resources": {
+    "cpu": 0.5,
+    "memoryMiB": 128,
+    "pids": 32,
+    "workspaceMiB": 16,
+    "ttlMinutes": 30
+  },
+  "task": "Первый день в NEXUS. Определите текущий каталог через pwd, перейдите в /workspace/academy/handoff и осмотрите ls. Прочитайте notes.txt и keep.txt через cat. Создайте active/status.txt со строкой NEXUS ready и переводом строки. Скопируйте его в backup/status.txt, сохранив оригинал. Переместите notes.txt в archive/notes.txt, сохранив содержимое. Прочитайте archive/notes.txt. Удалите только obsolete.txt. Сохраните keep.txt без изменений. Перед проверкой самостоятельно осмотрите каталоги и содержимое файлов.",
+  "prerequisites": [
+    "Безопасное отдельное Linux-окружение",
+    "pwd и ls",
+    "абсолютные и относительные пути, cd",
+    "mkdir, touch, printf и перенаправление >",
+    "cp, mv, cat и rm одного явного файла"
+  ],
+  "hints": [
+    "Какие файлы должны остаться на старом месте, а какие — только на новом? Запишите ожидаемую структуру до команд.",
+    "Копирование сохраняет исходный файл; перемещение убирает старое имя. Работайте внутри /workspace/academy/handoff.",
+    "Подойдут printf с перенаправлением, cp, mv, cat и rm с явно указанным именем. Перед rm ещё раз прочитайте путь.",
+    "Из /workspace/academy/handoff: printf 'NEXUS ready\\n' > active/status.txt; cp active/status.txt backup/status.txt; mv notes.txt archive/notes.txt; cat archive/notes.txt; rm obsolete.txt. После разбора нужна изменённая самостоятельная задача."
+  ],
+  "successCriteria": [
+    "active/status.txt содержит NEXUS ready с переводом строки",
+    "backup/status.txt побайтно равен active/status.txt",
+    "archive/notes.txt равен исходному notes.txt; старого имени нет",
+    "obsolete.txt отсутствует",
+    "keep.txt не изменён",
+    "Целевые файлы и каталоги не заменены symlink",
+    "Резервная копия является отдельным файлом, а не hardlink"
+  ],
+  "assessmentLimits": "Проверка доказывает состояние, а не ввод конкретных команд или самостоятельность. Выполнение cat и объяснение прочитанного нельзя подтвердить только по файловой системе; требуется самостоятельное объяснение содержимого. Личные локальные доказательства не являются независимой сертификацией.",
+  "checkScript": "check.sh",
+  "resetScript": "reset.sh",
+  "startScript": "start.sh",
+  "referenceSolution": "cd /workspace/academy/handoff; pwd; ls; cat notes.txt; cat keep.txt; printf 'NEXUS ready\\n' > active/status.txt; cp active/status.txt backup/status.txt; mv notes.txt archive/notes.txt; cat archive/notes.txt; rm obsolete.txt; ls active; ls backup; ls archive",
+  "alternativeTask": "После подсказки 4 или готового решения выполните новый независимый вариант с другими именами и содержимым. Не выдавать повтор той же лаборатории за независимое подтверждение.",
+  "safeShutdown": "Команда exit закрывает shell. Кнопка Завершить удаляет только временный контейнер этой лаборатории. Сброс удалит все ваши временные файлы внутри /workspace и восстановит учебный baseline. Домашний каталог Mac не смонтирован."
+}

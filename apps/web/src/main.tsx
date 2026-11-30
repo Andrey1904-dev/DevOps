@@ -51,6 +51,8 @@ import {
 } from "lucide-react";
 const Markdown = lazy(() => import("./Markdown"));
 import { MissionBrief, PersonalizedExplanation } from "./MissionBrief";
+import Tickets from "./Tickets";
+import Planner from "./Planner";
 import PersonalizationSettings from "./PersonalizationSettings";
 import missionData from "../../../content/personalization/missions.json";
 import {
@@ -87,7 +89,10 @@ function useEvents() {
 }
 function useProgress() {
   const { data } = useEvents();
-  return deriveProgress(data);
+  return deriveProgress(
+    data,
+    Object.fromEntries(lessons.map((l) => [l.id, l.assessmentIds])),
+  );
 }
 function useSettings() {
   return useQuery({
@@ -104,6 +109,7 @@ const nav = [
   { to: "/campaign", label: "Карьерная кампания", icon: Map },
   { to: "/academy", label: "Академия", icon: BookOpen },
   { to: "/labs", label: "Лаборатории", icon: FlaskConical },
+  { to: "/tickets", label: "Рабочие тикеты", icon: BriefcaseBusiness },
   { to: "/skills", label: "Компетенции", icon: Network },
   { to: "/review", label: "Повторение", icon: RotateCcw },
   { to: "/planner", label: "Учебный план", icon: CalendarDays },
@@ -264,6 +270,7 @@ export function App() {
             <Route path="/review" element={<Review />} />
             <Route path="/planner" element={<Planner />} />
             <Route path="/labs" element={<Labs />} />
+            <Route path="/tickets" element={<Tickets />} />
             <Route path="/career" element={<Career />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route
@@ -308,7 +315,7 @@ function Dashboard() {
           <p>
             {profile.storyDensity === "none"
               ? "Разбирайтесь в технологиях. Практикуйтесь. Становитесь самостоятельнее."
-              : humorLine(profile, "intro")}
+              : humorLine(profile, "intro", "dashboard")}
           </p>
         </div>
         <div className="date-label">
@@ -418,7 +425,7 @@ function Dashboard() {
         <Stat
           icon={Clock}
           value={`${today.minutes} мин`}
-          label={`План · ${today.isWorkDay ? "рабочий" : "свободный"} день`}
+          label={`План · ${today.isRestDay ? "отдых" : today.mode === "daily" ? "ежедневный" : today.isWorkDay ? "рабочий" : "свободный"} день`}
         />
       </div>
       <div className="lower-grid">
@@ -547,6 +554,12 @@ function LessonRow({
   done: boolean;
   recommended?: boolean;
 }) {
+  const { data: events } = useEvents();
+  const passed = lesson.assessmentIds.filter((id) =>
+    events.some(
+      (e) => e.lessonId === lesson.id && e.assessmentId === id && e.correct,
+    ),
+  ).length;
   return (
     <Link
       className={`lesson-row ${recommended ? "recommended" : ""}`}
@@ -565,6 +578,11 @@ function LessonRow({
           <Clock size={13} />
           {lesson.estimatedMinutes} мин<span>Основы IT</span>
           {done && <span className="success-text">Теория проверена</span>}
+          {!done && passed > 0 && (
+            <span>
+              Проверок пройдено: {passed} / {lesson.assessmentIds.length}
+            </span>
+          )}
         </div>
       </div>
       <ChevronRight size={20} />
@@ -684,6 +702,40 @@ function LessonPage() {
   );
 }
 function LessonContent({ lesson }: { lesson: Lesson }) {
+  const [activeTask, setActiveTask] = useState(0);
+  const { data: events } = useEvents();
+  return (
+    <>
+      <nav className="assessment-nav" aria-label="Проверки урока">
+        {lesson.practiceTasks.map((task, i) => (
+          <button
+            key={task.id}
+            className={activeTask === i ? "active" : ""}
+            onClick={() => setActiveTask(i)}
+            aria-current={activeTask === i ? "step" : undefined}
+          >
+            Задание {i + 1} из {lesson.practiceTasks.length}
+            {events.some((e) => e.assessmentId === task.id && e.correct)
+              ? " · пройдено"
+              : ""}
+          </button>
+        ))}
+      </nav>
+      <LessonTask
+        key={lesson.practiceTasks[activeTask].id}
+        lesson={lesson}
+        taskIndex={activeTask}
+      />
+    </>
+  );
+}
+function LessonTask({
+  lesson,
+  taskIndex,
+}: {
+  lesson: Lesson;
+  taskIndex: number;
+}) {
   const qc = useQueryClient();
   const [tab, setTab] = useState("theory");
   const [selected, setSelected] = useState<string[]>([]);
@@ -697,7 +749,7 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
   const [saved, setSaved] = useState(false);
   const [prompt, setPrompt] = useState("");
   const [bookmarked, setBookmarked] = useState(false);
-  const task = lesson.practiceTasks[0];
+  const task = lesson.practiceTasks[taskIndex];
   const { data: settings } = useSettings();
   const profile = parsePersonalization(settings.personalization);
   const mission = missionData.find((m) => m.taskId === task.id) as Mission;
@@ -718,9 +770,20 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
   const p = useProgress();
   useEffect(() => {
     db.settings
-      .get(`hint:${task.id}:${lesson.version}`)
-      .then((s) => {
-        if (typeof s?.value === "number") setHint(s.value);
+      .toArray()
+      .then((rows) => {
+        setHint(
+          Math.max(
+            0,
+            ...rows
+              .filter(
+                (s) =>
+                  s.id.startsWith(`hint:${task.id}:`) &&
+                  typeof s.value === "number",
+              )
+              .map((s) => Number(s.value)),
+          ),
+        );
         setHintLoaded(true);
       })
       .catch(() => setError("Не удалось прочитать историю подсказок"));
@@ -972,7 +1035,10 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
                 Контекст меняется. Проверка, сложность и учёт подсказок общие;
                 повторной награды за тему нет.
               </p>
-              <span className="label">АКТИВНАЯ ПРОВЕРКА</span>
+              <span className="label">
+                АКТИВНАЯ ПРОВЕРКА · {taskIndex + 1} ИЗ{" "}
+                {lesson.practiceTasks.length}
+              </span>
               <h2>{variant.prompt}</h2>
               <p className="muted">
                 {task.correctOptionIds.length > 1
@@ -1030,11 +1096,15 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
                 >
                   <strong>
                     {result
-                      ? "Понимание темы проверено"
+                      ? "Ответ прошёл проверку"
                       : "Пока не получилось — разберёмся"}
                   </strong>
                   <p className="mentor-quip">
-                    {humorLine(profile, result ? "success" : "retry")}
+                    {humorLine(
+                      profile,
+                      result ? "success" : "retry",
+                      variant.id,
+                    )}
                   </p>
                   <p>
                     {result || hint === 4
@@ -1045,7 +1115,7 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
                     <p>
                       {hint || usedAI
                         ? "Попытка отмечена как выполненная с помощью."
-                        : "Вы прошли теоретическую проверку самостоятельно."}{" "}
+                        : "Этот ответ прошёл проверку без подсказок и ИИ. Для завершения темы нужны все задания урока."}{" "}
                       {p.theoryLessonIds.includes(lesson.id)
                         ? "Награда за тему: 10 XP, повторно не начисляется."
                         : "Первый успех в теме приносит 10 XP."}{" "}
@@ -1202,7 +1272,7 @@ function Campaign() {
     [
       "Первый рабочий день",
       "Разобраться в IT и устройстве компьютера",
-      "3 урока доступны",
+      `${lessons.length} уроков доступны`,
     ],
     [
       "Наследство Геннадия",
@@ -1437,132 +1507,6 @@ function Review() {
           )}
         </>
       )}
-    </>
-  );
-}
-function Planner() {
-  const qc = useQueryClient();
-  const { data: settings } = useSettings();
-  const [schedule, setSchedule] = useState<StudySchedule>(
-    () => (settings.schedule as StudySchedule) || defaultSchedule,
-  );
-  const [message, setMessage] = useState("");
-  useEffect(() => {
-    if (settings.schedule) setSchedule(settings.schedule as StudySchedule);
-  }, [settings.schedule]);
-  const days = Array.from({ length: 8 }, (_, i) => {
-    const d = new Date();
-    d.setUTCDate(d.getUTCDate() + i);
-    return dayPlan(d.toISOString(), schedule);
-  });
-  async function save(e: React.FormEvent) {
-    e.preventDefault();
-    try {
-      await db.settings.put({ id: "schedule", value: schedule });
-      await qc.invalidateQueries({ queryKey: ["settings"] });
-      setMessage("Расписание сохранено");
-    } catch {
-      setMessage("Не удалось сохранить расписание");
-    }
-  }
-  return (
-    <>
-      <PageHeading
-        eyebrow="ОБУЧЕНИЕ В ВАШЕМ РИТМЕ"
-        title="Учебный план"
-        text="График 2/2 начинается с вашей смены, а не с понедельника."
-      />
-      <div className="planner-layout">
-        <form className="panel form-panel" onSubmit={save}>
-          <h2>Ваш рабочий цикл</h2>
-          <label>
-            Первый из двух рабочих дней
-            <input
-              required
-              type="date"
-              value={schedule.cycleStart}
-              onChange={(e) =>
-                setSchedule({ ...schedule, cycleStart: e.target.value })
-              }
-            />
-          </label>
-          <label>
-            Часовой пояс
-            <select
-              value={schedule.timezone}
-              onChange={(e) =>
-                setSchedule({ ...schedule, timezone: e.target.value })
-              }
-            >
-              <option>Asia/Yekaterinburg</option>
-              <option>Europe/Moscow</option>
-              <option>UTC</option>
-            </select>
-          </label>
-          <label>
-            Рабочий день, минут
-            <input
-              required
-              type="number"
-              min={0}
-              max={240}
-              value={schedule.workMinutes}
-              onChange={(e) =>
-                setSchedule({
-                  ...schedule,
-                  workMinutes: Number(e.target.value),
-                })
-              }
-            />
-          </label>
-          <label>
-            Свободный день, минут
-            <input
-              required
-              type="number"
-              min={0}
-              max={240}
-              value={schedule.offMinutes}
-              onChange={(e) =>
-                setSchedule({ ...schedule, offMinutes: Number(e.target.value) })
-              }
-            />
-          </label>
-          <button className="button primary">Сохранить расписание</button>
-          <p role="status">{message}</p>
-        </form>
-        <div className="panel week-plan">
-          <h2>Ближайшие дни</h2>
-          {days.map((d, i) => (
-            <div key={d.date}>
-              <span className="calendar-date">
-                {d.date.slice(8)}
-                <small>
-                  {i === 0
-                    ? "сегодня"
-                    : new Intl.DateTimeFormat("ru", {
-                        weekday: "short",
-                        timeZone: "UTC",
-                      }).format(new Date(d.date))}
-                </small>
-              </span>
-              <span>
-                {d.isWorkDay ? "Рабочая смена" : "Свободный день"}
-                <small>
-                  {i === 0
-                    ? "Теория и самостоятельная проверка"
-                    : "Учебное окно"}
-                </small>
-              </span>
-              <strong>{d.minutes} мин</strong>
-            </div>
-          ))}
-          <p className="muted">
-            Это доступное время. Автоматическое распределение уроков, отпусков и
-            пропусков — следующая задача планировщика.
-          </p>
-        </div>
-      </div>
     </>
   );
 }

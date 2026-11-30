@@ -4,9 +4,11 @@ import skills from "../content/curriculum/skills.json";
 import { validateLessons, publishedLessons } from "../packages/content-engine";
 
 describe("content release gate", () => {
-  it("accepts the three reference lessons with linked skills", () => {
-    expect(validateLessons(lessons, skills)).toEqual([]);
-    expect(publishedLessons(lessons)).toHaveLength(3);
+  it("accepts the twenty starter lessons with linked skills", () => {
+    expect(
+      validateLessons(lessons, skills, ["navigation-files", "first-day-files"]),
+    ).toEqual([]);
+    expect(publishedLessons(lessons)).toHaveLength(20);
   });
   it("returns useful errors instead of crashing on malformed input", () => {
     expect(validateLessons([{}], skills).length).toBeGreaterThan(0);
@@ -16,7 +18,10 @@ describe("content release gate", () => {
     const bad = structuredClone(lessons);
     bad[0]!.prerequisites = [bad[2]!.id];
     bad[0]!.skillIds = ["nonexistent"];
-    const errors = validateLessons(bad, skills);
+    const errors = validateLessons(bad, skills, [
+      "navigation-files",
+      "first-day-files",
+    ]);
     expect(errors.some((e) => e.message.includes("Цикл"))).toBe(true);
     expect(
       errors.some((e) => e.message.includes("Неизвестная компетенция")),
@@ -26,7 +31,10 @@ describe("content release gate", () => {
     const bad = structuredClone(lessons);
     bad[0]!.practiceTasks[0]!.correctOptionIds = ["missing"];
     bad[1]!.practiceTasks[0]!.id = bad[0]!.practiceTasks[0]!.id;
-    const errors = validateLessons(bad, skills);
+    const errors = validateLessons(bad, skills, [
+      "navigation-files",
+      "first-day-files",
+    ]);
     expect(errors.some((e) => e.message.includes("ключ ответа"))).toBe(true);
     expect(errors.some((e) => e.message.includes("повторный"))).toBe(true);
   });
@@ -47,6 +55,6 @@ describe("content release gate", () => {
   it("never publishes drafts", () => {
     const catalog = structuredClone(lessons);
     catalog[0]!.publicationStatus = "draft";
-    expect(publishedLessons(catalog)).toHaveLength(2);
+    expect(publishedLessons(catalog)).toHaveLength(19);
   });
 });

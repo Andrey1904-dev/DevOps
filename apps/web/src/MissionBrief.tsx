@@ -41,7 +41,7 @@ export function MissionBrief({
         <strong>Зачем это нужно:</strong> {variant.businessReason}
       </p>
       {profile.storyDensity !== "none" && (
-        <p className="mentor-quip">{humorLine(profile, "intro")}</p>
+        <p className="mentor-quip">{humorLine(profile, "intro", variant.id)}</p>
       )}
       {!compact && (
         <details>

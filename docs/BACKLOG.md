@@ -32,3 +32,22 @@
 - [ ] Реальные дополнительные инциденты с history/seed/eligibility и эквивалентными проверками.
 - [ ] Миссии001–010/боссы по знаниям, без раннего Docker/сетей/find/GPU assumptions.
 - [ ] Профиль interests в изолированном облачном user_settings после Auth/RLS.
+
+## Приоритетное ежедневное расписание (изменение пользователя)
+- [x] Новый default daily180min/21ч, presets120/180/240, все7дней, individual overrides и добровольный отдых; legacy2/2 сохраняется.
+- [x] Отдельный Planner UI: save/load/schema, timezone, perdayminutes, fatigue/review и выбор доступности компьютера, честные пустые окна.
+- [x] Детерминированное распределение remaining tasks по prerequisites/типам,10мин break после50мин, пересчёт пропуска без долгов/штрафов.
+- [x] Чистая модель measured pace (только≥3 реальных наблюдений) и осторожный forecast по≥3 подтверждённым практическим компетенциям за≥7дней; без данных даты не выдумываются.
+- [ ] Реальные study-session timing observations и их безопасное хранение/синхронизация для подключения measured pace в UI. Сейчас нет достоверного измерителя времени выполнения задач; UI честно это сообщает.
+- [ ] Подключить карьерный forecast к будущему подтверждённому skill evidence. Текущие теоретические quiz не дают такого evidence.
+- [ ] Browser/WebKit/mobile/a11y acceptance нового planner после доступности preview.
+
+## Актуальная точка остановки по ТЗ003
+- [x]20начальныхматериалов/40объективныхвопросов/60cards исодержательныйаудит.
+- [x] Много вопросов в уроке; XP/history/hints сохраняются прирасширении.
+- [x] Daily180×7default,2/2legacyoptional, расписание/перерывы/усталость.
+- [x]20тикетныхшаблонов с локальныминаблюдениями/ручнымотчётом;2realDockerlabs.
+- [x] Подготовка doctor/setup/build-stop-clean/export и локальных инструкций.
+- [ ] **Первая локальная задача:** чистая установка →check →DockerARM64 →Playwright/screenshots/physicaliPhone/backup/productionoffline.
+- [ ] После неё full evidence/mastery/босс+achievement rewardgate, полноценныйincidentengine, safePTY/import, isolatedAuth/RLS2users/cloudqueue, career.
+До завершения передачи новые большие функции не начинать. Ранние незакрытые пункты о20уроках/планировщике частично заменены этой актуализацией; fulladaptiveobservations пока нет.

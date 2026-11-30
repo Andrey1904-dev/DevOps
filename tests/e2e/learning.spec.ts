@@ -5,7 +5,7 @@ test("first lesson, objective attempt, idempotent XP, persisted reload and revie
   page,
 }) => {
   await page.goto("/");
-  await expect(page.getByText("0 / 3", { exact: true })).toBeVisible();
+  await expect(page.getByText(`0 / ${lessons.length}`, { exact: true })).toBeVisible();
   await page
     .getByRole("link", { name: "Начать обучение", exact: true })
     .click();
@@ -21,9 +21,7 @@ test("first lesson, objective attempt, idempotent XP, persisted reload and revie
   await page
     .getByRole("button", { name: "Проверить ответ", exact: true })
     .click();
-  await expect(page.getByRole("status")).toContainText(
-    "Понимание темы проверено",
-  );
+  await expect(page.getByRole("status")).toContainText("Ответ прошёл проверку");
   await page.reload();
   await page.getByRole("tab", { name: "Проверка понимания" }).click();
   await page.getByLabel(right.text, { exact: true }).check();

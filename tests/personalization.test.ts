@@ -41,17 +41,21 @@ describe("personalization preserves educational contracts", () => {
     bad[0].assessedSkillIds = ["kubernetes"];
     bad[0].variants[1].id = bad[0].variants[0].id;
     expect(validateMissions(bad, lessons).length).toBeGreaterThanOrEqual(3);
-    expect(validateMissions([], lessons)).toHaveLength(3);
+    expect(validateMissions([], lessons)).toHaveLength(
+      lessons
+        .filter((l) => l.publicationStatus === "published")
+        .flatMap((l) => l.practiceTasks).length,
+    );
   });
   it("uses canonical assessment for every theme, allowing the same correct and rejecting the same wrong answers", () => {
     for (const m of missions) {
       const lesson = lessons.find((l) => l.id === m.lessonId)!;
-      const task = lesson.practiceTasks[0];
+      const task = lesson.practiceTasks.find((t) => t.id === m.taskId)!;
       for (const v of m.variants) {
         expect(checkMissionAnswer(lesson, m, v.id, task.correctOptionIds)).toBe(
           true,
         );
-        expect(checkMissionAnswer(lesson, m, v.id, ["a"])).toBe(false);
+        expect(checkMissionAnswer(lesson, m, v.id, [])).toBe(false);
       }
     }
   });
@@ -88,13 +92,17 @@ describe("personalization preserves educational contracts", () => {
     expect(humorLine(defaultPersonalization, "intro")).toContain("хрен");
   });
   it("interest is not knowledge: side tickets require studied prerequisites and never become available because of favorite themes", () => {
-    expect(eligibleSideMissions(missions, []).map((m) => m.lessonId)).toEqual([
-      "it-basics",
-    ]);
-    expect(eligibleSideMissions(missions, ["it-system-model"])).toHaveLength(2);
+    expect([
+      ...new Set(eligibleSideMissions(missions, []).map((m) => m.lessonId)),
+    ]).toEqual(["it-basics"]);
+    const partial = eligibleSideMissions(missions, ["it-system-model"]);
+    expect(partial.some((m) => m.lessonId === "it-careers")).toBe(true);
+    expect(partial.some((m) => m.lessonId === "computer-basics")).toBe(false);
     expect(
-      eligibleSideMissions(missions, ["it-system-model", "engineering-roles"]),
-    ).toHaveLength(3);
+      eligibleSideMissions(missions, [
+        ...new Set(missions.flatMap((m) => m.prerequisiteSkillIds)),
+      ]),
+    ).toHaveLength(missions.length);
   });
   it("rejects malformed profile and safely uses a fresh default", () => {
     expect(
