@@ -136,5 +136,19 @@
     "prerequisites": [
       "files-read-delete-skill"
     ]
+  },
+  {
+    "id": "linux-identity-skill",
+    "title": "Пользователи и группы: от чьего имени работает процесс",
+    "prerequisites": [
+      "first-day-finale-skill"
+    ]
+  },
+  {
+    "id": "linux-access-skill",
+    "title": "Права доступа: кому можно читать, менять и открывать",
+    "prerequisites": [
+      "linux-identity-skill"
+    ]
   }
 ]

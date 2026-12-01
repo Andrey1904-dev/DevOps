@@ -18,5 +18,7 @@
   "files-create",
   "files-copy-move",
   "files-read-delete",
-  "first-day-finale"
+  "first-day-finale",
+  "linux-identity",
+  "linux-access"
 ]

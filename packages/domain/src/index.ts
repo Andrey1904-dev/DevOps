@@ -14,6 +14,8 @@ export interface LearningEvent {
 }
 
 export const labLessons = {
+  "shift-access":"linux-access",
+  "identity-report":"linux-identity",
   "navigation-files": "linux-navigation",
   "first-day-files": "first-day-finale",
   "gennady-legacy": "gennady-legacy",

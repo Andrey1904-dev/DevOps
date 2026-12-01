@@ -1553,7 +1553,7 @@ function Labs() {
           Диагностика агента покажет доступность Docker. Инструкция находится в
           docs/LABORATORIES.md.
         </p>
-        <a href="http://127.0.0.1:4318" target="_blank" rel="noreferrer">Открыть терминал и задание</a>
+
       </div><section className="panel"><h2>Босс · Геннадий уволился</h2><p>{progress.practicalLessonIds.includes("gennady-legacy") ? "Миссия пройдена · 100 XP" : "Открой лабораторию передачи смены. Найди актуальную конфигурацию, подготовь независимую копию и объясни выбор."}</p></section><LabEvidence/>
     </>
   );

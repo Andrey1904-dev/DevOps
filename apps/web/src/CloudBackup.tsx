@@ -8,7 +8,7 @@ const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const client = url && key ? createClient(url, key) : null;
 export default function CloudBackup() {
   const qc = useQueryClient();
-  const [email, setEmail] = useState("");
+  const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -18,7 +18,7 @@ export default function CloudBackup() {
     try {
       if (action === "login") {
         const { error } = await client.auth.signInWithPassword({
-          email,
+          email: login.trim().toLowerCase() + "@academy.invalid",
           password,
         });
         if (error) throw error;
@@ -55,7 +55,13 @@ export default function CloudBackup() {
         }
       }
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : "Операция не выполнена");
+      setMessage(
+        action === "login"
+          ? "Не удалось войти. Проверь логин, пароль и подключение."
+          : e instanceof Error
+            ? e.message
+            : "Операция не выполнена",
+      );
     } finally {
       setBusy(false);
     }
@@ -66,17 +72,19 @@ export default function CloudBackup() {
       {client ? (
         <fieldset disabled={busy}>
           <label>
-            Почта аккаунта
+            Логин
             <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              type="text"
+              autoComplete="username"
+              value={login}
+              onChange={(e) => setLogin(e.target.value)}
             />
           </label>
           <label>
             Пароль
             <input
               type="password"
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />

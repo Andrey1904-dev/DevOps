@@ -22,6 +22,8 @@ const skills = JSON.parse(
   readFileSync("content/curriculum/skills.json", "utf8"),
 );
 const issues = validateLessons(lessons, skills, [
+  "identity-report",
+  "shift-access",
   "navigation-files",
   "first-day-files",
 ]);

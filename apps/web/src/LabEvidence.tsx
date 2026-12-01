@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { db } from "./storage";
@@ -9,7 +9,13 @@ const evidence = z.object({
   independentCertification: z.literal(false),
   status: z.literal("checked"),
   labVersion: z.literal("1.0.0"),
-  labId: z.enum(["navigation-files", "first-day-files", "gennady-legacy"]),
+  labId: z.enum([
+    "shift-access",
+    "identity-report",
+    "navigation-files",
+    "first-day-files",
+    "gennady-legacy",
+  ]),
   attemptId: z.string().regex(/^[0-9a-f]{32}$/),
   checkedAt: z.iso.datetime(),
   passed: z.boolean(),
@@ -17,33 +23,57 @@ const evidence = z.object({
 export default function LabEvidence() {
   const [message, setMessage] = useState("");
   const qc = useQueryClient();
-  async function record(file?: File) {
+  const agent = useRef<Window | null>(null);
+  const record = useCallback(
+    async (input: unknown) => {
+      try {
+        const r = evidence.parse(input);
+        const e = {
+          id: "lab:" + r.attemptId,
+          type: "lab-checked" as const,
+          lessonId: labLessons[r.labId],
+          assessmentId: r.labId,
+          occurredAt: r.checkedAt,
+          correct: r.passed,
+          hintLevel: 0 as const,
+          usedAI: false,
+          lessonVersion: r.labVersion,
+        };
+        await db.transaction("rw", db.events, async () => {
+          const old = await db.events.get(e.id);
+          mergeEvents(old ? [old] : [], [e]);
+          await db.events.put(e);
+        });
+        await qc.invalidateQueries({ queryKey: ["events"] });
+        setMessage(
+          r.passed
+            ? "Практика зачтена"
+            : "Попытка сохранена. Проверь задание ещё раз",
+        );
+      } catch {
+        setMessage("Не удалось принять результат лаборатории");
+      }
+    },
+    [qc],
+  );
+  useEffect(() => {
+    function receive(e: MessageEvent) {
+      if (
+        e.origin === "http://127.0.0.1:4318" &&
+        agent.current &&
+        e.source === agent.current &&
+        e.data?.type === "academy-result"
+      )
+        void record(e.data.result);
+    }
+    window.addEventListener("message", receive);
+    return () => window.removeEventListener("message", receive);
+  }, [record]);
+  async function importFile(file?: File) {
     if (!file) return;
     try {
       if (file.size > 65536) throw Error();
-      const r = evidence.parse(JSON.parse(await file.text()));
-      const e = {
-        id: "lab:" + r.attemptId,
-        type: "lab-checked" as const,
-        lessonId: labLessons[r.labId],
-        assessmentId: r.labId,
-        occurredAt: r.checkedAt,
-        correct: r.passed,
-        hintLevel: 0 as const,
-        usedAI: false,
-        lessonVersion: r.labVersion,
-      };
-      await db.transaction("rw", db.events, async () => {
-        const old = await db.events.get(e.id);
-        mergeEvents(old ? [old] : [], [e]);
-        await db.events.put(e);
-      });
-      await qc.invalidateQueries({ queryKey: ["events"] });
-      setMessage(
-        r.passed
-          ? "Практика зачтена"
-          : "Попытка сохранена. Проверь задание ещё раз",
-      );
+      await record(JSON.parse(await file.text()));
     } catch {
       setMessage("Не удалось принять результат лаборатории");
     }
@@ -51,12 +81,23 @@ export default function LabEvidence() {
   return (
     <section className="panel">
       <h2>Результат практики</h2>
+      <button
+        onClick={() => {
+          agent.current = window.open(
+            "http://127.0.0.1:4318/#" + encodeURIComponent(location.origin),
+            "academy-lab",
+          );
+          if (!agent.current) setMessage("Разреши открытие окна агента");
+        }}
+      >
+        Открыть терминал и задание
+      </button>
       <label>
         Загрузи JSON проверки из агента
         <input
           type="file"
           accept=".json"
-          onChange={(e) => record(e.target.files?.[0])}
+          onChange={(e) => importFile(e.target.files?.[0])}
         />
       </label>
       <p role="status">{message}</p>

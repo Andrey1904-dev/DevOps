@@ -85,6 +85,8 @@ try {
         "Очистка удаляет только временные данные двух лабораторий. Для подтверждения: npm run labs:clean -- --confirm",
       );
     for (const [name, id] of [
+      ["devops-academy-identity-report","identity-report"],
+      ["devops-academy-shift-access","shift-access"],
       ["devops-academy-navigation", "navigation-files"],
       ["devops-academy-first-day", "first-day-files"],
     ]) {

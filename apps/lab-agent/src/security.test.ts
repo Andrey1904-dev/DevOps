@@ -79,8 +79,13 @@ describe("checker failure versus execution error", () => {
 
 import { getLab, LABS } from "./security.ts";
 describe("fixed lab catalog", () => {
-  it("allows exactly the fixed two lab definitions and rejects prototype/path/command input", () => {
-    expect(Object.keys(LABS)).toEqual(["navigation-files", "first-day-files"]);
+  it("allows exactly the fixed lab definitions and rejects prototype/path/command input", () => {
+    expect(Object.keys(LABS).sort()).toEqual([
+      "first-day-files",
+      "identity-report",
+      "navigation-files",
+      "shift-access",
+    ]);
     expect(getLab("first-day-files").container).toBe(
       "devops-academy-first-day",
     );

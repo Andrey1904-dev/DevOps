@@ -4,11 +4,16 @@ import skills from "../content/curriculum/skills.json";
 import { validateLessons, publishedLessons } from "../packages/content-engine";
 
 describe("content release gate", () => {
-  it("accepts the twenty starter lessons with linked skills", () => {
+  it("accepts the starter and Linux access lessons with linked skills", () => {
     expect(
-      validateLessons(lessons, skills, ["navigation-files", "first-day-files"]),
+      validateLessons(lessons, skills, [
+        "identity-report",
+        "shift-access",
+        "navigation-files",
+        "first-day-files",
+      ]),
     ).toEqual([]);
-    expect(publishedLessons(lessons)).toHaveLength(20);
+    expect(publishedLessons(lessons)).toHaveLength(22);
   });
   it("returns useful errors instead of crashing on malformed input", () => {
     expect(validateLessons([{}], skills).length).toBeGreaterThan(0);
@@ -19,6 +24,8 @@ describe("content release gate", () => {
     bad[0]!.prerequisites = [bad[2]!.id];
     bad[0]!.skillIds = ["nonexistent"];
     const errors = validateLessons(bad, skills, [
+      "identity-report",
+      "shift-access",
       "navigation-files",
       "first-day-files",
     ]);
@@ -32,6 +39,8 @@ describe("content release gate", () => {
     bad[0]!.practiceTasks[0]!.correctOptionIds = ["missing"];
     bad[1]!.practiceTasks[0]!.id = bad[0]!.practiceTasks[0]!.id;
     const errors = validateLessons(bad, skills, [
+      "identity-report",
+      "shift-access",
       "navigation-files",
       "first-day-files",
     ]);
@@ -55,6 +64,6 @@ describe("content release gate", () => {
   it("never publishes drafts", () => {
     const catalog = structuredClone(lessons);
     catalog[0]!.publicationStatus = "draft";
-    expect(publishedLessons(catalog)).toHaveLength(19);
+    expect(publishedLessons(catalog)).toHaveLength(lessons.length - 1);
   });
 });

@@ -29,6 +29,18 @@ export const LAB_ID = "navigation-files";
 export const IMAGE = "devops-academy-navigation:1";
 export const CONTAINER = "devops-academy-navigation";
 export const LABS = Object.freeze({
+  "identity-report": {
+    id: "identity-report",
+    version: "1.0.0",
+    image: "devops-academy-first-day:1",
+    container: "devops-academy-identity-report",
+  },
+  "shift-access": {
+    id: "shift-access",
+    version: "1.0.0",
+    image: "devops-academy-first-day:1",
+    container: "devops-academy-shift-access",
+  },
   "navigation-files": {
     id: "navigation-files",
     version: "1.0.0",
