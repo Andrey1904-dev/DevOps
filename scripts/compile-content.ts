@@ -23,6 +23,8 @@ const skills = JSON.parse(
 );
 const issues = validateLessons(lessons, skills, [
   "identity-report",
+  "process-stall",
+  "log-failure",
   "shift-access",
   "navigation-files",
   "first-day-files",

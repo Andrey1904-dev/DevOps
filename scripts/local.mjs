@@ -87,6 +87,8 @@ try {
     for (const [name, id] of [
       ["devops-academy-identity-report","identity-report"],
       ["devops-academy-shift-access","shift-access"],
+      ["devops-academy-process-stall","process-stall"],
+      ["devops-academy-log-failure","log-failure"],
       ["devops-academy-navigation", "navigation-files"],
       ["devops-academy-first-day", "first-day-files"],
     ]) {

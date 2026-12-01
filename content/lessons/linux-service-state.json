@@ -1,0 +1,155 @@
+{
+  "id": "linux-service-state",
+  "version": "1.0.0",
+  "stageId": "linux",
+  "chapterId": "processes-and-logs",
+  "title": "systemd и systemctl: служба после запуска",
+  "description": "Разделять состояние службы сейчас, её запуск при загрузке и результат приложения.",
+  "estimatedMinutes": 50,
+  "difficulty": "beginner",
+  "prerequisites": [
+    "linux-signals"
+  ],
+  "learningObjectives": [
+    "Разделять состояние службы сейчас, её запуск при загрузке и результат приложения."
+  ],
+  "introducedTerms": [
+    {
+      "term": "Служба",
+      "definition": "Управляемая фоновая работа."
+    },
+    {
+      "term": "Unit",
+      "definition": "Объект управления systemd; для службы обычно имеет суффикс .service."
+    }
+  ],
+  "skillIds": [
+    "linux-service-state-skill"
+  ],
+  "contentBlocks": [
+    {
+      "id": "linux-service-state-block0",
+      "title": "Кто следит за процессом",
+      "body": "В полноценной Linux-системе systemd часто работает как PID 1. По описанию unit он запускает службу с заданной командой, пользователем и зависимостями. Служба может включать несколько процессов, а завершение главного процесса влияет на её состояние согласно типу unit. В нашей файловой Docker-лаборатории systemd как системный менеджер не запущен. Здесь разберём чтение вывода; зачёта практического администрирования systemd за этот разбор нет."
+    },
+    {
+      "id": "linux-service-state-block1",
+      "title": "Состояние и автозапуск",
+      "body": "В реальной системе с systemd команда `systemctl status nexus-export.service` показывает сводку. Для сценария проверки используют `systemctl is-active nexus-export.service` и отдельно `systemctl is-enabled nexus-export.service`. Первое относится к текущему состоянию, второе — к настройке запуска. Enabled не гарантирует успешный старт; disabled не исключает ручной запуск или активацию через зависимость."
+    },
+    {
+      "id": "linux-service-state-block2",
+      "title": "Чтение учебного примера",
+      "body": "Пример для разбора: Loaded: loaded (...; enabled); Active: failed (Result: exit-code); Main PID: 840 (code=exited, status=3). Конфигурацию службы нашли. Главная команда завершилась с ненулевым кодом. Число 3 имеет смысл в документации конкретной программы; само по себе оно не доказывает нехватку памяти или сбой сети. Запиши время ошибки и имя unit для поиска связанного журнала."
+    },
+    {
+      "id": "linux-service-state-block3",
+      "title": "Тикет LS CLOUD: зелёная галочка",
+      "body": "После включения автозапуска заказ не появился. Сравни два случая: enabled + failed и disabled + active. В первом проверь причину завершения, во втором — действительно ли нужен запуск после загрузки. На реальном сервере restart прерывает работу, поэтому сначала сохрани статус и журнал. В этом упражнении составь заметку с наблюдением, двумя гипотезами и следующим запросом данных."
+    }
+  ],
+  "practiceTasks": [
+    {
+      "id": "linux-service-state-check-1",
+      "prompt": "Unit enabled и failed. Какой вывод подтверждён?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Сейчас успешно работает"
+        },
+        {
+          "id": "b",
+          "text": "Автозапуск настроен, зафиксирован отказ"
+        },
+        {
+          "id": "c",
+          "text": "Сервер выключен"
+        }
+      ],
+      "correctOptionIds": [
+        "b"
+      ],
+      "explanation": "Настройка запуска и состояние выполнения независимы.",
+      "hints": [
+        "Прочитай Loaded и Active раздельно.",
+        "Назови, какое наблюдение подтверждает каждую гипотезу.",
+        "Сопоставь варианты с примером из теории.",
+        "Настройка запуска и состояние выполнения независимы."
+      ],
+      "alternativeTask": "Разбери противоположный случай и объясни, какие данные изменят твой вывод."
+    },
+    {
+      "id": "linux-service-state-check-2",
+      "prompt": "Служба завершилась с кодом 3. Где искать его причину?",
+      "options": [
+        {
+          "id": "a",
+          "text": "В описании приложения и записях этого запуска"
+        },
+        {
+          "id": "b",
+          "text": "В номере PID"
+        },
+        {
+          "id": "c",
+          "text": "В одном лишь флаге enabled"
+        }
+      ],
+      "correctOptionIds": [
+        "a"
+      ],
+      "explanation": "Код зависит от программы; журнал может назвать ошибку операции.",
+      "hints": [
+        "Кто возвращает код?",
+        "Назови, какое наблюдение подтверждает каждую гипотезу.",
+        "Сопоставь варианты с примером из теории.",
+        "Код зависит от программы; журнал может назвать ошибку операции."
+      ],
+      "alternativeTask": "Разбери противоположный случай и объясни, какие данные изменят твой вывод."
+    }
+  ],
+  "assessmentIds": [
+    "linux-service-state-check-1",
+    "linux-service-state-check-2"
+  ],
+  "labIds": [],
+  "reviewCards": [
+    {
+      "id": "linux-service-state-card0",
+      "prompt": "Что такое unit?",
+      "answer": "Единица управления systemd.",
+      "skillIds": [
+        "linux-service-state-skill"
+      ]
+    },
+    {
+      "id": "linux-service-state-card1",
+      "prompt": "Можно ли запустить disabled-службу вручную?",
+      "answer": "Обычно да, если нет других ограничений.",
+      "skillIds": [
+        "linux-service-state-skill"
+      ]
+    },
+    {
+      "id": "linux-service-state-card2",
+      "prompt": "Чем status полезнее слепого restart?",
+      "answer": "Сохраняет наблюдение о текущем отказе до вмешательства.",
+      "skillIds": [
+        "linux-service-state-skill"
+      ]
+    }
+  ],
+  "interviewQuestions": [
+    "Что такое unit?",
+    "Можно ли запустить disabled-службу вручную?",
+    "Чем status полезнее слепого restart?"
+  ],
+  "references": [
+    {
+      "title": "Справочник Linux",
+      "url": "https://www.freedesktop.org/software/systemd/man/latest/systemctl.html"
+    }
+  ],
+  "publicationStatus": "published",
+  "markdownPath": "content/lessons/linux-service-state.md"
+}

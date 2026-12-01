@@ -41,6 +41,18 @@ export const LABS = Object.freeze({
     image: "devops-academy-first-day:1",
     container: "devops-academy-shift-access",
   },
+  "process-stall": {
+    id: "process-stall",
+    version: "1.0.0",
+    image: "devops-academy-first-day:1",
+    container: "devops-academy-process-stall",
+  },
+  "log-failure": {
+    id: "log-failure",
+    version: "1.0.0",
+    image: "devops-academy-first-day:1",
+    container: "devops-academy-log-failure",
+  },
   "navigation-files": {
     id: "navigation-files",
     version: "1.0.0",
@@ -93,6 +105,8 @@ export function createArgs(
     "/workspace:rw,noexec,nosuid,size=16777216,uid=1000,gid=1000",
     "--user",
     "1000:1000",
+    "--env",
+    "ACADEMY_SCENARIO=" + lab.id,
     lab.image,
   ];
 }

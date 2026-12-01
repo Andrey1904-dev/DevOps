@@ -10,6 +10,8 @@ const evidence = z.object({
   status: z.literal("checked"),
   labVersion: z.literal("1.0.0"),
   labId: z.enum([
+    "process-stall",
+    "log-failure",
     "shift-access",
     "identity-report",
     "navigation-files",

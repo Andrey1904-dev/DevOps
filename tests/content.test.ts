@@ -8,12 +8,14 @@ describe("content release gate", () => {
     expect(
       validateLessons(lessons, skills, [
         "identity-report",
+        "process-stall",
+        "log-failure",
         "shift-access",
         "navigation-files",
         "first-day-files",
       ]),
     ).toEqual([]);
-    expect(publishedLessons(lessons)).toHaveLength(22);
+    expect(publishedLessons(lessons)).toHaveLength(26);
   });
   it("returns useful errors instead of crashing on malformed input", () => {
     expect(validateLessons([{}], skills).length).toBeGreaterThan(0);
@@ -25,6 +27,8 @@ describe("content release gate", () => {
     bad[0]!.skillIds = ["nonexistent"];
     const errors = validateLessons(bad, skills, [
       "identity-report",
+      "process-stall",
+      "log-failure",
       "shift-access",
       "navigation-files",
       "first-day-files",
@@ -40,6 +44,8 @@ describe("content release gate", () => {
     bad[1]!.practiceTasks[0]!.id = bad[0]!.practiceTasks[0]!.id;
     const errors = validateLessons(bad, skills, [
       "identity-report",
+      "process-stall",
+      "log-failure",
       "shift-access",
       "navigation-files",
       "first-day-files",

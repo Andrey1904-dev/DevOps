@@ -150,5 +150,33 @@
     "prerequisites": [
       "linux-identity-skill"
     ]
+  },
+  {
+    "id": "linux-process-view-skill",
+    "title": "Процесс в кадре: PID, ps и top",
+    "prerequisites": [
+      "linux-access-skill"
+    ]
+  },
+  {
+    "id": "linux-signals-skill",
+    "title": "Очередь замерла: сигналы и безопасное восстановление",
+    "prerequisites": [
+      "linux-process-view-skill"
+    ]
+  },
+  {
+    "id": "linux-service-state-skill",
+    "title": "systemd и systemctl: служба после запуска",
+    "prerequisites": [
+      "linux-signals-skill"
+    ]
+  },
+  {
+    "id": "linux-logs-skill",
+    "title": "Журнал смены: найти причину и проверить доставку",
+    "prerequisites": [
+      "linux-service-state-skill"
+    ]
   }
 ]

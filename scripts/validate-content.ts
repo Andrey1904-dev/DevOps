@@ -6,6 +6,8 @@ import missions from "../content/personalization/missions.json";
 import { validateMissions } from "../packages/content-engine/personalization";
 const issues = validateLessons(lessons, skills, [
   "identity-report",
+  "process-stall",
+  "log-failure",
   "shift-access",
   "navigation-files",
   "first-day-files",

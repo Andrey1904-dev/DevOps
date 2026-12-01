@@ -14,6 +14,8 @@ export interface LearningEvent {
 }
 
 export const labLessons = {
+  "log-failure":"linux-logs",
+  "process-stall":"linux-signals",
   "shift-access":"linux-access",
   "identity-report":"linux-identity",
   "navigation-files": "linux-navigation",

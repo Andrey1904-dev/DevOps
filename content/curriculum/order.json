@@ -20,5 +20,9 @@
   "files-read-delete",
   "first-day-finale",
   "linux-identity",
-  "linux-access"
+  "linux-access",
+  "linux-process-view",
+  "linux-signals",
+  "linux-service-state",
+  "linux-logs"
 ]

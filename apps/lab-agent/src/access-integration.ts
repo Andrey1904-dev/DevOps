@@ -3,6 +3,16 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { createArgs, getLab } from "./security.ts";
 for (const [id, checker, task] of [
+  [
+    "process-stall",
+    "process-check",
+    'pid=$(pgrep -f "^/bin/sh /opt/academy/nexus-worker.sh$"); status=$(ps -o state= -p "$pid" | tr -d " "); test "$status" = T && printf "%s %s\\n" "$pid" "$status" > diagnosis.txt && kill -CONT "$pid"',
+  ],
+  [
+    "log-failure",
+    "log-check",
+    "printf 'source_unreadable source.txt\\n' > diagnosis.txt && cp incoming.txt source.txt && /opt/academy/export-job.sh",
+  ],
   ["identity-report", "identity", "{ id -u; id -g; id -Gn; } > identity.txt"],
   [
     "shift-access",
@@ -24,7 +34,7 @@ for (const [id, checker, task] of [
   try {
     const check = () => docker("exec", name, "/opt/academy/" + checker + ".sh");
     docker("exec", name, "/opt/academy/ready.sh");
-    assert.throws(check, {status: 1, stdout: /^ACADEMY_CHECK_FAILED:/});
+    assert.throws(check, { status: 1, stdout: /^ACADEMY_CHECK_FAILED:/ });
     docker("exec", name, "sh", "-c", task);
     check();
     docker(
@@ -32,11 +42,13 @@ for (const [id, checker, task] of [
       name,
       "sh",
       "-c",
-      id === "shift-access"
-        ? "chmod 777 shift/report.txt"
-        : "echo extra >> identity.txt",
+      id === "process-stall" || id === "log-failure"
+        ? "echo wrong > diagnosis.txt"
+        : id === "shift-access"
+          ? "chmod 777 shift/report.txt"
+          : "echo extra >> identity.txt",
     );
-    assert.throws(check, {status: 1, stdout: /^ACADEMY_CHECK_FAILED:/});
+    assert.throws(check, { status: 1, stdout: /^ACADEMY_CHECK_FAILED:/ });
     console.log("PASS", id);
   } finally {
     docker("rm", "-f", name);

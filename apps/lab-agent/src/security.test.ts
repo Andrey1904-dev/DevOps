@@ -83,7 +83,9 @@ describe("fixed lab catalog", () => {
     expect(Object.keys(LABS).sort()).toEqual([
       "first-day-files",
       "identity-report",
+      "log-failure",
       "navigation-files",
+      "process-stall",
       "shift-access",
     ]);
     expect(getLab("first-day-files").container).toBe(
