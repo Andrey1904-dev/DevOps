@@ -85,6 +85,7 @@ describe("fixed lab catalog", () => {
       "automation-exam",
       "backup-recovery",
       "bash-backup",
+      "compose-release",
       "first-day-files",
       "git-merge",
       "identity-report",

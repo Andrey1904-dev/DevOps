@@ -21,6 +21,7 @@ const evidence = z.object({
     "sql-report",
     "automation-exam",
     "ansible-config",
+    "compose-release",
     "linux-final-exam",
     "process-stall",
     "log-failure",

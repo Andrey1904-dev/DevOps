@@ -7,6 +7,9 @@ x-safe: &safe
   mem_limit: 128m
   pids_limit: 32
   cpus: 0.5
+  labels:
+    devops-academy.lab: ${LAB_ID:-compose-release}
+    devops-academy.expires: ${LAB_EXPIRES:-0}
   networks: [lab]
   tmpfs: ["/tmp:rw,noexec,nosuid,size=16777216,uid=1000,gid=1000"]
 services:
@@ -39,6 +42,9 @@ services:
     mem_limit: 128m
     pids_limit: 32
     cpus: 0.5
+    labels:
+      devops-academy.lab: ${LAB_ID:-compose-release}
+      devops-academy.expires: ${LAB_EXPIRES:-0}
     networks: [lab]
     environment:
       REGISTRY_STORAGE_FILESYSTEM_ROOTDIRECTORY: /var/lib/registry
@@ -47,3 +53,5 @@ services:
 networks:
   lab:
     internal: true
+    labels:
+      devops-academy.lab: ${LAB_ID:-compose-release}

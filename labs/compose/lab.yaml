@@ -1,0 +1,5 @@
+services:
+  proxy:
+    command: [/opt/academy/lab-start.sh]
+    healthcheck:
+      disable: true

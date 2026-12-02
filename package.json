@@ -26,7 +26,8 @@
     "export:project": "node scripts/export-project.mjs",
     "test:network": "node labs/network/integration.mjs && node labs/network/secure-integration.mjs",
     "test:compose": "node labs/compose/integration.mjs",
-    "test:ansible": "node labs/ansible/integration.mjs"
+    "test:ansible": "node labs/ansible/integration.mjs",
+    "test:compose:agent": "tsx apps/lab-agent/src/compose-integration.ts"
   },
   "keywords": [],
   "author": "",
