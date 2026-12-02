@@ -40,6 +40,16 @@ async function transfer(user:string, restore:boolean) {
     await importData(data.snapshot);
     localStorage.setItem(cursorKey(user),JSON.stringify({revision:data.saved_at,digest:""}));
   }
+  // A fresh tab must reconcile an existing remote snapshot before its first upload.
+  const known = readCursor(user);
+  if (!restore && !known) {
+    const {data,error}=await table.select("snapshot,saved_at").eq("user_id",user).maybeSingle();
+    if(error) throw error;
+    if(data){
+      await importData(data.snapshot);
+      localStorage.setItem(cursorKey(user),JSON.stringify({revision:data.saved_at,digest:""}));
+    }
+  }
   const snapshot = await exportData();
   const digest = await fingerprint(snapshot);
   const cursor = readCursor(user);
