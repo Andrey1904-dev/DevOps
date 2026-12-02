@@ -1,0 +1,49 @@
+x-safe: &safe
+  image: devops-academy-compose:1
+  user: "1000:1000"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  mem_limit: 128m
+  pids_limit: 32
+  cpus: 0.5
+  networks: [lab]
+  tmpfs: ["/tmp:rw,noexec,nosuid,size=16777216,uid=1000,gid=1000"]
+services:
+  app:
+    <<: *safe
+    environment:
+      RELEASE: ${RELEASE:-v1}
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1:8080/health]
+      interval: 2s
+      timeout: 1s
+      retries: 10
+  proxy:
+    <<: *safe
+    command: [nginx, -c, /opt/academy/nginx.conf, -g, "daemon off;"]
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1:8081/health]
+      interval: 2s
+      timeout: 1s
+      retries: 10
+  registry:
+    image: ${REGISTRY_IMAGE:?Set pinned Registry image}
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    pids_limit: 32
+    cpus: 0.5
+    networks: [lab]
+    environment:
+      REGISTRY_STORAGE_FILESYSTEM_ROOTDIRECTORY: /var/lib/registry
+      REGISTRY_HTTP_ADDR: :5000
+    tmpfs: ["/var/lib/registry:rw,noexec,nosuid,size=33554432,uid=1000,gid=1000"]
+networks:
+  lab:
+    internal: true

@@ -1,0 +1,9 @@
+# Compose стенд NEXUS
+
+Реальные сервисы — Python HTTP-приложение, Nginx и CNCF Distribution Registry. Сеть internal, публикаций портов, Docker socket и bind mounts нет. Контейнеры работают с UID 1000, read-only root, без capabilities, с ограничениями CPU/RAM/PID. Registry хранит данные во временной tmpfs; после удаления стенда они исчезают.
+
+Сборка: docker build -t devops-academy-compose:1 labs/compose.
+
+Приёмка: npm run test:compose. Она создаёт отдельный Compose-проект, ждёт healthchecks, проверяет ответ через Nginx на v1, v2 и после rollback на v1, записывает и читает blob Registry и удаляет собственный проект в finally. Проверенный Registry digest хранится в registry-image.txt. Для первого запуска загрузи указанный образ через docker pull.
+
+Это инженерная приёмка стенда. Пока нет пользовательского запуска через агент, самостоятельной миссии и XP. Registry-тест подтверждает blob API; push/pull полного image manifest ещё не проверен. Не считать стенд завершённой лабораторией ученика.

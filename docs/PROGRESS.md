@@ -1,5 +1,7 @@
 # Фактический прогресс — передача по ТЗ №003
 
+Подготовлен labs/compose: реальные приложение, Nginx, Registry, healthcheck и rollback v1→v2→v1 в internal-сети. Приёмка npm run test:compose. Стенд пока не подключён к ученическому агенту/XP, поэтому число 17 сценариев не увеличено. Полный push/pull образа Registry ещё предстоит. Следующее: пользовательская миссия Compose, CI/CD и Ansible.
+
 Junior DevOps начат после контрольной точки 5d3e0c3. Всего 59 уроков, 17 сценариев включая 3 экзамена. Добавлены docker-lifecycle и compose-foundations с ручным наблюдением существующих окружений и разбором Compose. Собственная Compose-практика ещё не реализована. Следующее: безопасный локальный стенд приложения, healthcheck, Nginx и rollback, затем CI/CD и Ansible. SQL+Python экзамен ограничен заявленным контрактом, а не всей автоматизацией.
 
 Контрольный этап автоматизации: 57 уроков, 17 сценариев включая 3 экзамена. Добавлены SQL/PostgreSQL и комплексный контракт SQL+Python. PostgreSQL работает в network none через Unix socket, 512 МБ RAM и 128 МБ tmpfs. Docker-образ devops-academy-postgres:1 включён в labs:build. Экзамен не подтверждает весь набор Git/YAML/API, только самостоятельное выполнение SQL и Python-проверок. Следующее: Junior DevOps и расширение комплексных проектов.
