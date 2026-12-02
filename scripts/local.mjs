@@ -94,6 +94,7 @@ try {
       ["devops-academy-network-loopback","network-loopback"],
       ["devops-academy-network-final-exam","network-final-exam"],
       ["devops-academy-network-dns-tls","network-dns-tls"],
+      ["devops-academy-backup-recovery","backup-recovery"],
       ["devops-academy-navigation", "navigation-files"],
       ["devops-academy-first-day", "first-day-files"],
     ]) {

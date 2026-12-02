@@ -9,6 +9,7 @@ chmod -R u+rwX /workspace
 mkdir -p /workspace/academy/handoff/active /workspace/academy/handoff/backup /workspace/academy/handoff/archive
 
 case "${ACADEMY_SCENARIO:-}" in
+  backup-recovery) /opt/academy/sysadmin-setup.sh ;;
   linux-final-exam)
     cd /workspace
     /opt/academy/exam-setup.sh "$variant" ;;

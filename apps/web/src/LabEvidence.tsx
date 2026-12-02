@@ -13,6 +13,7 @@ const evidence = z.object({
     "network-loopback",
     "network-final-exam",
     "network-dns-tls",
+    "backup-recovery",
     "linux-final-exam",
     "process-stall",
     "log-failure",

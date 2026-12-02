@@ -7,7 +7,7 @@ describe("content release gate", () => {
   it("accepts the starter and Linux access lessons with linked skills", () => {
     expect(
       validateLessons(lessons, skills, [
-        "network-dns-tls", "network-loopback", "network-final-exam", "linux-final-exam", "identity-report",
+        "network-dns-tls", "network-loopback", "network-final-exam", "backup-recovery", "linux-final-exam", "identity-report",
         "process-stall",
         "log-failure",
         "shift-access",
@@ -26,7 +26,7 @@ describe("content release gate", () => {
     bad[0]!.prerequisites = [bad[2]!.id];
     bad[0]!.skillIds = ["nonexistent"];
     const errors = validateLessons(bad, skills, [
-      "network-dns-tls", "network-loopback", "network-final-exam", "linux-final-exam", "identity-report",
+      "network-dns-tls", "network-loopback", "network-final-exam", "backup-recovery", "linux-final-exam", "identity-report",
       "process-stall",
       "log-failure",
       "shift-access",
@@ -43,7 +43,7 @@ describe("content release gate", () => {
     bad[0]!.practiceTasks[0]!.correctOptionIds = ["missing"];
     bad[1]!.practiceTasks[0]!.id = bad[0]!.practiceTasks[0]!.id;
     const errors = validateLessons(bad, skills, [
-      "network-dns-tls", "network-loopback", "network-final-exam", "linux-final-exam", "identity-report",
+      "network-dns-tls", "network-loopback", "network-final-exam", "backup-recovery", "linux-final-exam", "identity-report",
       "process-stall",
       "log-failure",
       "shift-access",
