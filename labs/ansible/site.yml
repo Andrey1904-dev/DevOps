@@ -1,0 +1,15 @@
+- name: NEXUS local configuration
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Create shift directory
+      ansible.builtin.file:
+        path: /workspace/shift
+        state: directory
+        mode: '0750'
+    - name: Install shift configuration
+      ansible.builtin.copy:
+        dest: /workspace/shift/service.conf
+        content: "site=garage\nport=8080\n"
+        mode: '0640'

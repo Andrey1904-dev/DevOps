@@ -25,7 +25,8 @@
     "labs:clean": "node scripts/local.mjs labs:clean",
     "export:project": "node scripts/export-project.mjs",
     "test:network": "node labs/network/integration.mjs && node labs/network/secure-integration.mjs",
-    "test:compose": "node labs/compose/integration.mjs"
+    "test:compose": "node labs/compose/integration.mjs",
+    "test:ansible": "node labs/ansible/integration.mjs"
   },
   "keywords": [],
   "author": "",

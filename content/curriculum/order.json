@@ -57,5 +57,8 @@
   "sql-postgres-report",
   "automation-exam",
   "docker-lifecycle",
-  "compose-foundations"
+  "compose-foundations",
+  "ci-foundations",
+  "ci-platforms",
+  "ansible-foundations"
 ]

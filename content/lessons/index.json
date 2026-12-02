@@ -10007,5 +10007,431 @@
     ],
     "publicationStatus": "published",
     "markdownPath": "content/lessons/compose-foundations.md"
+  },
+  {
+    "id": "ci-foundations",
+    "version": "1.0.0",
+    "stageId": "junior-devops",
+    "chapterId": "delivery-and-configuration",
+    "title": "CI/CD: проверка изменения до выпуска",
+    "description": "Разобрать автоматизацию, проверить результат и обозначить границы доказательства.",
+    "estimatedMinutes": 60,
+    "difficulty": "beginner",
+    "prerequisites": [
+      "compose-foundations"
+    ],
+    "learningObjectives": [
+      "SQL: таблицы, строки и выборка"
+    ],
+    "introducedTerms": [
+      {
+        "term": "Жизненный цикл",
+        "definition": "Состояния создания, запуска, остановки и удаления ресурса."
+      }
+    ],
+    "skillIds": [
+      "ci-foundations-skill"
+    ],
+    "contentBlocks": [
+      {
+        "id": "ci-foundations-block0",
+        "title": "Зачем нужен конвейер",
+        "body": "CI — частая интеграция изменений с автоматическими проверками. Pipeline — описанная последовательность работ. Job — отдельная работа на runner, машине или контейнере исполнения. Зелёная проверка полезна только в пределах того, что она действительно проверяет. Сборка без теста пользовательского сценария не доказывает работоспособность всего сервиса. В NEXUS задача конвейера — отсеивать повторяемые ошибки до передачи смены."
+      },
+      {
+        "id": "ci-foundations-block1",
+        "title": "Вход и результат",
+        "body": "Триггер определяет, когда запускать проверки: например, push или pull request. Работа получает конкретную ревизию кода, устанавливает зависимости из lockfile, выполняет проверки и собирает артефакт. Артефакт — сохранённый результат работы, например dist. Cache ускоряет повторное использование зависимостей, но не должен подменять проверенный артефакт релиза. Запиши, какой commit породил конкретную сборку."
+      },
+      {
+        "id": "ci-foundations-block2",
+        "title": "Граница выпуска",
+        "body": "Continuous delivery означает готовность проверенного изменения к выпуску по принятому процессу. Continuous deployment автоматически выпускает прошедшие проверки изменения. В учебной академии production-деплоя нет. После выпуска нужно проверить реальное состояние сервиса. Rollback возвращает известную исправную версию, но не всегда откатывает изменения данных. Миграция базы может требовать отдельной стратегии совместимости."
+      },
+      {
+        "id": "ci-foundations-block3",
+        "title": "Инцидент NEXUS",
+        "body": "Тесты прошли, а сервис после выпуска не отвечает. Сохрани ревизию, журналы job, digest образа и healthcheck. Проверь версии конфигурации и зависимостей окружения. Не пересобирай прежний тег наугад: тег может указывать на другой образ. Составь критерий допуска и отката для учебного Compose-стенда. Ранее выполненная инженерная приёмка стенда подтверждает v1→v2→v1, но твоя самостоятельная сдача требует отдельной проверки."
+      }
+    ],
+    "practiceTasks": [
+      {
+        "id": "ci-foundations-check0",
+        "prompt": "Что связывает релиз с исходниками?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Ревизия и идентификатор артефакта"
+          },
+          {
+            "id": "b",
+            "text": "Цвет кнопки"
+          },
+          {
+            "id": "c",
+            "text": "Имя ноутбука"
+          }
+        ],
+        "correctOptionIds": [
+          "a"
+        ],
+        "explanation": "Ревизия и идентификатор артефакта. Проверь границы описанной работы.",
+        "hints": [
+          "Определи объект и место выполнения.",
+          "Раздели команду и проверяемый результат.",
+          "Вернись к разбору примера.",
+          "Ревизия и идентификатор артефакта"
+        ],
+        "alternativeTask": "Разбери отказ соседнего этапа и предложи наблюдение для проверки."
+      },
+      {
+        "id": "ci-foundations-check1",
+        "prompt": "Rollback приложения всегда откатывает данные?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Да"
+          },
+          {
+            "id": "b",
+            "text": "Нет, данные требуют отдельной стратегии"
+          },
+          {
+            "id": "c",
+            "text": "Только ночью"
+          }
+        ],
+        "correctOptionIds": [
+          "b"
+        ],
+        "explanation": "Нет, данные требуют отдельной стратегии. Проверь границы описанной работы.",
+        "hints": [
+          "Определи объект и место выполнения.",
+          "Раздели команду и проверяемый результат.",
+          "Вернись к разбору примера.",
+          "Нет, данные требуют отдельной стратегии"
+        ],
+        "alternativeTask": "Разбери отказ соседнего этапа и предложи наблюдение для проверки."
+      }
+    ],
+    "assessmentIds": [
+      "ci-foundations-check0",
+      "ci-foundations-check1"
+    ],
+    "labIds": [],
+    "reviewCards": [
+      {
+        "id": "ci-foundations-card0",
+        "prompt": "Что связывает релиз с исходниками?",
+        "answer": "Ревизия и идентификатор артефакта",
+        "skillIds": [
+          "ci-foundations-skill"
+        ]
+      },
+      {
+        "id": "ci-foundations-card1",
+        "prompt": "Rollback приложения всегда откатывает данные?",
+        "answer": "Нет, данные требуют отдельной стратегии",
+        "skillIds": [
+          "ci-foundations-skill"
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      "Что связывает релиз с исходниками?",
+      "Rollback приложения всегда откатывает данные?"
+    ],
+    "references": [
+      {
+        "title": "Официальная документация",
+        "url": "https://docs.github.com/en/actions"
+      }
+    ],
+    "publicationStatus": "published",
+    "markdownPath": "content/lessons/ci-foundations.md"
+  },
+  {
+    "id": "ci-platforms",
+    "version": "1.0.0",
+    "stageId": "junior-devops",
+    "chapterId": "delivery-and-configuration",
+    "title": "GitHub Actions и GitLab CI: прочитай pipeline",
+    "description": "Разобрать автоматизацию, проверить результат и обозначить границы доказательства.",
+    "estimatedMinutes": 60,
+    "difficulty": "beginner",
+    "prerequisites": [
+      "ci-foundations"
+    ],
+    "learningObjectives": [
+      "SQL: таблицы, строки и выборка"
+    ],
+    "introducedTerms": [
+      {
+        "term": "Жизненный цикл",
+        "definition": "Состояния создания, запуска, остановки и удаления ресурса."
+      }
+    ],
+    "skillIds": [
+      "ci-platforms-skill"
+    ],
+    "contentBlocks": [
+      {
+        "id": "ci-platforms-block0",
+        "title": "Два синтаксиса, одни задачи",
+        "body": "GitHub Actions читает workflow из .github/workflows, GitLab CI — конфигурацию проекта, обычно .gitlab-ci.yml. Оба описывают триггеры, работы, окружение и команды. В content/examples/ci лежат учебные примеры для npm-проекта. Они не выполняют deployment. Не переносите пример в production до понимания прав runner и используемых credentials."
+      },
+      {
+        "id": "ci-platforms-block1",
+        "title": "Разбор GitHub Actions",
+        "body": "В примере permissions contents: read ограничивает токен чтением репозитория. checkout загружает код, setup-node выбирает Node 24, npm ci устанавливает точные зависимости, npm run check выполняет проектный набор проверок. Внешние actions имеют собственную цепочку поставки. Для строгого воспроизведения версии фиксируют полным commit SHA после проверки источника, а не случайным тегом."
+      },
+      {
+        "id": "ci-platforms-block2",
+        "title": "Разбор GitLab CI",
+        "body": "stages задаёт порядок групп работ, verify запускается в образе node:24 и выполняет те же команды. artifacts сохраняет dist с ограниченным сроком. Образ по тегу может измениться; digest фиксирует конкретный образ. Runner исполняет код проекта, поэтому untrusted pull request не должен получать секреты выпуска. Переменные с паролями не записывают в YAML и не печатают в лог."
+      },
+      {
+        "id": "ci-platforms-block3",
+        "title": "Самостоятельная проверка",
+        "body": "Сопоставь команды обоих примеров с package.json академии. Для каждой укажи, какую ошибку она выявляет и какую не выявляет. Выполни npm run check в разрешённой рабочей копии. Локальный успех подтверждает команды, но не наличие runner, загрузку artifacts или работу GitLab. В текущем проекте GitHub CI уже существует, а GitLab-пример пока не запускался на GitLab."
+      }
+    ],
+    "practiceTasks": [
+      {
+        "id": "ci-platforms-check0",
+        "prompt": "Что делает artifacts?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Сохраняет результаты работы"
+          },
+          {
+            "id": "b",
+            "text": "Скрывает все секреты"
+          },
+          {
+            "id": "c",
+            "text": "Гарантирует успешный deployment"
+          }
+        ],
+        "correctOptionIds": [
+          "a"
+        ],
+        "explanation": "Сохраняет результаты работы. Проверь границы описанной работы.",
+        "hints": [
+          "Определи объект и место выполнения.",
+          "Раздели команду и проверяемый результат.",
+          "Вернись к разбору примера.",
+          "Сохраняет результаты работы"
+        ],
+        "alternativeTask": "Разбери отказ соседнего этапа и предложи наблюдение для проверки."
+      },
+      {
+        "id": "ci-platforms-check1",
+        "prompt": "Можно ли выдавать секреты коду неизвестного pull request?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Нет"
+          },
+          {
+            "id": "b",
+            "text": "Всегда"
+          },
+          {
+            "id": "c",
+            "text": "Если YAML короткий"
+          }
+        ],
+        "correctOptionIds": [
+          "a"
+        ],
+        "explanation": "Нет. Проверь границы описанной работы.",
+        "hints": [
+          "Определи объект и место выполнения.",
+          "Раздели команду и проверяемый результат.",
+          "Вернись к разбору примера.",
+          "Нет"
+        ],
+        "alternativeTask": "Разбери отказ соседнего этапа и предложи наблюдение для проверки."
+      }
+    ],
+    "assessmentIds": [
+      "ci-platforms-check0",
+      "ci-platforms-check1"
+    ],
+    "labIds": [],
+    "reviewCards": [
+      {
+        "id": "ci-platforms-card0",
+        "prompt": "Что делает artifacts?",
+        "answer": "Сохраняет результаты работы",
+        "skillIds": [
+          "ci-platforms-skill"
+        ]
+      },
+      {
+        "id": "ci-platforms-card1",
+        "prompt": "Можно ли выдавать секреты коду неизвестного pull request?",
+        "answer": "Нет",
+        "skillIds": [
+          "ci-platforms-skill"
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      "Что делает artifacts?",
+      "Можно ли выдавать секреты коду неизвестного pull request?"
+    ],
+    "references": [
+      {
+        "title": "Официальная документация",
+        "url": "https://docs.github.com/en/actions"
+      }
+    ],
+    "publicationStatus": "published",
+    "markdownPath": "content/lessons/ci-platforms.md"
+  },
+  {
+    "id": "ansible-foundations",
+    "version": "1.0.0",
+    "stageId": "junior-devops",
+    "chapterId": "delivery-and-configuration",
+    "title": "Ansible: желаемое состояние и повторный запуск",
+    "description": "Разобрать автоматизацию, проверить результат и обозначить границы доказательства.",
+    "estimatedMinutes": 60,
+    "difficulty": "beginner",
+    "prerequisites": [
+      "ci-platforms"
+    ],
+    "learningObjectives": [
+      "SQL: таблицы, строки и выборка"
+    ],
+    "introducedTerms": [
+      {
+        "term": "Жизненный цикл",
+        "definition": "Состояния создания, запуска, остановки и удаления ресурса."
+      }
+    ],
+    "skillIds": [
+      "ansible-foundations-skill"
+    ],
+    "contentBlocks": [
+      {
+        "id": "ansible-foundations-block0",
+        "title": "От сценария к состоянию",
+        "body": "Ansible применяет задачи к узлам из inventory. Playbook — YAML-описание действий. Module выполняет конкретную операцию: создать каталог, записать файл, установить пакет. Вместо безусловного запуска shell-команды модуль может сравнить текущее и желаемое состояние. Повторное применение без изменений называют идемпотентным поведением. Оно не означает, что любые произвольные shell-команды автоматически безопасны."
+      },
+      {
+        "id": "ansible-foundations-block1",
+        "title": "Локальный учебный узел",
+        "body": "В labs/ansible/site.yml задан localhost и connection: local. Это локальное подключение внутри контейнера, а не управление Mac. gather_facts: false отключает сбор фактов, поскольку задачи не используют их. Inventory localhost, с запятой указывает единственный узел. Практика создаёт /workspace/shift и service.conf с заданными правами. Повышение привилегий и доступ к host filesystem не нужны."
+      },
+      {
+        "id": "ansible-foundations-block2",
+        "title": "Изменение и проверка",
+        "body": "ansible.builtin.file задаёт каталог и mode, ansible.builtin.copy — содержимое и права файла. Режимы в YAML заключены в кавычки. При первом запуске нужны изменения, при втором ожидается changed=0. Если файл испортить, следующий запуск должен восстановить содержимое. Результат changed — сообщение модуля; дополнительно прочитай файл и проверь права через stat."
+      },
+      {
+        "id": "ansible-foundations-block3",
+        "title": "Приёмка BREW CONTROL",
+        "body": "Инженерный тест labs/ansible/integration.mjs выполняет playbook в настоящем Ansible внутри изолированного Docker: два применения и исправление повреждённого файла. Это воспроизводимая проверка стенда, пока без ученического запуска через агент и XP. Изучи порядок задач и объясни, почему общее «выполни echo через shell» сложнее сделать идемпотентным. Управление удалённым сервером по SSH требует отдельного стенда и не подтверждается этим локальным примером."
+      }
+    ],
+    "practiceTasks": [
+      {
+        "id": "ansible-foundations-check0",
+        "prompt": "Что ожидается при повторном применении без drift?",
+        "options": [
+          {
+            "id": "a",
+            "text": "changed=0"
+          },
+          {
+            "id": "b",
+            "text": "Всегда удаление файла"
+          },
+          {
+            "id": "c",
+            "text": "Новый пароль"
+          }
+        ],
+        "correctOptionIds": [
+          "a"
+        ],
+        "explanation": "changed=0. Проверь границы описанной работы.",
+        "hints": [
+          "Определи объект и место выполнения.",
+          "Раздели команду и проверяемый результат.",
+          "Вернись к разбору примера.",
+          "changed=0"
+        ],
+        "alternativeTask": "Разбери отказ соседнего этапа и предложи наблюдение для проверки."
+      },
+      {
+        "id": "ansible-foundations-check1",
+        "prompt": "Где выполняется connection: local в этом стенде?",
+        "options": [
+          {
+            "id": "a",
+            "text": "В контейнере Ansible"
+          },
+          {
+            "id": "b",
+            "text": "Обязательно на Mac"
+          },
+          {
+            "id": "c",
+            "text": "На публичном сервере"
+          }
+        ],
+        "correctOptionIds": [
+          "a"
+        ],
+        "explanation": "В контейнере Ansible. Проверь границы описанной работы.",
+        "hints": [
+          "Определи объект и место выполнения.",
+          "Раздели команду и проверяемый результат.",
+          "Вернись к разбору примера.",
+          "В контейнере Ansible"
+        ],
+        "alternativeTask": "Разбери отказ соседнего этапа и предложи наблюдение для проверки."
+      }
+    ],
+    "assessmentIds": [
+      "ansible-foundations-check0",
+      "ansible-foundations-check1"
+    ],
+    "labIds": [],
+    "reviewCards": [
+      {
+        "id": "ansible-foundations-card0",
+        "prompt": "Что ожидается при повторном применении без drift?",
+        "answer": "changed=0",
+        "skillIds": [
+          "ansible-foundations-skill"
+        ]
+      },
+      {
+        "id": "ansible-foundations-card1",
+        "prompt": "Где выполняется connection: local в этом стенде?",
+        "answer": "В контейнере Ansible",
+        "skillIds": [
+          "ansible-foundations-skill"
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      "Что ожидается при повторном применении без drift?",
+      "Где выполняется connection: local в этом стенде?"
+    ],
+    "references": [
+      {
+        "title": "Официальная документация",
+        "url": "https://docs.ansible.com/ansible/latest/playbook_guide/index.html"
+      }
+    ],
+    "publicationStatus": "published",
+    "markdownPath": "content/lessons/ansible-foundations.md"
   }
 ]

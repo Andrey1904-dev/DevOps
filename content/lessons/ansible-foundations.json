@@ -1,0 +1,142 @@
+{
+  "id": "ansible-foundations",
+  "version": "1.0.0",
+  "stageId": "junior-devops",
+  "chapterId": "delivery-and-configuration",
+  "title": "Ansible: желаемое состояние и повторный запуск",
+  "description": "Разобрать автоматизацию, проверить результат и обозначить границы доказательства.",
+  "estimatedMinutes": 60,
+  "difficulty": "beginner",
+  "prerequisites": [
+    "ci-platforms"
+  ],
+  "learningObjectives": [
+    "SQL: таблицы, строки и выборка"
+  ],
+  "introducedTerms": [
+    {
+      "term": "Жизненный цикл",
+      "definition": "Состояния создания, запуска, остановки и удаления ресурса."
+    }
+  ],
+  "skillIds": [
+    "ansible-foundations-skill"
+  ],
+  "contentBlocks": [
+    {
+      "id": "ansible-foundations-block0",
+      "title": "От сценария к состоянию",
+      "body": "Ansible применяет задачи к узлам из inventory. Playbook — YAML-описание действий. Module выполняет конкретную операцию: создать каталог, записать файл, установить пакет. Вместо безусловного запуска shell-команды модуль может сравнить текущее и желаемое состояние. Повторное применение без изменений называют идемпотентным поведением. Оно не означает, что любые произвольные shell-команды автоматически безопасны."
+    },
+    {
+      "id": "ansible-foundations-block1",
+      "title": "Локальный учебный узел",
+      "body": "В labs/ansible/site.yml задан localhost и connection: local. Это локальное подключение внутри контейнера, а не управление Mac. gather_facts: false отключает сбор фактов, поскольку задачи не используют их. Inventory localhost, с запятой указывает единственный узел. Практика создаёт /workspace/shift и service.conf с заданными правами. Повышение привилегий и доступ к host filesystem не нужны."
+    },
+    {
+      "id": "ansible-foundations-block2",
+      "title": "Изменение и проверка",
+      "body": "ansible.builtin.file задаёт каталог и mode, ansible.builtin.copy — содержимое и права файла. Режимы в YAML заключены в кавычки. При первом запуске нужны изменения, при втором ожидается changed=0. Если файл испортить, следующий запуск должен восстановить содержимое. Результат changed — сообщение модуля; дополнительно прочитай файл и проверь права через stat."
+    },
+    {
+      "id": "ansible-foundations-block3",
+      "title": "Приёмка BREW CONTROL",
+      "body": "Инженерный тест labs/ansible/integration.mjs выполняет playbook в настоящем Ansible внутри изолированного Docker: два применения и исправление повреждённого файла. Это воспроизводимая проверка стенда, пока без ученического запуска через агент и XP. Изучи порядок задач и объясни, почему общее «выполни echo через shell» сложнее сделать идемпотентным. Управление удалённым сервером по SSH требует отдельного стенда и не подтверждается этим локальным примером."
+    }
+  ],
+  "practiceTasks": [
+    {
+      "id": "ansible-foundations-check0",
+      "prompt": "Что ожидается при повторном применении без drift?",
+      "options": [
+        {
+          "id": "a",
+          "text": "changed=0"
+        },
+        {
+          "id": "b",
+          "text": "Всегда удаление файла"
+        },
+        {
+          "id": "c",
+          "text": "Новый пароль"
+        }
+      ],
+      "correctOptionIds": [
+        "a"
+      ],
+      "explanation": "changed=0. Проверь границы описанной работы.",
+      "hints": [
+        "Определи объект и место выполнения.",
+        "Раздели команду и проверяемый результат.",
+        "Вернись к разбору примера.",
+        "changed=0"
+      ],
+      "alternativeTask": "Разбери отказ соседнего этапа и предложи наблюдение для проверки."
+    },
+    {
+      "id": "ansible-foundations-check1",
+      "prompt": "Где выполняется connection: local в этом стенде?",
+      "options": [
+        {
+          "id": "a",
+          "text": "В контейнере Ansible"
+        },
+        {
+          "id": "b",
+          "text": "Обязательно на Mac"
+        },
+        {
+          "id": "c",
+          "text": "На публичном сервере"
+        }
+      ],
+      "correctOptionIds": [
+        "a"
+      ],
+      "explanation": "В контейнере Ansible. Проверь границы описанной работы.",
+      "hints": [
+        "Определи объект и место выполнения.",
+        "Раздели команду и проверяемый результат.",
+        "Вернись к разбору примера.",
+        "В контейнере Ansible"
+      ],
+      "alternativeTask": "Разбери отказ соседнего этапа и предложи наблюдение для проверки."
+    }
+  ],
+  "assessmentIds": [
+    "ansible-foundations-check0",
+    "ansible-foundations-check1"
+  ],
+  "labIds": [],
+  "reviewCards": [
+    {
+      "id": "ansible-foundations-card0",
+      "prompt": "Что ожидается при повторном применении без drift?",
+      "answer": "changed=0",
+      "skillIds": [
+        "ansible-foundations-skill"
+      ]
+    },
+    {
+      "id": "ansible-foundations-card1",
+      "prompt": "Где выполняется connection: local в этом стенде?",
+      "answer": "В контейнере Ansible",
+      "skillIds": [
+        "ansible-foundations-skill"
+      ]
+    }
+  ],
+  "interviewQuestions": [
+    "Что ожидается при повторном применении без drift?",
+    "Где выполняется connection: local в этом стенде?"
+  ],
+  "references": [
+    {
+      "title": "Официальная документация",
+      "url": "https://docs.ansible.com/ansible/latest/playbook_guide/index.html"
+    }
+  ],
+  "publicationStatus": "published",
+  "markdownPath": "content/lessons/ansible-foundations.md"
+}

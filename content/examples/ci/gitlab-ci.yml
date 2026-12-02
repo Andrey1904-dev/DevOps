@@ -1,0 +1,10 @@
+stages: [verify]
+verify:
+  image: node:24
+  stage: verify
+  script:
+    - npm ci
+    - npm run check
+  artifacts:
+    paths: [dist/]
+    expire_in: 1 week

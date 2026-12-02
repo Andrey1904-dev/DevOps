@@ -15,7 +15,7 @@ describe("content release gate", () => {
         "first-day-files",
       ]),
     ).toEqual([]);
-    expect(publishedLessons(lessons)).toHaveLength(59);
+    expect(publishedLessons(lessons)).toHaveLength(62);
   });
   it("returns useful errors instead of crashing on malformed input", () => {
     expect(validateLessons([{}], skills).length).toBeGreaterThan(0);

@@ -409,5 +409,26 @@
     "prerequisites": [
       "docker-lifecycle-skill"
     ]
+  },
+  {
+    "id": "ci-foundations-skill",
+    "title": "CI/CD: проверка изменения до выпуска",
+    "prerequisites": [
+      "compose-foundations-skill"
+    ]
+  },
+  {
+    "id": "ci-platforms-skill",
+    "title": "GitHub Actions и GitLab CI: прочитай pipeline",
+    "prerequisites": [
+      "ci-foundations-skill"
+    ]
+  },
+  {
+    "id": "ansible-foundations-skill",
+    "title": "Ansible: желаемое состояние и повторный запуск",
+    "prerequisites": [
+      "ci-platforms-skill"
+    ]
   }
 ]

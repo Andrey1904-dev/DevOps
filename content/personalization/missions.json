@@ -7784,5 +7784,401 @@
         "prompt": "Чем опасен down -v?"
       }
     ]
+  },
+  {
+    "lessonId": "ci-foundations",
+    "taskId": "ci-foundations-check0",
+    "difficulty": "beginner",
+    "prerequisiteSkillIds": [
+      "compose-foundations-skill"
+    ],
+    "assessedSkillIds": [
+      "ci-foundations-skill"
+    ],
+    "allowedTools": [
+      "Инструменты, объяснённые в тексте текущего и предыдущих уроков",
+      "Изолированный учебный каталог в локальном Linux",
+      "Выбор ответа и личная заметка"
+    ],
+    "expectedResults": [
+      "Верный ответ по объяснённым понятиям и собственное объяснение; практический результат проверяется отдельно."
+    ],
+    "objectiveCriteria": [
+      "Выбранные ID совпадают с каноническим ключом задания.",
+      "Подсказки и ИИ фиксируются; просмотр и закрытый вопрос не подтверждают практический навык.",
+      "Открытый разбор требует ручной проверки."
+    ],
+    "variants": [
+      {
+        "id": "ci-foundations-check0-gaming-v1",
+        "theme": "gaming",
+        "organization": "VICE NETWORK",
+        "character": "Виктор",
+        "title": "CI/CD: проверка изменения до выпуска",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды VICE NETWORK. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Игрокам нужен работающий и сохраняющий данные сервис. Команде нужен обоснованный результат вместо догадки.",
+        "prompt": "Что связывает релиз с исходниками?"
+      },
+      {
+        "id": "ci-foundations-check0-cars-v1",
+        "theme": "cars",
+        "organization": "BAVARIA PERFORMANCE",
+        "character": "Виктор",
+        "title": "CI/CD: проверка изменения до выпуска",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BAVARIA PERFORMANCE. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудники автосервиса должны выполнять записи и сохранять документы. Проверьте техническое решение до изменения рабочего места.",
+        "prompt": "Что связывает релиз с исходниками?"
+      },
+      {
+        "id": "ci-foundations-check0-cloud-v1",
+        "theme": "cloud",
+        "organization": "LS CLOUD",
+        "character": "Виктор",
+        "title": "CI/CD: проверка изменения до выпуска",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды LS CLOUD. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Команде учебного облака нужен воспроизводимый результат и понятный отчёт о состоянии системы.",
+        "prompt": "Что связывает релиз с исходниками?"
+      },
+      {
+        "id": "ci-foundations-check0-corporate-v1",
+        "theme": "corporate",
+        "organization": "BREW CONTROL",
+        "character": "Виктор",
+        "title": "CI/CD: проверка изменения до выпуска",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BREW CONTROL. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудникам складского учёта нужны сохранные документы и исправные рабочие места.",
+        "prompt": "Что связывает релиз с исходниками?"
+      }
+    ]
+  },
+  {
+    "lessonId": "ci-foundations",
+    "taskId": "ci-foundations-check1",
+    "difficulty": "beginner",
+    "prerequisiteSkillIds": [
+      "compose-foundations-skill"
+    ],
+    "assessedSkillIds": [
+      "ci-foundations-skill"
+    ],
+    "allowedTools": [
+      "Инструменты, объяснённые в тексте текущего и предыдущих уроков",
+      "Изолированный учебный каталог в локальном Linux",
+      "Выбор ответа и личная заметка"
+    ],
+    "expectedResults": [
+      "Верный ответ по объяснённым понятиям и собственное объяснение; практический результат проверяется отдельно."
+    ],
+    "objectiveCriteria": [
+      "Выбранные ID совпадают с каноническим ключом задания.",
+      "Подсказки и ИИ фиксируются; просмотр и закрытый вопрос не подтверждают практический навык.",
+      "Открытый разбор требует ручной проверки."
+    ],
+    "variants": [
+      {
+        "id": "ci-foundations-check1-gaming-v1",
+        "theme": "gaming",
+        "organization": "VICE NETWORK",
+        "character": "Виктор",
+        "title": "CI/CD: проверка изменения до выпуска",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды VICE NETWORK. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Игрокам нужен работающий и сохраняющий данные сервис. Команде нужен обоснованный результат вместо догадки.",
+        "prompt": "Rollback приложения всегда откатывает данные?"
+      },
+      {
+        "id": "ci-foundations-check1-cars-v1",
+        "theme": "cars",
+        "organization": "BAVARIA PERFORMANCE",
+        "character": "Виктор",
+        "title": "CI/CD: проверка изменения до выпуска",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BAVARIA PERFORMANCE. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудники автосервиса должны выполнять записи и сохранять документы. Проверьте техническое решение до изменения рабочего места.",
+        "prompt": "Rollback приложения всегда откатывает данные?"
+      },
+      {
+        "id": "ci-foundations-check1-cloud-v1",
+        "theme": "cloud",
+        "organization": "LS CLOUD",
+        "character": "Виктор",
+        "title": "CI/CD: проверка изменения до выпуска",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды LS CLOUD. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Команде учебного облака нужен воспроизводимый результат и понятный отчёт о состоянии системы.",
+        "prompt": "Rollback приложения всегда откатывает данные?"
+      },
+      {
+        "id": "ci-foundations-check1-corporate-v1",
+        "theme": "corporate",
+        "organization": "BREW CONTROL",
+        "character": "Виктор",
+        "title": "CI/CD: проверка изменения до выпуска",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BREW CONTROL. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудникам складского учёта нужны сохранные документы и исправные рабочие места.",
+        "prompt": "Rollback приложения всегда откатывает данные?"
+      }
+    ]
+  },
+  {
+    "lessonId": "ci-platforms",
+    "taskId": "ci-platforms-check0",
+    "difficulty": "beginner",
+    "prerequisiteSkillIds": [
+      "ci-foundations-skill"
+    ],
+    "assessedSkillIds": [
+      "ci-platforms-skill"
+    ],
+    "allowedTools": [
+      "Инструменты, объяснённые в тексте текущего и предыдущих уроков",
+      "Изолированный учебный каталог в локальном Linux",
+      "Выбор ответа и личная заметка"
+    ],
+    "expectedResults": [
+      "Верный ответ по объяснённым понятиям и собственное объяснение; практический результат проверяется отдельно."
+    ],
+    "objectiveCriteria": [
+      "Выбранные ID совпадают с каноническим ключом задания.",
+      "Подсказки и ИИ фиксируются; просмотр и закрытый вопрос не подтверждают практический навык.",
+      "Открытый разбор требует ручной проверки."
+    ],
+    "variants": [
+      {
+        "id": "ci-platforms-check0-gaming-v1",
+        "theme": "gaming",
+        "organization": "VICE NETWORK",
+        "character": "Виктор",
+        "title": "GitHub Actions и GitLab CI: прочитай pipeline",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды VICE NETWORK. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Игрокам нужен работающий и сохраняющий данные сервис. Команде нужен обоснованный результат вместо догадки.",
+        "prompt": "Что делает artifacts?"
+      },
+      {
+        "id": "ci-platforms-check0-cars-v1",
+        "theme": "cars",
+        "organization": "BAVARIA PERFORMANCE",
+        "character": "Виктор",
+        "title": "GitHub Actions и GitLab CI: прочитай pipeline",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BAVARIA PERFORMANCE. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудники автосервиса должны выполнять записи и сохранять документы. Проверьте техническое решение до изменения рабочего места.",
+        "prompt": "Что делает artifacts?"
+      },
+      {
+        "id": "ci-platforms-check0-cloud-v1",
+        "theme": "cloud",
+        "organization": "LS CLOUD",
+        "character": "Виктор",
+        "title": "GitHub Actions и GitLab CI: прочитай pipeline",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды LS CLOUD. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Команде учебного облака нужен воспроизводимый результат и понятный отчёт о состоянии системы.",
+        "prompt": "Что делает artifacts?"
+      },
+      {
+        "id": "ci-platforms-check0-corporate-v1",
+        "theme": "corporate",
+        "organization": "BREW CONTROL",
+        "character": "Виктор",
+        "title": "GitHub Actions и GitLab CI: прочитай pipeline",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BREW CONTROL. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудникам складского учёта нужны сохранные документы и исправные рабочие места.",
+        "prompt": "Что делает artifacts?"
+      }
+    ]
+  },
+  {
+    "lessonId": "ci-platforms",
+    "taskId": "ci-platforms-check1",
+    "difficulty": "beginner",
+    "prerequisiteSkillIds": [
+      "ci-foundations-skill"
+    ],
+    "assessedSkillIds": [
+      "ci-platforms-skill"
+    ],
+    "allowedTools": [
+      "Инструменты, объяснённые в тексте текущего и предыдущих уроков",
+      "Изолированный учебный каталог в локальном Linux",
+      "Выбор ответа и личная заметка"
+    ],
+    "expectedResults": [
+      "Верный ответ по объяснённым понятиям и собственное объяснение; практический результат проверяется отдельно."
+    ],
+    "objectiveCriteria": [
+      "Выбранные ID совпадают с каноническим ключом задания.",
+      "Подсказки и ИИ фиксируются; просмотр и закрытый вопрос не подтверждают практический навык.",
+      "Открытый разбор требует ручной проверки."
+    ],
+    "variants": [
+      {
+        "id": "ci-platforms-check1-gaming-v1",
+        "theme": "gaming",
+        "organization": "VICE NETWORK",
+        "character": "Виктор",
+        "title": "GitHub Actions и GitLab CI: прочитай pipeline",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды VICE NETWORK. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Игрокам нужен работающий и сохраняющий данные сервис. Команде нужен обоснованный результат вместо догадки.",
+        "prompt": "Можно ли выдавать секреты коду неизвестного pull request?"
+      },
+      {
+        "id": "ci-platforms-check1-cars-v1",
+        "theme": "cars",
+        "organization": "BAVARIA PERFORMANCE",
+        "character": "Виктор",
+        "title": "GitHub Actions и GitLab CI: прочитай pipeline",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BAVARIA PERFORMANCE. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудники автосервиса должны выполнять записи и сохранять документы. Проверьте техническое решение до изменения рабочего места.",
+        "prompt": "Можно ли выдавать секреты коду неизвестного pull request?"
+      },
+      {
+        "id": "ci-platforms-check1-cloud-v1",
+        "theme": "cloud",
+        "organization": "LS CLOUD",
+        "character": "Виктор",
+        "title": "GitHub Actions и GitLab CI: прочитай pipeline",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды LS CLOUD. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Команде учебного облака нужен воспроизводимый результат и понятный отчёт о состоянии системы.",
+        "prompt": "Можно ли выдавать секреты коду неизвестного pull request?"
+      },
+      {
+        "id": "ci-platforms-check1-corporate-v1",
+        "theme": "corporate",
+        "organization": "BREW CONTROL",
+        "character": "Виктор",
+        "title": "GitHub Actions и GitLab CI: прочитай pipeline",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BREW CONTROL. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудникам складского учёта нужны сохранные документы и исправные рабочие места.",
+        "prompt": "Можно ли выдавать секреты коду неизвестного pull request?"
+      }
+    ]
+  },
+  {
+    "lessonId": "ansible-foundations",
+    "taskId": "ansible-foundations-check0",
+    "difficulty": "beginner",
+    "prerequisiteSkillIds": [
+      "ci-platforms-skill"
+    ],
+    "assessedSkillIds": [
+      "ansible-foundations-skill"
+    ],
+    "allowedTools": [
+      "Инструменты, объяснённые в тексте текущего и предыдущих уроков",
+      "Изолированный учебный каталог в локальном Linux",
+      "Выбор ответа и личная заметка"
+    ],
+    "expectedResults": [
+      "Верный ответ по объяснённым понятиям и собственное объяснение; практический результат проверяется отдельно."
+    ],
+    "objectiveCriteria": [
+      "Выбранные ID совпадают с каноническим ключом задания.",
+      "Подсказки и ИИ фиксируются; просмотр и закрытый вопрос не подтверждают практический навык.",
+      "Открытый разбор требует ручной проверки."
+    ],
+    "variants": [
+      {
+        "id": "ansible-foundations-check0-gaming-v1",
+        "theme": "gaming",
+        "organization": "VICE NETWORK",
+        "character": "Виктор",
+        "title": "Ansible: желаемое состояние и повторный запуск",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды VICE NETWORK. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Игрокам нужен работающий и сохраняющий данные сервис. Команде нужен обоснованный результат вместо догадки.",
+        "prompt": "Что ожидается при повторном применении без drift?"
+      },
+      {
+        "id": "ansible-foundations-check0-cars-v1",
+        "theme": "cars",
+        "organization": "BAVARIA PERFORMANCE",
+        "character": "Виктор",
+        "title": "Ansible: желаемое состояние и повторный запуск",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BAVARIA PERFORMANCE. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудники автосервиса должны выполнять записи и сохранять документы. Проверьте техническое решение до изменения рабочего места.",
+        "prompt": "Что ожидается при повторном применении без drift?"
+      },
+      {
+        "id": "ansible-foundations-check0-cloud-v1",
+        "theme": "cloud",
+        "organization": "LS CLOUD",
+        "character": "Виктор",
+        "title": "Ansible: желаемое состояние и повторный запуск",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды LS CLOUD. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Команде учебного облака нужен воспроизводимый результат и понятный отчёт о состоянии системы.",
+        "prompt": "Что ожидается при повторном применении без drift?"
+      },
+      {
+        "id": "ansible-foundations-check0-corporate-v1",
+        "theme": "corporate",
+        "organization": "BREW CONTROL",
+        "character": "Виктор",
+        "title": "Ansible: желаемое состояние и повторный запуск",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BREW CONTROL. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудникам складского учёта нужны сохранные документы и исправные рабочие места.",
+        "prompt": "Что ожидается при повторном применении без drift?"
+      }
+    ]
+  },
+  {
+    "lessonId": "ansible-foundations",
+    "taskId": "ansible-foundations-check1",
+    "difficulty": "beginner",
+    "prerequisiteSkillIds": [
+      "ci-platforms-skill"
+    ],
+    "assessedSkillIds": [
+      "ansible-foundations-skill"
+    ],
+    "allowedTools": [
+      "Инструменты, объяснённые в тексте текущего и предыдущих уроков",
+      "Изолированный учебный каталог в локальном Linux",
+      "Выбор ответа и личная заметка"
+    ],
+    "expectedResults": [
+      "Верный ответ по объяснённым понятиям и собственное объяснение; практический результат проверяется отдельно."
+    ],
+    "objectiveCriteria": [
+      "Выбранные ID совпадают с каноническим ключом задания.",
+      "Подсказки и ИИ фиксируются; просмотр и закрытый вопрос не подтверждают практический навык.",
+      "Открытый разбор требует ручной проверки."
+    ],
+    "variants": [
+      {
+        "id": "ansible-foundations-check1-gaming-v1",
+        "theme": "gaming",
+        "organization": "VICE NETWORK",
+        "character": "Виктор",
+        "title": "Ansible: желаемое состояние и повторный запуск",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды VICE NETWORK. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Игрокам нужен работающий и сохраняющий данные сервис. Команде нужен обоснованный результат вместо догадки.",
+        "prompt": "Где выполняется connection: local в этом стенде?"
+      },
+      {
+        "id": "ansible-foundations-check1-cars-v1",
+        "theme": "cars",
+        "organization": "BAVARIA PERFORMANCE",
+        "character": "Виктор",
+        "title": "Ansible: желаемое состояние и повторный запуск",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BAVARIA PERFORMANCE. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудники автосервиса должны выполнять записи и сохранять документы. Проверьте техническое решение до изменения рабочего места.",
+        "prompt": "Где выполняется connection: local в этом стенде?"
+      },
+      {
+        "id": "ansible-foundations-check1-cloud-v1",
+        "theme": "cloud",
+        "organization": "LS CLOUD",
+        "character": "Виктор",
+        "title": "Ansible: желаемое состояние и повторный запуск",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды LS CLOUD. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Команде учебного облака нужен воспроизводимый результат и понятный отчёт о состоянии системы.",
+        "prompt": "Где выполняется connection: local в этом стенде?"
+      },
+      {
+        "id": "ansible-foundations-check1-corporate-v1",
+        "theme": "corporate",
+        "organization": "BREW CONTROL",
+        "character": "Виктор",
+        "title": "Ansible: желаемое состояние и повторный запуск",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BREW CONTROL. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудникам складского учёта нужны сохранные документы и исправные рабочие места.",
+        "prompt": "Где выполняется connection: local в этом стенде?"
+      }
+    ]
   }
 ]

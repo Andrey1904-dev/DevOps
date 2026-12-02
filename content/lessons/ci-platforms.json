@@ -1,0 +1,142 @@
+{
+  "id": "ci-platforms",
+  "version": "1.0.0",
+  "stageId": "junior-devops",
+  "chapterId": "delivery-and-configuration",
+  "title": "GitHub Actions и GitLab CI: прочитай pipeline",
+  "description": "Разобрать автоматизацию, проверить результат и обозначить границы доказательства.",
+  "estimatedMinutes": 60,
+  "difficulty": "beginner",
+  "prerequisites": [
+    "ci-foundations"
+  ],
+  "learningObjectives": [
+    "SQL: таблицы, строки и выборка"
+  ],
+  "introducedTerms": [
+    {
+      "term": "Жизненный цикл",
+      "definition": "Состояния создания, запуска, остановки и удаления ресурса."
+    }
+  ],
+  "skillIds": [
+    "ci-platforms-skill"
+  ],
+  "contentBlocks": [
+    {
+      "id": "ci-platforms-block0",
+      "title": "Два синтаксиса, одни задачи",
+      "body": "GitHub Actions читает workflow из .github/workflows, GitLab CI — конфигурацию проекта, обычно .gitlab-ci.yml. Оба описывают триггеры, работы, окружение и команды. В content/examples/ci лежат учебные примеры для npm-проекта. Они не выполняют deployment. Не переносите пример в production до понимания прав runner и используемых credentials."
+    },
+    {
+      "id": "ci-platforms-block1",
+      "title": "Разбор GitHub Actions",
+      "body": "В примере permissions contents: read ограничивает токен чтением репозитория. checkout загружает код, setup-node выбирает Node 24, npm ci устанавливает точные зависимости, npm run check выполняет проектный набор проверок. Внешние actions имеют собственную цепочку поставки. Для строгого воспроизведения версии фиксируют полным commit SHA после проверки источника, а не случайным тегом."
+    },
+    {
+      "id": "ci-platforms-block2",
+      "title": "Разбор GitLab CI",
+      "body": "stages задаёт порядок групп работ, verify запускается в образе node:24 и выполняет те же команды. artifacts сохраняет dist с ограниченным сроком. Образ по тегу может измениться; digest фиксирует конкретный образ. Runner исполняет код проекта, поэтому untrusted pull request не должен получать секреты выпуска. Переменные с паролями не записывают в YAML и не печатают в лог."
+    },
+    {
+      "id": "ci-platforms-block3",
+      "title": "Самостоятельная проверка",
+      "body": "Сопоставь команды обоих примеров с package.json академии. Для каждой укажи, какую ошибку она выявляет и какую не выявляет. Выполни npm run check в разрешённой рабочей копии. Локальный успех подтверждает команды, но не наличие runner, загрузку artifacts или работу GitLab. В текущем проекте GitHub CI уже существует, а GitLab-пример пока не запускался на GitLab."
+    }
+  ],
+  "practiceTasks": [
+    {
+      "id": "ci-platforms-check0",
+      "prompt": "Что делает artifacts?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Сохраняет результаты работы"
+        },
+        {
+          "id": "b",
+          "text": "Скрывает все секреты"
+        },
+        {
+          "id": "c",
+          "text": "Гарантирует успешный deployment"
+        }
+      ],
+      "correctOptionIds": [
+        "a"
+      ],
+      "explanation": "Сохраняет результаты работы. Проверь границы описанной работы.",
+      "hints": [
+        "Определи объект и место выполнения.",
+        "Раздели команду и проверяемый результат.",
+        "Вернись к разбору примера.",
+        "Сохраняет результаты работы"
+      ],
+      "alternativeTask": "Разбери отказ соседнего этапа и предложи наблюдение для проверки."
+    },
+    {
+      "id": "ci-platforms-check1",
+      "prompt": "Можно ли выдавать секреты коду неизвестного pull request?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Нет"
+        },
+        {
+          "id": "b",
+          "text": "Всегда"
+        },
+        {
+          "id": "c",
+          "text": "Если YAML короткий"
+        }
+      ],
+      "correctOptionIds": [
+        "a"
+      ],
+      "explanation": "Нет. Проверь границы описанной работы.",
+      "hints": [
+        "Определи объект и место выполнения.",
+        "Раздели команду и проверяемый результат.",
+        "Вернись к разбору примера.",
+        "Нет"
+      ],
+      "alternativeTask": "Разбери отказ соседнего этапа и предложи наблюдение для проверки."
+    }
+  ],
+  "assessmentIds": [
+    "ci-platforms-check0",
+    "ci-platforms-check1"
+  ],
+  "labIds": [],
+  "reviewCards": [
+    {
+      "id": "ci-platforms-card0",
+      "prompt": "Что делает artifacts?",
+      "answer": "Сохраняет результаты работы",
+      "skillIds": [
+        "ci-platforms-skill"
+      ]
+    },
+    {
+      "id": "ci-platforms-card1",
+      "prompt": "Можно ли выдавать секреты коду неизвестного pull request?",
+      "answer": "Нет",
+      "skillIds": [
+        "ci-platforms-skill"
+      ]
+    }
+  ],
+  "interviewQuestions": [
+    "Что делает artifacts?",
+    "Можно ли выдавать секреты коду неизвестного pull request?"
+  ],
+  "references": [
+    {
+      "title": "Официальная документация",
+      "url": "https://docs.github.com/en/actions"
+    }
+  ],
+  "publicationStatus": "published",
+  "markdownPath": "content/lessons/ci-platforms.md"
+}
