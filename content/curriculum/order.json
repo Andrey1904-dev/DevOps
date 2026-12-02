@@ -32,5 +32,11 @@
   "linux-ssh-admin",
   "linux-schedulers",
   "linux-resource-triage",
-  "linux-final-exam"
+  "linux-final-exam",
+  "network-addressing",
+  "network-transport",
+  "network-names-web",
+  "network-loopback",
+  "network-path-security",
+  "network-final-exam"
 ]

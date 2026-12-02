@@ -86,6 +86,8 @@ describe("fixed lab catalog", () => {
       "linux-final-exam",
       "log-failure",
       "navigation-files",
+      "network-final-exam",
+      "network-loopback",
       "process-stall",
       "shift-access",
     ]);

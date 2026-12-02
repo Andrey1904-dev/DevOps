@@ -29,6 +29,8 @@ export const LAB_ID = "navigation-files";
 export const IMAGE = "devops-academy-navigation:1";
 export const CONTAINER = "devops-academy-navigation";
 export const LABS = Object.freeze({
+  "network-loopback": {id:"network-loopback",version:"1.0.0",image:"devops-academy-network:1",container:"devops-academy-network-loopback"},
+  "network-final-exam": {id:"network-final-exam",version:"1.0.0",image:"devops-academy-network:1",container:"devops-academy-network-final-exam"},
   "identity-report": {
     id: "identity-report",
     version: "1.0.0",

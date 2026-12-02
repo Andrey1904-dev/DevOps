@@ -234,5 +234,47 @@
     "prerequisites": [
       "linux-resource-triage-skill"
     ]
+  },
+  {
+    "id": "network-addressing-skill",
+    "title": "IP, подсеть и путь пакета",
+    "prerequisites": [
+      "linux-final-exam-skill"
+    ]
+  },
+  {
+    "id": "network-transport-skill",
+    "title": "TCP, UDP и поиск слушающего порта",
+    "prerequisites": [
+      "network-addressing-skill"
+    ]
+  },
+  {
+    "id": "network-names-web-skill",
+    "title": "DNS, HTTP, HTTPS и TLS",
+    "prerequisites": [
+      "network-transport-skill"
+    ]
+  },
+  {
+    "id": "network-loopback-skill",
+    "title": "Инцидент: служба есть, клиент её не находит",
+    "prerequisites": [
+      "network-names-web-skill"
+    ]
+  },
+  {
+    "id": "network-path-security-skill",
+    "title": "Маршрутизация, NAT и фильтрация",
+    "prerequisites": [
+      "network-loopback-skill"
+    ]
+  },
+  {
+    "id": "network-final-exam-skill",
+    "title": "Экзамен: восстанови доставку NEXUS",
+    "prerequisites": [
+      "network-path-security-skill"
+    ]
   }
 ]

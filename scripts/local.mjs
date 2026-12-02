@@ -79,6 +79,7 @@ try {
       "devops-academy-first-day:1",
       "labs/first-day-files",
     ]);
+    run("docker",["build","-t","devops-academy-network:1","labs/network"]);
   } else if (action === "labs:stop" || action === "labs:clean") {
     if (action === "labs:clean" && !process.argv.includes("--confirm"))
       throw new Error(
@@ -90,6 +91,8 @@ try {
       ["devops-academy-process-stall","process-stall"],
       ["devops-academy-log-failure","log-failure"],
       ["devops-academy-linux-final-exam","linux-final-exam"],
+      ["devops-academy-network-loopback","network-loopback"],
+      ["devops-academy-network-final-exam","network-final-exam"],
       ["devops-academy-navigation", "navigation-files"],
       ["devops-academy-first-day", "first-day-files"],
     ]) {

@@ -10,6 +10,8 @@ const evidence = z.object({
   status: z.literal("checked"),
   labVersion: z.literal("1.0.0"),
   labId: z.enum([
+    "network-loopback",
+    "network-final-exam",
     "linux-final-exam",
     "process-stall",
     "log-failure",
@@ -19,7 +21,7 @@ const evidence = z.object({
     "first-day-files",
     "gennady-legacy",
   ]),
-  variantId: z.enum(["garage", "dispatch"]).optional(),
+  variantId: z.enum(["garage", "dispatch","coast","valley"]).optional(),
   attemptId: z.string().regex(/^[0-9a-f]{32}$/),
   checkedAt: z.iso.datetime(),
   passed: z.boolean(),
@@ -37,7 +39,7 @@ export default function LabEvidence() {
           type: "lab-checked" as const,
           lessonId: labLessons[r.labId],
           assessmentId: r.labId,
-          ...(r.labId === "linux-final-exam" && r.variantId
+          ...(r.variantId
             ? { variantId: r.variantId }
             : {}),
           occurredAt: r.checkedAt,

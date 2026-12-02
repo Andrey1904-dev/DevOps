@@ -14,6 +14,8 @@ export interface LearningEvent {
 }
 
 export const labLessons = {
+ "network-final-exam":"network-final-exam",
+ "network-loopback":"network-loopback",
   "linux-final-exam": "linux-final-exam",
   "log-failure": "linux-logs",
   "process-stall": "linux-signals",
@@ -164,7 +166,7 @@ export function deriveProgress(
     [...practical].reduce(
       (total, id) =>
         total +
-        (id === "linux-final-exam"
+        ((id === "linux-final-exam" || id === "network-final-exam")
           ? XP_REWARDS.exam
           : id === "gennady-legacy"
             ? XP_REWARDS.boss

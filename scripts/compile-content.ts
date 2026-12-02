@@ -22,7 +22,7 @@ const skills = JSON.parse(
   readFileSync("content/curriculum/skills.json", "utf8"),
 );
 const issues = validateLessons(lessons, skills, [
-  "linux-final-exam", "identity-report",
+  "network-loopback", "network-final-exam", "linux-final-exam", "identity-report",
   "process-stall",
   "log-failure",
   "shift-access",
