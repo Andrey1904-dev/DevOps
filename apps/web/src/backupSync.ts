@@ -82,8 +82,10 @@ function schedule(wait=delay) {
     if(navigator.onLine) schedule(60_000);
   })},wait);
 }
+let started=false;
 export function startBackups() {
-  if(!cloud) return;
+  if(!cloud || started) return;
+  started=true;
   cloud.auth.onAuthStateChange((_event,session)=>{
     const user=session?.user.id??null;
     if(user===currentUser)return;
