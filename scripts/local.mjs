@@ -98,6 +98,7 @@ try {
       ["devops-academy-bash-backup","bash-backup"],
       ["devops-academy-git-merge","git-merge"],
       ["devops-academy-python-report","python-report"],
+      ["devops-academy-rest-report","rest-report"],
       ["devops-academy-navigation", "navigation-files"],
       ["devops-academy-first-day", "first-day-files"],
     ]) {

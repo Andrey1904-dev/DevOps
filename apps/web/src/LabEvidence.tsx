@@ -17,6 +17,7 @@ const evidence = z.object({
     "bash-backup",
     "git-merge",
     "python-report",
+    "rest-report",
     "linux-final-exam",
     "process-stall",
     "log-failure",

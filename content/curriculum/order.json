@@ -47,5 +47,9 @@
   "bash-control",
   "python-basics",
   "python-files",
-  "python-json"
+  "python-json",
+  "yaml-config",
+  "python-regex",
+  "http-api-contract",
+  "python-rest-api"
 ]

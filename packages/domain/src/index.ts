@@ -14,6 +14,7 @@ export interface LearningEvent {
 }
 
 export const labLessons = {
+ "rest-report":"python-rest-api",
  "python-report":"python-json",
  "git-merge":"git-branches",
  "bash-backup":"bash-safe-backup",

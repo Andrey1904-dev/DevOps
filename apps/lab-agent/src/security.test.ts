@@ -94,6 +94,7 @@ describe("fixed lab catalog", () => {
       "network-loopback",
       "process-stall",
       "python-report",
+      "rest-report",
       "shift-access",
     ]);
     expect(getLab("first-day-files").container).toBe(

@@ -5,7 +5,7 @@ import { validateLessons } from "../packages/content-engine";
 import missions from "../content/personalization/missions.json";
 import { validateMissions } from "../packages/content-engine/personalization";
 const issues = validateLessons(lessons, skills, [
-  "network-dns-tls", "network-loopback", "network-final-exam", "backup-recovery", "bash-backup", "git-merge", "python-report", "linux-final-exam", "identity-report",
+  "network-dns-tls", "network-loopback", "network-final-exam", "backup-recovery", "bash-backup", "git-merge", "python-report", "rest-report", "linux-final-exam", "identity-report",
   "process-stall",
   "log-failure",
   "shift-access",

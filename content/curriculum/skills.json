@@ -339,5 +339,33 @@
     "prerequisites": [
       "python-files-skill"
     ]
+  },
+  {
+    "id": "yaml-config-skill",
+    "title": "YAML: конфигурация без сюрпризов",
+    "prerequisites": [
+      "python-json-skill"
+    ]
+  },
+  {
+    "id": "python-regex-skill",
+    "title": "Регулярные выражения и проверка входных строк",
+    "prerequisites": [
+      "yaml-config-skill"
+    ]
+  },
+  {
+    "id": "http-api-contract-skill",
+    "title": "REST API: ресурсы, методы и коды ответа",
+    "prerequisites": [
+      "python-regex-skill"
+    ]
+  },
+  {
+    "id": "python-rest-api-skill",
+    "title": "Python: получи данные API и сохрани отчёт",
+    "prerequisites": [
+      "http-api-contract-skill"
+    ]
   }
 ]

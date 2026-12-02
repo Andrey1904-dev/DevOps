@@ -1,0 +1,144 @@
+{
+  "id": "python-rest-api",
+  "version": "1.0.0",
+  "stageId": "automation",
+  "chapterId": "data-and-api",
+  "title": "Python: получи данные API и сохрани отчёт",
+  "description": "Проверить формат данных и безопасно обработать результат автоматизации.",
+  "estimatedMinutes": 60,
+  "difficulty": "beginner",
+  "prerequisites": [
+    "http-api-contract"
+  ],
+  "learningObjectives": [
+    "Python: получи данные API и сохрани отчёт"
+  ],
+  "introducedTerms": [
+    {
+      "term": "Контракт",
+      "definition": "Согласованные входы, выходы, ошибки и гарантии операции."
+    }
+  ],
+  "skillIds": [
+    "python-rest-api-skill"
+  ],
+  "contentBlocks": [
+    {
+      "id": "python-rest-api-block0",
+      "title": "Клиент стандартной библиотеки",
+      "body": "Модуль urllib.request позволяет обратиться к HTTP без установки сторонних пакетов. with urllib.request.urlopen(url, timeout=3) as response: открывает ответ и закрывает соединение при выходе. response.read() возвращает байты. json.load(response) может прочитать JSON прямо из ответа. Передаваемый URL должен относиться к разрешённому сервису: учебный клиент работает только с локальной лабораторией."
+    },
+    {
+      "id": "python-rest-api-block1",
+      "title": "Пути отказа",
+      "body": "urllib.error.HTTPError описывает HTTP-код отказа, например 404; URLError — проблемы доступа к ресурсу. JSONDecodeError означает, что тело не разобрано как JSON. Обрабатывай ожидаемые ошибки отдельно от вычисления результата. Сообщение должно объяснять, на каком этапе произошёл отказ. Не записывай отчёт, пока запрос, разбор и проверка входа не завершились успешно."
+    },
+    {
+      "id": "python-rest-api-block2",
+      "title": "Самостоятельный сценарий",
+      "body": "Создай client.py с двумя аргументами: полный URL ресурса и путь JSON-отчёта. Получи список объектов name/status, вычисли total и failed так же, как в предыдущей файловой практике. Итоговый JSON содержит только эти два поля с целыми значениями. При HTTP 404, ошибке доступа или повреждённом теле верни ненулевой код и сообщение в stderr. Прежний отчёт должен сохраниться."
+    },
+    {
+      "id": "python-rest-api-block3",
+      "title": "Приёмка NEXUS",
+      "body": "Выполни сценарий для /api/nodes и /api/empty, проверь JSON через cat. Для /api/missing заранее создай отчёт с контрольным текстом и убедись, что отказ его не очистил. Checker обращается к настоящему HTTP-сервису внутри контейнера, запускает твою программу и сравнивает вычисленные значения. Допускаются разные реализации; совпадение текста команд не проверяется."
+    }
+  ],
+  "practiceTasks": [
+    {
+      "id": "python-rest-api-check0",
+      "prompt": "Когда записывать итоговый файл?",
+      "options": [
+        {
+          "id": "a",
+          "text": "После успешного запроса и разбора"
+        },
+        {
+          "id": "b",
+          "text": "До отправки HTTP"
+        },
+        {
+          "id": "c",
+          "text": "В обработчике любой ошибки"
+        }
+      ],
+      "correctOptionIds": [
+        "a"
+      ],
+      "explanation": "После успешного запроса и разбора. Сопоставь это с контрактом и примером из урока.",
+      "hints": [
+        "Определи этап обработки.",
+        "Раздели формат, смысл и успешность операции.",
+        "Вернись к демонстрации.",
+        "После успешного запроса и разбора"
+      ],
+      "alternativeTask": "Проверь соседний граничный случай и объясни ожидаемый результат."
+    },
+    {
+      "id": "python-rest-api-check1",
+      "prompt": "Что означает HTTPError 404?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ошибка синтаксиса Python"
+        },
+        {
+          "id": "b",
+          "text": "HTTP-сервис ответил, что ресурс не найден"
+        },
+        {
+          "id": "c",
+          "text": "Обязательно нет сети"
+        }
+      ],
+      "correctOptionIds": [
+        "b"
+      ],
+      "explanation": "HTTP-сервис ответил, что ресурс не найден. Сопоставь это с контрактом и примером из урока.",
+      "hints": [
+        "Определи этап обработки.",
+        "Раздели формат, смысл и успешность операции.",
+        "Вернись к демонстрации.",
+        "HTTP-сервис ответил, что ресурс не найден"
+      ],
+      "alternativeTask": "Проверь соседний граничный случай и объясни ожидаемый результат."
+    }
+  ],
+  "assessmentIds": [
+    "python-rest-api-check0",
+    "python-rest-api-check1"
+  ],
+  "labIds": [
+    "rest-report"
+  ],
+  "reviewCards": [
+    {
+      "id": "python-rest-api-card0",
+      "prompt": "Когда записывать итоговый файл?",
+      "answer": "После успешного запроса и разбора",
+      "skillIds": [
+        "python-rest-api-skill"
+      ]
+    },
+    {
+      "id": "python-rest-api-card1",
+      "prompt": "Что означает HTTPError 404?",
+      "answer": "HTTP-сервис ответил, что ресурс не найден",
+      "skillIds": [
+        "python-rest-api-skill"
+      ]
+    }
+  ],
+  "interviewQuestions": [
+    "Когда записывать итоговый файл?",
+    "Что означает HTTPError 404?"
+  ],
+  "references": [
+    {
+      "title": "Python documentation",
+      "url": "https://docs.python.org/3/library/urllib.request.html"
+    }
+  ],
+  "publicationStatus": "published",
+  "markdownPath": "content/lessons/python-rest-api.md"
+}
