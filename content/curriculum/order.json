@@ -41,5 +41,11 @@
   "network-final-exam",
   "admin-support",
   "admin-recovery",
-  "bash-safe-backup"
+  "bash-safe-backup",
+  "git-basics",
+  "git-branches",
+  "bash-control",
+  "python-basics",
+  "python-files",
+  "python-json"
 ]

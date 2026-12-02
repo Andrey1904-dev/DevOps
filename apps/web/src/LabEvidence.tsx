@@ -15,6 +15,8 @@ const evidence = z.object({
     "network-dns-tls",
     "backup-recovery",
     "bash-backup",
+    "git-merge",
+    "python-report",
     "linux-final-exam",
     "process-stall",
     "log-failure",

@@ -84,6 +84,7 @@ describe("fixed lab catalog", () => {
       "backup-recovery",
       "bash-backup",
       "first-day-files",
+      "git-merge",
       "identity-report",
       "linux-final-exam",
       "log-failure",
@@ -92,6 +93,7 @@ describe("fixed lab catalog", () => {
       "network-final-exam",
       "network-loopback",
       "process-stall",
+      "python-report",
       "shift-access",
     ]);
     expect(getLab("first-day-files").container).toBe(

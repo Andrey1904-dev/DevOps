@@ -29,6 +29,8 @@ export const LAB_ID = "navigation-files";
 export const IMAGE = "devops-academy-navigation:1";
 export const CONTAINER = "devops-academy-navigation";
 export const LABS = Object.freeze({
+ "python-report":{id:"python-report",version:"1.0.0",image:"devops-academy-first-day:1",container:"devops-academy-python-report"},
+ "git-merge":{id:"git-merge",version:"1.0.0",image:"devops-academy-first-day:1",container:"devops-academy-git-merge"},
  "bash-backup":{id:"bash-backup",version:"1.0.0",image:"devops-academy-first-day:1",container:"devops-academy-bash-backup"},
  "backup-recovery":{id:"backup-recovery",version:"1.0.0",image:"devops-academy-first-day:1",container:"devops-academy-backup-recovery"},
   "network-loopback": {id:"network-loopback",version:"1.0.0",image:"devops-academy-network:1",container:"devops-academy-network-loopback"},

@@ -297,5 +297,47 @@
     "prerequisites": [
       "admin-recovery-skill"
     ]
+  },
+  {
+    "id": "git-basics-skill",
+    "title": "Git: рабочее дерево, индекс и коммит",
+    "prerequisites": [
+      "bash-safe-backup-skill"
+    ]
+  },
+  {
+    "id": "git-branches-skill",
+    "title": "Ветки, слияния и восстановление изменений",
+    "prerequisites": [
+      "git-basics-skill"
+    ]
+  },
+  {
+    "id": "bash-control-skill",
+    "title": "Bash: условия, циклы, функции и ошибки",
+    "prerequisites": [
+      "git-branches-skill"
+    ]
+  },
+  {
+    "id": "python-basics-skill",
+    "title": "Python: значения, переменные и выполнение",
+    "prerequisites": [
+      "bash-control-skill"
+    ]
+  },
+  {
+    "id": "python-files-skill",
+    "title": "Python: функции, файлы и обработка ошибок",
+    "prerequisites": [
+      "python-basics-skill"
+    ]
+  },
+  {
+    "id": "python-json-skill",
+    "title": "JSON и административный отчёт Python",
+    "prerequisites": [
+      "python-files-skill"
+    ]
   }
 ]

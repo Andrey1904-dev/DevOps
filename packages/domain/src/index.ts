@@ -14,6 +14,8 @@ export interface LearningEvent {
 }
 
 export const labLessons = {
+ "python-report":"python-json",
+ "git-merge":"git-branches",
  "bash-backup":"bash-safe-backup",
  "backup-recovery":"linux-storage",
  "network-dns-tls":"network-names-web",
