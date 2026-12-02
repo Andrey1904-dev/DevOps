@@ -14,6 +14,7 @@ export interface LearningEvent {
 }
 
 export const labLessons = {
+ "network-dns-tls":"network-names-web",
  "network-final-exam":"network-final-exam",
  "network-loopback":"network-loopback",
   "linux-final-exam": "linux-final-exam",

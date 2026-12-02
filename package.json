@@ -23,7 +23,8 @@
     "labs:build": "node scripts/local.mjs labs:build",
     "labs:stop": "node scripts/local.mjs labs:stop",
     "labs:clean": "node scripts/local.mjs labs:clean",
-    "export:project": "node scripts/export-project.mjs"
+    "export:project": "node scripts/export-project.mjs",
+    "test:network": "node labs/network/integration.mjs && node labs/network/secure-integration.mjs"
   },
   "keywords": [],
   "author": "",

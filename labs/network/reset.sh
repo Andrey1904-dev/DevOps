@@ -1,6 +1,10 @@
 #!/bin/sh
 set -eu
 cd /workspace
+if [ "${ACADEMY_SCENARIO:-}" = network-dns-tls ] && [ -f .academy-ready ]; then
+  rm -f -- dns.txt health.txt
+  exit 0
+fi
 variant=coast
 if [ -f .variant ] && [ ! -L .variant ] && [ "$(cat .variant)" = coast ]; then variant=valley; fi
 # Stop only our fixed server process, never an arbitrary PID from a request.

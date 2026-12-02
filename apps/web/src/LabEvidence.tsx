@@ -12,6 +12,7 @@ const evidence = z.object({
   labId: z.enum([
     "network-loopback",
     "network-final-exam",
+    "network-dns-tls",
     "linux-final-exam",
     "process-stall",
     "log-failure",
