@@ -9151,5 +9151,577 @@
     ],
     "publicationStatus": "published",
     "markdownPath": "content/lessons/python-rest-api.md"
+  },
+  {
+    "id": "sql-foundations",
+    "version": "1.0.0",
+    "stageId": "automation",
+    "chapterId": "sql-foundations",
+    "title": "SQL: таблицы, строки и выборка",
+    "description": "Прочитать данные и проверить запрос на реальном PostgreSQL.",
+    "estimatedMinutes": 60,
+    "difficulty": "beginner",
+    "prerequisites": [
+      "python-rest-api"
+    ],
+    "learningObjectives": [
+      "SQL: таблицы, строки и выборка"
+    ],
+    "introducedTerms": [
+      {
+        "term": "Запрос",
+        "definition": "Инструкция для чтения или изменения данных в базе."
+      }
+    ],
+    "skillIds": [
+      "sql-foundations-skill"
+    ],
+    "contentBlocks": [
+      {
+        "id": "sql-foundations-block0",
+        "title": "Зачем нужна база",
+        "body": "PostgreSQL хранит связанные данные и выполняет запросы нескольких клиентов. Таблица состоит из строк и столбцов с типами. В NEXUS таблица nodes хранит id, name и status. Первичный ключ id уникально идентифицирует строку. Ограничение NOT NULL запрещает отсутствие значения, CHECK проверяет условие, например допустимый статус. База не угадывает смысл данных: правила задаются явно."
+      },
+      {
+        "id": "sql-foundations-block1",
+        "title": "Первое подключение",
+        "body": "В лаборатории «PostgreSQL: отчёт по узлам» запусти psql. Это клиент, общающийся с настоящим PostgreSQL через Unix socket внутри контейнера. Переменные среды уже задают базу academy и пользователя learner. Команда \\dt показывает таблицы, \\d nodes — описание nodes, \\q выходит. SQL-инструкция обычно заканчивается точкой с запятой. Если приглашение продолжилось на новой строке, проверь завершение инструкции."
+      },
+      {
+        "id": "sql-foundations-block2",
+        "title": "Прочитай данные",
+        "body": "SELECT id, name, status FROM nodes; выбирает три столбца. WHERE status = 'failed' оставляет строки с нужным значением. Строковые литералы заключают в одинарные кавычки. ORDER BY id задаёт порядок; без него порядок строк не гарантирован. LIMIT 2 ограничивает число строк, но не делает выбор детерминированным без ORDER BY. Сначала выполни читающую выборку и сравни её с ожидаемыми исходными данными."
+      },
+      {
+        "id": "sql-foundations-block3",
+        "title": "NULL и неизвестное",
+        "body": "NULL обозначает отсутствие известного значения. Сравнение поле = NULL не проверяет отсутствие: используй IS NULL или IS NOT NULL. Сравнение с неизвестным обычно даёт неизвестный результат, и WHERE такую строку не оставляет. В учебной nodes status не допускает NULL. Для понимания выполни SELECT NULL IS NULL; и SELECT NULL = NULL; и объясни различие."
+      }
+    ],
+    "practiceTasks": [
+      {
+        "id": "sql-foundations-check0",
+        "prompt": "Что гарантирует порядок строк?",
+        "options": [
+          {
+            "id": "a",
+            "text": "ORDER BY"
+          },
+          {
+            "id": "b",
+            "text": "Сам факт SELECT"
+          },
+          {
+            "id": "c",
+            "text": "Первый запуск psql"
+          }
+        ],
+        "correctOptionIds": [
+          "a"
+        ],
+        "explanation": "ORDER BY. Проверь вывод на учебной базе.",
+        "hints": [
+          "Определи исходный набор строк.",
+          "Раздели чтение и изменение данных.",
+          "Вернись к демонстрации.",
+          "ORDER BY"
+        ],
+        "alternativeTask": "Проверь тот же вывод на пустом наборе и объясни различие."
+      },
+      {
+        "id": "sql-foundations-check1",
+        "prompt": "Как проверить отсутствие значения?",
+        "options": [
+          {
+            "id": "a",
+            "text": "= NULL"
+          },
+          {
+            "id": "b",
+            "text": "IS NULL"
+          },
+          {
+            "id": "c",
+            "text": "Пустое имя столбца"
+          }
+        ],
+        "correctOptionIds": [
+          "b"
+        ],
+        "explanation": "IS NULL. Проверь вывод на учебной базе.",
+        "hints": [
+          "Определи исходный набор строк.",
+          "Раздели чтение и изменение данных.",
+          "Вернись к демонстрации.",
+          "IS NULL"
+        ],
+        "alternativeTask": "Проверь тот же вывод на пустом наборе и объясни различие."
+      }
+    ],
+    "assessmentIds": [
+      "sql-foundations-check0",
+      "sql-foundations-check1"
+    ],
+    "labIds": [],
+    "reviewCards": [
+      {
+        "id": "sql-foundations-card0",
+        "prompt": "Что гарантирует порядок строк?",
+        "answer": "ORDER BY",
+        "skillIds": [
+          "sql-foundations-skill"
+        ]
+      },
+      {
+        "id": "sql-foundations-card1",
+        "prompt": "Как проверить отсутствие значения?",
+        "answer": "IS NULL",
+        "skillIds": [
+          "sql-foundations-skill"
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      "Что гарантирует порядок строк?",
+      "Как проверить отсутствие значения?"
+    ],
+    "references": [
+      {
+        "title": "PostgreSQL tutorial",
+        "url": "https://www.postgresql.org/docs/16/tutorial.html"
+      }
+    ],
+    "publicationStatus": "published",
+    "markdownPath": "content/lessons/sql-foundations.md"
+  },
+  {
+    "id": "sql-transactions",
+    "version": "1.0.0",
+    "stageId": "automation",
+    "chapterId": "sql-foundations",
+    "title": "Изменения и транзакции PostgreSQL",
+    "description": "Прочитать данные и проверить запрос на реальном PostgreSQL.",
+    "estimatedMinutes": 60,
+    "difficulty": "beginner",
+    "prerequisites": [
+      "sql-foundations"
+    ],
+    "learningObjectives": [
+      "Изменения и транзакции PostgreSQL"
+    ],
+    "introducedTerms": [
+      {
+        "term": "Запрос",
+        "definition": "Инструкция для чтения или изменения данных в базе."
+      }
+    ],
+    "skillIds": [
+      "sql-transactions-skill"
+    ],
+    "contentBlocks": [
+      {
+        "id": "sql-transactions-block0",
+        "title": "Изменение данных",
+        "body": "INSERT INTO nodes (id,name,status) VALUES (4,'night','failed'); добавляет строку. UPDATE nodes SET status='ok' WHERE id=4; изменяет выбранные строки. DELETE FROM nodes WHERE id=4; удаляет строку. Без WHERE UPDATE и DELETE затронут всю таблицу. На реальных данных сначала проверь ту же выборку через SELECT и убедись, что работа разрешена."
+      },
+      {
+        "id": "sql-transactions-block1",
+        "title": "Граница транзакции",
+        "body": "BEGIN начинает транзакцию, COMMIT фиксирует её, ROLLBACK отменяет незавершённые изменения. В лаборатории выполни BEGIN; затем INSERT с новым id, прочитай строку и выполни ROLLBACK. После этого запись должна исчезнуть. Это отменяет текущую транзакцию, но не заменяет резервирование уже зафиксированных данных. Другой клиент обычно не увидит незакоммиченные правки."
+      },
+      {
+        "id": "sql-transactions-block2",
+        "title": "Ошибка и повтор",
+        "body": "Повтор первичного ключа вызывает ошибку. В явной транзакции после ошибки остальные команды не выполняются до ROLLBACK либо возврата к savepoint. Не скрывай сбой и не повторяй изменяющую операцию бесконечно: первый запрос мог уже зафиксироваться. Различай идемпотентную установку состояния и создание нового объекта при каждом повторе."
+      },
+      {
+        "id": "sql-transactions-block3",
+        "title": "Параметры вместо склейки",
+        "body": "Если Python принимает имя узла от пользователя, нельзя собирать SQL конкатенацией строк. Используй параметры драйвера PostgreSQL: структура запроса остаётся отдельно от значений. Конкретный синтаксис заполнителей зависит от драйвера. Наличие кавычек в имени не должно превращаться в исполняемый SQL. В этой главе запросы выполняются вручную; интеграция драйвера Python будет отдельной практикой."
+      }
+    ],
+    "practiceTasks": [
+      {
+        "id": "sql-transactions-check0",
+        "prompt": "Что делает ROLLBACK до COMMIT?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Отменяет изменения текущей транзакции"
+          },
+          {
+            "id": "b",
+            "text": "Удаляет все базы"
+          },
+          {
+            "id": "c",
+            "text": "Возвращает любой старый backup"
+          }
+        ],
+        "correctOptionIds": [
+          "a"
+        ],
+        "explanation": "Отменяет изменения текущей транзакции. Проверь вывод на учебной базе.",
+        "hints": [
+          "Определи исходный набор строк.",
+          "Раздели чтение и изменение данных.",
+          "Вернись к демонстрации.",
+          "Отменяет изменения текущей транзакции"
+        ],
+        "alternativeTask": "Проверь тот же вывод на пустом наборе и объясни различие."
+      },
+      {
+        "id": "sql-transactions-check1",
+        "prompt": "UPDATE без WHERE затронет что?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Только первую строку"
+          },
+          {
+            "id": "b",
+            "text": "Все строки таблицы"
+          },
+          {
+            "id": "c",
+            "text": "Ни одной строки"
+          }
+        ],
+        "correctOptionIds": [
+          "b"
+        ],
+        "explanation": "Все строки таблицы. Проверь вывод на учебной базе.",
+        "hints": [
+          "Определи исходный набор строк.",
+          "Раздели чтение и изменение данных.",
+          "Вернись к демонстрации.",
+          "Все строки таблицы"
+        ],
+        "alternativeTask": "Проверь тот же вывод на пустом наборе и объясни различие."
+      }
+    ],
+    "assessmentIds": [
+      "sql-transactions-check0",
+      "sql-transactions-check1"
+    ],
+    "labIds": [],
+    "reviewCards": [
+      {
+        "id": "sql-transactions-card0",
+        "prompt": "Что делает ROLLBACK до COMMIT?",
+        "answer": "Отменяет изменения текущей транзакции",
+        "skillIds": [
+          "sql-transactions-skill"
+        ]
+      },
+      {
+        "id": "sql-transactions-card1",
+        "prompt": "UPDATE без WHERE затронет что?",
+        "answer": "Все строки таблицы",
+        "skillIds": [
+          "sql-transactions-skill"
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      "Что делает ROLLBACK до COMMIT?",
+      "UPDATE без WHERE затронет что?"
+    ],
+    "references": [
+      {
+        "title": "PostgreSQL tutorial",
+        "url": "https://www.postgresql.org/docs/16/tutorial.html"
+      }
+    ],
+    "publicationStatus": "published",
+    "markdownPath": "content/lessons/sql-transactions.md"
+  },
+  {
+    "id": "sql-postgres-report",
+    "version": "1.0.0",
+    "stageId": "automation",
+    "chapterId": "sql-foundations",
+    "title": "SQL: агрегирование и проверяемый отчёт",
+    "description": "Прочитать данные и проверить запрос на реальном PostgreSQL.",
+    "estimatedMinutes": 60,
+    "difficulty": "beginner",
+    "prerequisites": [
+      "sql-transactions"
+    ],
+    "learningObjectives": [
+      "SQL: агрегирование и проверяемый отчёт"
+    ],
+    "introducedTerms": [
+      {
+        "term": "Запрос",
+        "definition": "Инструкция для чтения или изменения данных в базе."
+      }
+    ],
+    "skillIds": [
+      "sql-postgres-report-skill"
+    ],
+    "contentBlocks": [
+      {
+        "id": "sql-postgres-report-block0",
+        "title": "Счётчик по таблице",
+        "body": "COUNT(*) считает строки, COUNT(column) — строки с ненулевым значением столбца. SUM складывает значения и на пустом наборе возвращает NULL, а COUNT — ноль. COALESCE(value,0) заменяет NULL на ноль. FILTER (WHERE условие) ограничивает строки одной агрегатной функции. Это позволяет посчитать все узлы и отдельно отказавшие, не загружая таблицу в Python."
+      },
+      {
+        "id": "sql-postgres-report-block1",
+        "title": "Группы и фильтры",
+        "body": "SELECT status, COUNT(*) FROM nodes GROUP BY status; создаёт одну строку для каждого статуса. WHERE фильтрует исходные строки до группировки, HAVING — итоговые группы. Для общего отчёта total и failed нужна одна строка без GROUP BY, иначе получишь отдельные строки по статусам. Назови столбцы AS total и AS failed для понятного контракта."
+      },
+      {
+        "id": "sql-postgres-report-block2",
+        "title": "Самостоятельная работа",
+        "body": "В /workspace/report.sql напиши один SELECT, возвращающий одну строку и два столбца: число всех записей nodes и число записей status='failed'. Запусти psql -f report.sql. Не записывай заранее числа: исходные данные изменятся при проверке. Для черновой проверки пустого набора используй транзакцию с DELETE и затем ROLLBACK, сохранив исходную таблицу."
+      },
+      {
+        "id": "sql-postgres-report-block3",
+        "title": "Объективная приёмка",
+        "body": "Checker выполняет report.sql в настоящем PostgreSQL на исходном, дополненном и пустом наборе. Ожидается результат, вычисленный из таблицы. Файл решения не должен менять данные или завершать транзакцию checker. База изолирована в tmpfs, наружу TCP не слушает, пользователь контейнера непривилегирован. Сброс пересоздаёт только учебную базу. Успех здесь подтверждает агрегатный отчёт, а не администрирование production PostgreSQL."
+      }
+    ],
+    "practiceTasks": [
+      {
+        "id": "sql-postgres-report-check0",
+        "prompt": "Что вернёт COUNT(*) на пустой таблице?",
+        "options": [
+          {
+            "id": "a",
+            "text": "NULL"
+          },
+          {
+            "id": "b",
+            "text": "0"
+          },
+          {
+            "id": "c",
+            "text": "Ошибку соединения"
+          }
+        ],
+        "correctOptionIds": [
+          "b"
+        ],
+        "explanation": "0. Проверь вывод на учебной базе.",
+        "hints": [
+          "Определи исходный набор строк.",
+          "Раздели чтение и изменение данных.",
+          "Вернись к демонстрации.",
+          "0"
+        ],
+        "alternativeTask": "Проверь тот же вывод на пустом наборе и объясни различие."
+      },
+      {
+        "id": "sql-postgres-report-check1",
+        "prompt": "Как получить одну общую строку total/failed?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Агрегатами без GROUP BY status"
+          },
+          {
+            "id": "b",
+            "text": "Выборкой каждого узла"
+          },
+          {
+            "id": "c",
+            "text": "Заранее записанными числами"
+          }
+        ],
+        "correctOptionIds": [
+          "a"
+        ],
+        "explanation": "Агрегатами без GROUP BY status. Проверь вывод на учебной базе.",
+        "hints": [
+          "Определи исходный набор строк.",
+          "Раздели чтение и изменение данных.",
+          "Вернись к демонстрации.",
+          "Агрегатами без GROUP BY status"
+        ],
+        "alternativeTask": "Проверь тот же вывод на пустом наборе и объясни различие."
+      }
+    ],
+    "assessmentIds": [
+      "sql-postgres-report-check0",
+      "sql-postgres-report-check1"
+    ],
+    "labIds": [
+      "sql-report"
+    ],
+    "reviewCards": [
+      {
+        "id": "sql-postgres-report-card0",
+        "prompt": "Что вернёт COUNT(*) на пустой таблице?",
+        "answer": "0",
+        "skillIds": [
+          "sql-postgres-report-skill"
+        ]
+      },
+      {
+        "id": "sql-postgres-report-card1",
+        "prompt": "Как получить одну общую строку total/failed?",
+        "answer": "Агрегатами без GROUP BY status",
+        "skillIds": [
+          "sql-postgres-report-skill"
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      "Что вернёт COUNT(*) на пустой таблице?",
+      "Как получить одну общую строку total/failed?"
+    ],
+    "references": [
+      {
+        "title": "PostgreSQL tutorial",
+        "url": "https://www.postgresql.org/docs/16/tutorial.html"
+      }
+    ],
+    "publicationStatus": "published",
+    "markdownPath": "content/lessons/sql-postgres-report.md"
+  },
+  {
+    "id": "automation-exam",
+    "version": "1.0.0",
+    "stageId": "automation",
+    "chapterId": "sql-foundations",
+    "title": "Экзамен автоматизации: SQL и Python",
+    "description": "Самостоятельно подготовить два компонента отчётности и проверить отказ без потери данных.",
+    "estimatedMinutes": 60,
+    "difficulty": "beginner",
+    "prerequisites": [
+      "sql-postgres-report"
+    ],
+    "learningObjectives": [
+      "SQL: агрегирование и проверяемый отчёт"
+    ],
+    "introducedTerms": [
+      {
+        "term": "Запрос",
+        "definition": "Инструкция для чтения или изменения данных в базе."
+      }
+    ],
+    "skillIds": [
+      "automation-exam-skill"
+    ],
+    "contentBlocks": [
+      {
+        "id": "automation-exam-block0",
+        "title": "Правила самостоятельной работы",
+        "body": "Открой лабораторию «Экзамен автоматизации». Доступны PostgreSQL и Python внутри изолированного контейнера. Во время сдачи не используй подсказки, готовые решения и ИИ. Сначала выпиши входы, выходы, критерии ошибки и условия сохранности данных. Просмотр теории и прохождение этого квиза не заменяют реальную сдачу."
+      },
+      {
+        "id": "automation-exam-block1",
+        "title": "Компонент SQL",
+        "body": "Создай report.sql. Один запрос должен вернуть число всех строк таблицы nodes и число статусов failed в одной строке. Данные могут быть дополнены или стать пустыми. Запрос должен вычислять ответ, не менять таблицу и не управлять транзакцией проверяющего. Проверь результат в psql до отправки."
+      },
+      {
+        "id": "automation-exam-block2",
+        "title": "Компонент Python",
+        "body": "Создай summarize.py, принимающий путь входного JSON и выходного отчёта. Вход — список объектов name/status. Выход — JSON с total и failed. Корректно обработай пустой список и пути с пробелами. Повреждённый JSON должен дать ошибку в stderr и ненулевой код, сохранив прежний выходной файл."
+      },
+      {
+        "id": "automation-exam-block3",
+        "title": "Доказательства и границы",
+        "body": "Checker независимо выполняет SQL на трёх наборах и Python на нескольких входах. Оба компонента должны пройти. После сдачи запиши свой ход проверки в заметке. Экзамен подтверждает ограниченный контракт отчётности SQL/Python. Git-конфликты, YAML, сетевые изменения и production-администрирование этим результатом не подтверждаются. XP за экзамен начисляется однократно."
+      }
+    ],
+    "practiceTasks": [
+      {
+        "id": "automation-exam-check0",
+        "prompt": "Что вернёт COUNT(*) на пустой таблице?",
+        "options": [
+          {
+            "id": "a",
+            "text": "NULL"
+          },
+          {
+            "id": "b",
+            "text": "0"
+          },
+          {
+            "id": "c",
+            "text": "Ошибку соединения"
+          }
+        ],
+        "correctOptionIds": [
+          "b"
+        ],
+        "explanation": "0. Проверь вывод на учебной базе.",
+        "hints": [
+          "Определи исходный набор строк.",
+          "Раздели чтение и изменение данных.",
+          "Вернись к демонстрации.",
+          "0"
+        ],
+        "alternativeTask": "Проверь тот же вывод на пустом наборе и объясни различие."
+      },
+      {
+        "id": "automation-exam-check1",
+        "prompt": "Как получить одну общую строку total/failed?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Агрегатами без GROUP BY status"
+          },
+          {
+            "id": "b",
+            "text": "Выборкой каждого узла"
+          },
+          {
+            "id": "c",
+            "text": "Заранее записанными числами"
+          }
+        ],
+        "correctOptionIds": [
+          "a"
+        ],
+        "explanation": "Агрегатами без GROUP BY status. Проверь вывод на учебной базе.",
+        "hints": [
+          "Определи исходный набор строк.",
+          "Раздели чтение и изменение данных.",
+          "Вернись к демонстрации.",
+          "Агрегатами без GROUP BY status"
+        ],
+        "alternativeTask": "Проверь тот же вывод на пустом наборе и объясни различие."
+      }
+    ],
+    "assessmentIds": [
+      "automation-exam-check0",
+      "automation-exam-check1"
+    ],
+    "labIds": [
+      "automation-exam"
+    ],
+    "reviewCards": [
+      {
+        "id": "automation-exam-card0",
+        "prompt": "Что вернёт COUNT(*) на пустой таблице?",
+        "answer": "0",
+        "skillIds": [
+          "automation-exam-skill"
+        ]
+      },
+      {
+        "id": "automation-exam-card1",
+        "prompt": "Как получить одну общую строку total/failed?",
+        "answer": "Агрегатами без GROUP BY status",
+        "skillIds": [
+          "automation-exam-skill"
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      "Что вернёт COUNT(*) на пустой таблице?",
+      "Как получить одну общую строку total/failed?"
+    ],
+    "references": [
+      {
+        "title": "PostgreSQL tutorial",
+        "url": "https://www.postgresql.org/docs/16/tutorial.html"
+      }
+    ],
+    "publicationStatus": "published",
+    "markdownPath": "content/lessons/automation-exam.md"
   }
 ]

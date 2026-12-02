@@ -6992,5 +6992,533 @@
         "prompt": "Что означает HTTPError 404?"
       }
     ]
+  },
+  {
+    "lessonId": "sql-foundations",
+    "taskId": "sql-foundations-check0",
+    "difficulty": "beginner",
+    "prerequisiteSkillIds": [
+      "python-rest-api-skill"
+    ],
+    "assessedSkillIds": [
+      "sql-foundations-skill"
+    ],
+    "allowedTools": [
+      "Инструменты, объяснённые в тексте текущего и предыдущих уроков",
+      "Изолированный учебный каталог в локальном Linux",
+      "Выбор ответа и личная заметка"
+    ],
+    "expectedResults": [
+      "Верный ответ по объяснённым понятиям и собственное объяснение; практический результат проверяется отдельно."
+    ],
+    "objectiveCriteria": [
+      "Выбранные ID совпадают с каноническим ключом задания.",
+      "Подсказки и ИИ фиксируются; просмотр и закрытый вопрос не подтверждают практический навык.",
+      "Открытый разбор требует ручной проверки."
+    ],
+    "variants": [
+      {
+        "id": "sql-foundations-check0-gaming-v1",
+        "theme": "gaming",
+        "organization": "VICE NETWORK",
+        "character": "Виктор",
+        "title": "SQL: таблицы, строки и выборка",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды VICE NETWORK. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Игрокам нужен работающий и сохраняющий данные сервис. Команде нужен обоснованный результат вместо догадки.",
+        "prompt": "Что гарантирует порядок строк?"
+      },
+      {
+        "id": "sql-foundations-check0-cars-v1",
+        "theme": "cars",
+        "organization": "BAVARIA PERFORMANCE",
+        "character": "Виктор",
+        "title": "SQL: таблицы, строки и выборка",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BAVARIA PERFORMANCE. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудники автосервиса должны выполнять записи и сохранять документы. Проверьте техническое решение до изменения рабочего места.",
+        "prompt": "Что гарантирует порядок строк?"
+      },
+      {
+        "id": "sql-foundations-check0-cloud-v1",
+        "theme": "cloud",
+        "organization": "LS CLOUD",
+        "character": "Виктор",
+        "title": "SQL: таблицы, строки и выборка",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды LS CLOUD. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Команде учебного облака нужен воспроизводимый результат и понятный отчёт о состоянии системы.",
+        "prompt": "Что гарантирует порядок строк?"
+      },
+      {
+        "id": "sql-foundations-check0-corporate-v1",
+        "theme": "corporate",
+        "organization": "BREW CONTROL",
+        "character": "Виктор",
+        "title": "SQL: таблицы, строки и выборка",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BREW CONTROL. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудникам складского учёта нужны сохранные документы и исправные рабочие места.",
+        "prompt": "Что гарантирует порядок строк?"
+      }
+    ]
+  },
+  {
+    "lessonId": "sql-foundations",
+    "taskId": "sql-foundations-check1",
+    "difficulty": "beginner",
+    "prerequisiteSkillIds": [
+      "python-rest-api-skill"
+    ],
+    "assessedSkillIds": [
+      "sql-foundations-skill"
+    ],
+    "allowedTools": [
+      "Инструменты, объяснённые в тексте текущего и предыдущих уроков",
+      "Изолированный учебный каталог в локальном Linux",
+      "Выбор ответа и личная заметка"
+    ],
+    "expectedResults": [
+      "Верный ответ по объяснённым понятиям и собственное объяснение; практический результат проверяется отдельно."
+    ],
+    "objectiveCriteria": [
+      "Выбранные ID совпадают с каноническим ключом задания.",
+      "Подсказки и ИИ фиксируются; просмотр и закрытый вопрос не подтверждают практический навык.",
+      "Открытый разбор требует ручной проверки."
+    ],
+    "variants": [
+      {
+        "id": "sql-foundations-check1-gaming-v1",
+        "theme": "gaming",
+        "organization": "VICE NETWORK",
+        "character": "Виктор",
+        "title": "SQL: таблицы, строки и выборка",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды VICE NETWORK. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Игрокам нужен работающий и сохраняющий данные сервис. Команде нужен обоснованный результат вместо догадки.",
+        "prompt": "Как проверить отсутствие значения?"
+      },
+      {
+        "id": "sql-foundations-check1-cars-v1",
+        "theme": "cars",
+        "organization": "BAVARIA PERFORMANCE",
+        "character": "Виктор",
+        "title": "SQL: таблицы, строки и выборка",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BAVARIA PERFORMANCE. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудники автосервиса должны выполнять записи и сохранять документы. Проверьте техническое решение до изменения рабочего места.",
+        "prompt": "Как проверить отсутствие значения?"
+      },
+      {
+        "id": "sql-foundations-check1-cloud-v1",
+        "theme": "cloud",
+        "organization": "LS CLOUD",
+        "character": "Виктор",
+        "title": "SQL: таблицы, строки и выборка",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды LS CLOUD. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Команде учебного облака нужен воспроизводимый результат и понятный отчёт о состоянии системы.",
+        "prompt": "Как проверить отсутствие значения?"
+      },
+      {
+        "id": "sql-foundations-check1-corporate-v1",
+        "theme": "corporate",
+        "organization": "BREW CONTROL",
+        "character": "Виктор",
+        "title": "SQL: таблицы, строки и выборка",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BREW CONTROL. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудникам складского учёта нужны сохранные документы и исправные рабочие места.",
+        "prompt": "Как проверить отсутствие значения?"
+      }
+    ]
+  },
+  {
+    "lessonId": "sql-transactions",
+    "taskId": "sql-transactions-check0",
+    "difficulty": "beginner",
+    "prerequisiteSkillIds": [
+      "sql-foundations-skill"
+    ],
+    "assessedSkillIds": [
+      "sql-transactions-skill"
+    ],
+    "allowedTools": [
+      "Инструменты, объяснённые в тексте текущего и предыдущих уроков",
+      "Изолированный учебный каталог в локальном Linux",
+      "Выбор ответа и личная заметка"
+    ],
+    "expectedResults": [
+      "Верный ответ по объяснённым понятиям и собственное объяснение; практический результат проверяется отдельно."
+    ],
+    "objectiveCriteria": [
+      "Выбранные ID совпадают с каноническим ключом задания.",
+      "Подсказки и ИИ фиксируются; просмотр и закрытый вопрос не подтверждают практический навык.",
+      "Открытый разбор требует ручной проверки."
+    ],
+    "variants": [
+      {
+        "id": "sql-transactions-check0-gaming-v1",
+        "theme": "gaming",
+        "organization": "VICE NETWORK",
+        "character": "Виктор",
+        "title": "Изменения и транзакции PostgreSQL",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды VICE NETWORK. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Игрокам нужен работающий и сохраняющий данные сервис. Команде нужен обоснованный результат вместо догадки.",
+        "prompt": "Что делает ROLLBACK до COMMIT?"
+      },
+      {
+        "id": "sql-transactions-check0-cars-v1",
+        "theme": "cars",
+        "organization": "BAVARIA PERFORMANCE",
+        "character": "Виктор",
+        "title": "Изменения и транзакции PostgreSQL",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BAVARIA PERFORMANCE. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудники автосервиса должны выполнять записи и сохранять документы. Проверьте техническое решение до изменения рабочего места.",
+        "prompt": "Что делает ROLLBACK до COMMIT?"
+      },
+      {
+        "id": "sql-transactions-check0-cloud-v1",
+        "theme": "cloud",
+        "organization": "LS CLOUD",
+        "character": "Виктор",
+        "title": "Изменения и транзакции PostgreSQL",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды LS CLOUD. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Команде учебного облака нужен воспроизводимый результат и понятный отчёт о состоянии системы.",
+        "prompt": "Что делает ROLLBACK до COMMIT?"
+      },
+      {
+        "id": "sql-transactions-check0-corporate-v1",
+        "theme": "corporate",
+        "organization": "BREW CONTROL",
+        "character": "Виктор",
+        "title": "Изменения и транзакции PostgreSQL",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BREW CONTROL. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудникам складского учёта нужны сохранные документы и исправные рабочие места.",
+        "prompt": "Что делает ROLLBACK до COMMIT?"
+      }
+    ]
+  },
+  {
+    "lessonId": "sql-transactions",
+    "taskId": "sql-transactions-check1",
+    "difficulty": "beginner",
+    "prerequisiteSkillIds": [
+      "sql-foundations-skill"
+    ],
+    "assessedSkillIds": [
+      "sql-transactions-skill"
+    ],
+    "allowedTools": [
+      "Инструменты, объяснённые в тексте текущего и предыдущих уроков",
+      "Изолированный учебный каталог в локальном Linux",
+      "Выбор ответа и личная заметка"
+    ],
+    "expectedResults": [
+      "Верный ответ по объяснённым понятиям и собственное объяснение; практический результат проверяется отдельно."
+    ],
+    "objectiveCriteria": [
+      "Выбранные ID совпадают с каноническим ключом задания.",
+      "Подсказки и ИИ фиксируются; просмотр и закрытый вопрос не подтверждают практический навык.",
+      "Открытый разбор требует ручной проверки."
+    ],
+    "variants": [
+      {
+        "id": "sql-transactions-check1-gaming-v1",
+        "theme": "gaming",
+        "organization": "VICE NETWORK",
+        "character": "Виктор",
+        "title": "Изменения и транзакции PostgreSQL",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды VICE NETWORK. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Игрокам нужен работающий и сохраняющий данные сервис. Команде нужен обоснованный результат вместо догадки.",
+        "prompt": "UPDATE без WHERE затронет что?"
+      },
+      {
+        "id": "sql-transactions-check1-cars-v1",
+        "theme": "cars",
+        "organization": "BAVARIA PERFORMANCE",
+        "character": "Виктор",
+        "title": "Изменения и транзакции PostgreSQL",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BAVARIA PERFORMANCE. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудники автосервиса должны выполнять записи и сохранять документы. Проверьте техническое решение до изменения рабочего места.",
+        "prompt": "UPDATE без WHERE затронет что?"
+      },
+      {
+        "id": "sql-transactions-check1-cloud-v1",
+        "theme": "cloud",
+        "organization": "LS CLOUD",
+        "character": "Виктор",
+        "title": "Изменения и транзакции PostgreSQL",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды LS CLOUD. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Команде учебного облака нужен воспроизводимый результат и понятный отчёт о состоянии системы.",
+        "prompt": "UPDATE без WHERE затронет что?"
+      },
+      {
+        "id": "sql-transactions-check1-corporate-v1",
+        "theme": "corporate",
+        "organization": "BREW CONTROL",
+        "character": "Виктор",
+        "title": "Изменения и транзакции PostgreSQL",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BREW CONTROL. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудникам складского учёта нужны сохранные документы и исправные рабочие места.",
+        "prompt": "UPDATE без WHERE затронет что?"
+      }
+    ]
+  },
+  {
+    "lessonId": "sql-postgres-report",
+    "taskId": "sql-postgres-report-check0",
+    "difficulty": "beginner",
+    "prerequisiteSkillIds": [
+      "sql-transactions-skill"
+    ],
+    "assessedSkillIds": [
+      "sql-postgres-report-skill"
+    ],
+    "allowedTools": [
+      "Инструменты, объяснённые в тексте текущего и предыдущих уроков",
+      "Изолированный учебный каталог в локальном Linux",
+      "Выбор ответа и личная заметка"
+    ],
+    "expectedResults": [
+      "Верный ответ по объяснённым понятиям и собственное объяснение; практический результат проверяется отдельно."
+    ],
+    "objectiveCriteria": [
+      "Выбранные ID совпадают с каноническим ключом задания.",
+      "Подсказки и ИИ фиксируются; просмотр и закрытый вопрос не подтверждают практический навык.",
+      "Открытый разбор требует ручной проверки."
+    ],
+    "variants": [
+      {
+        "id": "sql-postgres-report-check0-gaming-v1",
+        "theme": "gaming",
+        "organization": "VICE NETWORK",
+        "character": "Виктор",
+        "title": "SQL: агрегирование и проверяемый отчёт",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды VICE NETWORK. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Игрокам нужен работающий и сохраняющий данные сервис. Команде нужен обоснованный результат вместо догадки.",
+        "prompt": "Что вернёт COUNT(*) на пустой таблице?"
+      },
+      {
+        "id": "sql-postgres-report-check0-cars-v1",
+        "theme": "cars",
+        "organization": "BAVARIA PERFORMANCE",
+        "character": "Виктор",
+        "title": "SQL: агрегирование и проверяемый отчёт",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BAVARIA PERFORMANCE. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудники автосервиса должны выполнять записи и сохранять документы. Проверьте техническое решение до изменения рабочего места.",
+        "prompt": "Что вернёт COUNT(*) на пустой таблице?"
+      },
+      {
+        "id": "sql-postgres-report-check0-cloud-v1",
+        "theme": "cloud",
+        "organization": "LS CLOUD",
+        "character": "Виктор",
+        "title": "SQL: агрегирование и проверяемый отчёт",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды LS CLOUD. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Команде учебного облака нужен воспроизводимый результат и понятный отчёт о состоянии системы.",
+        "prompt": "Что вернёт COUNT(*) на пустой таблице?"
+      },
+      {
+        "id": "sql-postgres-report-check0-corporate-v1",
+        "theme": "corporate",
+        "organization": "BREW CONTROL",
+        "character": "Виктор",
+        "title": "SQL: агрегирование и проверяемый отчёт",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BREW CONTROL. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудникам складского учёта нужны сохранные документы и исправные рабочие места.",
+        "prompt": "Что вернёт COUNT(*) на пустой таблице?"
+      }
+    ]
+  },
+  {
+    "lessonId": "sql-postgres-report",
+    "taskId": "sql-postgres-report-check1",
+    "difficulty": "beginner",
+    "prerequisiteSkillIds": [
+      "sql-transactions-skill"
+    ],
+    "assessedSkillIds": [
+      "sql-postgres-report-skill"
+    ],
+    "allowedTools": [
+      "Инструменты, объяснённые в тексте текущего и предыдущих уроков",
+      "Изолированный учебный каталог в локальном Linux",
+      "Выбор ответа и личная заметка"
+    ],
+    "expectedResults": [
+      "Верный ответ по объяснённым понятиям и собственное объяснение; практический результат проверяется отдельно."
+    ],
+    "objectiveCriteria": [
+      "Выбранные ID совпадают с каноническим ключом задания.",
+      "Подсказки и ИИ фиксируются; просмотр и закрытый вопрос не подтверждают практический навык.",
+      "Открытый разбор требует ручной проверки."
+    ],
+    "variants": [
+      {
+        "id": "sql-postgres-report-check1-gaming-v1",
+        "theme": "gaming",
+        "organization": "VICE NETWORK",
+        "character": "Виктор",
+        "title": "SQL: агрегирование и проверяемый отчёт",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды VICE NETWORK. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Игрокам нужен работающий и сохраняющий данные сервис. Команде нужен обоснованный результат вместо догадки.",
+        "prompt": "Как получить одну общую строку total/failed?"
+      },
+      {
+        "id": "sql-postgres-report-check1-cars-v1",
+        "theme": "cars",
+        "organization": "BAVARIA PERFORMANCE",
+        "character": "Виктор",
+        "title": "SQL: агрегирование и проверяемый отчёт",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BAVARIA PERFORMANCE. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудники автосервиса должны выполнять записи и сохранять документы. Проверьте техническое решение до изменения рабочего места.",
+        "prompt": "Как получить одну общую строку total/failed?"
+      },
+      {
+        "id": "sql-postgres-report-check1-cloud-v1",
+        "theme": "cloud",
+        "organization": "LS CLOUD",
+        "character": "Виктор",
+        "title": "SQL: агрегирование и проверяемый отчёт",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды LS CLOUD. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Команде учебного облака нужен воспроизводимый результат и понятный отчёт о состоянии системы.",
+        "prompt": "Как получить одну общую строку total/failed?"
+      },
+      {
+        "id": "sql-postgres-report-check1-corporate-v1",
+        "theme": "corporate",
+        "organization": "BREW CONTROL",
+        "character": "Виктор",
+        "title": "SQL: агрегирование и проверяемый отчёт",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BREW CONTROL. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудникам складского учёта нужны сохранные документы и исправные рабочие места.",
+        "prompt": "Как получить одну общую строку total/failed?"
+      }
+    ]
+  },
+  {
+    "lessonId": "automation-exam",
+    "taskId": "automation-exam-check0",
+    "difficulty": "beginner",
+    "prerequisiteSkillIds": [
+      "sql-postgres-report-skill"
+    ],
+    "assessedSkillIds": [
+      "automation-exam-skill"
+    ],
+    "allowedTools": [
+      "Инструменты, объяснённые в тексте текущего и предыдущих уроков",
+      "Изолированный учебный каталог в локальном Linux",
+      "Выбор ответа и личная заметка"
+    ],
+    "expectedResults": [
+      "Верный ответ по объяснённым понятиям и собственное объяснение; практический результат проверяется отдельно."
+    ],
+    "objectiveCriteria": [
+      "Выбранные ID совпадают с каноническим ключом задания.",
+      "Подсказки и ИИ фиксируются; просмотр и закрытый вопрос не подтверждают практический навык.",
+      "Открытый разбор требует ручной проверки."
+    ],
+    "variants": [
+      {
+        "id": "automation-exam-check0-gaming-v1",
+        "theme": "gaming",
+        "organization": "VICE NETWORK",
+        "character": "Виктор",
+        "title": "Экзамен автоматизации: SQL и Python",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды VICE NETWORK. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Игрокам нужен работающий и сохраняющий данные сервис. Команде нужен обоснованный результат вместо догадки.",
+        "prompt": "Что вернёт COUNT(*) на пустой таблице?"
+      },
+      {
+        "id": "automation-exam-check0-cars-v1",
+        "theme": "cars",
+        "organization": "BAVARIA PERFORMANCE",
+        "character": "Виктор",
+        "title": "Экзамен автоматизации: SQL и Python",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BAVARIA PERFORMANCE. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудники автосервиса должны выполнять записи и сохранять документы. Проверьте техническое решение до изменения рабочего места.",
+        "prompt": "Что вернёт COUNT(*) на пустой таблице?"
+      },
+      {
+        "id": "automation-exam-check0-cloud-v1",
+        "theme": "cloud",
+        "organization": "LS CLOUD",
+        "character": "Виктор",
+        "title": "Экзамен автоматизации: SQL и Python",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды LS CLOUD. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Команде учебного облака нужен воспроизводимый результат и понятный отчёт о состоянии системы.",
+        "prompt": "Что вернёт COUNT(*) на пустой таблице?"
+      },
+      {
+        "id": "automation-exam-check0-corporate-v1",
+        "theme": "corporate",
+        "organization": "BREW CONTROL",
+        "character": "Виктор",
+        "title": "Экзамен автоматизации: SQL и Python",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BREW CONTROL. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудникам складского учёта нужны сохранные документы и исправные рабочие места.",
+        "prompt": "Что вернёт COUNT(*) на пустой таблице?"
+      }
+    ]
+  },
+  {
+    "lessonId": "automation-exam",
+    "taskId": "automation-exam-check1",
+    "difficulty": "beginner",
+    "prerequisiteSkillIds": [
+      "sql-postgres-report-skill"
+    ],
+    "assessedSkillIds": [
+      "automation-exam-skill"
+    ],
+    "allowedTools": [
+      "Инструменты, объяснённые в тексте текущего и предыдущих уроков",
+      "Изолированный учебный каталог в локальном Linux",
+      "Выбор ответа и личная заметка"
+    ],
+    "expectedResults": [
+      "Верный ответ по объяснённым понятиям и собственное объяснение; практический результат проверяется отдельно."
+    ],
+    "objectiveCriteria": [
+      "Выбранные ID совпадают с каноническим ключом задания.",
+      "Подсказки и ИИ фиксируются; просмотр и закрытый вопрос не подтверждают практический навык.",
+      "Открытый разбор требует ручной проверки."
+    ],
+    "variants": [
+      {
+        "id": "automation-exam-check1-gaming-v1",
+        "theme": "gaming",
+        "organization": "VICE NETWORK",
+        "character": "Виктор",
+        "title": "Экзамен автоматизации: SQL и Python",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды VICE NETWORK. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Игрокам нужен работающий и сохраняющий данные сервис. Команде нужен обоснованный результат вместо догадки.",
+        "prompt": "Как получить одну общую строку total/failed?"
+      },
+      {
+        "id": "automation-exam-check1-cars-v1",
+        "theme": "cars",
+        "organization": "BAVARIA PERFORMANCE",
+        "character": "Виктор",
+        "title": "Экзамен автоматизации: SQL и Python",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BAVARIA PERFORMANCE. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудники автосервиса должны выполнять записи и сохранять документы. Проверьте техническое решение до изменения рабочего места.",
+        "prompt": "Как получить одну общую строку total/failed?"
+      },
+      {
+        "id": "automation-exam-check1-cloud-v1",
+        "theme": "cloud",
+        "organization": "LS CLOUD",
+        "character": "Виктор",
+        "title": "Экзамен автоматизации: SQL и Python",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды LS CLOUD. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Команде учебного облака нужен воспроизводимый результат и понятный отчёт о состоянии системы.",
+        "prompt": "Как получить одну общую строку total/failed?"
+      },
+      {
+        "id": "automation-exam-check1-corporate-v1",
+        "theme": "corporate",
+        "organization": "BREW CONTROL",
+        "character": "Виктор",
+        "title": "Экзамен автоматизации: SQL и Python",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BREW CONTROL. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудникам складского учёта нужны сохранные документы и исправные рабочие места.",
+        "prompt": "Как получить одну общую строку total/failed?"
+      }
+    ]
   }
 ]

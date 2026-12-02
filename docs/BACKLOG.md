@@ -1,5 +1,7 @@
 # Текущий backlog — ТЗ №009
 
+Контрольный этап автоматизации: 57 уроков, 17 сценариев включая 3 экзамена. Добавлены SQL/PostgreSQL и комплексный контракт SQL+Python. PostgreSQL работает в network none через Unix socket, 512 МБ RAM и 128 МБ tmpfs. Docker-образ devops-academy-postgres:1 включён в labs:build. Экзамен не подтверждает весь набор Git/YAML/API, только самостоятельное выполнение SQL и Python-проверок. Следующее: Junior DevOps и расширение комплексных проектов.
+
 Текущий этап: 53 урока и 15 практических сценариев, включая 2 экзамена. Добавлены yaml-config, python-regex, http-api-contract, python-rest-api. REST-клиент исполняется против реального HTTP API на loopback, проверяются JSON, пустая коллекция и сохранность отчёта при 404. Приёмка — apps/lab-agent/src/api-integration.ts. Следующее: SQL/PostgreSQL и комплексный экзамен автоматизации, затем Junior DevOps. YAML и Regex пока самостоятельные упражнения с квизами, без отдельного практического evidence.
 
 Автоматизация: опубликованы git-basics, git-branches, bash-control, python-basics, python-files, python-json. Всего 49 уроков и 14 сценариев агента, включая прежние 2 экзамена. Новые проверки git-merge и python-report запускают реальные операции в Docker. Python проверяется на пустом входе, нескольких ошибках, пробелах в путях и повреждённом JSON без потери прежнего отчёта. Следующее: YAML/Regex, REST API, SQL/PostgreSQL и комплексный экзамен автоматизации. Junior DevOps начинается после их приёмки. Git-конфликт пока ручное упражнение, отдельного автоматического evidence нет.

@@ -80,6 +80,7 @@ try {
       "labs/first-day-files",
     ]);
     run("docker",["build","-t","devops-academy-network:1","labs/network"]);
+    run("docker",["build","-t","devops-academy-postgres:1","labs/postgres"]);
   } else if (action === "labs:stop" || action === "labs:clean") {
     if (action === "labs:clean" && !process.argv.includes("--confirm"))
       throw new Error(
@@ -99,6 +100,8 @@ try {
       ["devops-academy-git-merge","git-merge"],
       ["devops-academy-python-report","python-report"],
       ["devops-academy-rest-report","rest-report"],
+      ["devops-academy-sql-report","sql-report"],
+      ["devops-academy-automation-exam","automation-exam"],
       ["devops-academy-navigation", "navigation-files"],
       ["devops-academy-first-day", "first-day-files"],
     ]) {

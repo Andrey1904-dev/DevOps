@@ -29,6 +29,8 @@ export const LAB_ID = "navigation-files";
 export const IMAGE = "devops-academy-navigation:1";
 export const CONTAINER = "devops-academy-navigation";
 export const LABS = Object.freeze({
+ "automation-exam":{id:"automation-exam",version:"1.0.0",image:"devops-academy-postgres:1",container:"devops-academy-automation-exam"},
+ "sql-report":{id:"sql-report",version:"1.0.0",image:"devops-academy-postgres:1",container:"devops-academy-sql-report"},
  "rest-report":{id:"rest-report",version:"1.0.0",image:"devops-academy-network:1",container:"devops-academy-rest-report"},
  "python-report":{id:"python-report",version:"1.0.0",image:"devops-academy-first-day:1",container:"devops-academy-python-report"},
  "git-merge":{id:"git-merge",version:"1.0.0",image:"devops-academy-first-day:1",container:"devops-academy-git-merge"},
@@ -110,13 +112,13 @@ export function createArgs(
     "--cpus",
     "0.5",
     "--memory",
-    "128m",
+    lab.image === "devops-academy-postgres:1" ? "512m" : "128m",
     "--memory-swap",
-    "128m",
+    lab.image === "devops-academy-postgres:1" ? "512m" : "128m",
     "--pids-limit",
     "32",
     "--tmpfs",
-    "/workspace:rw,noexec,nosuid,size=16777216,uid=1000,gid=1000",
+    lab.image === "devops-academy-postgres:1" ? "/workspace:rw,noexec,nosuid,size=134217728,uid=1000,gid=1000" : "/workspace:rw,noexec,nosuid,size=16777216,uid=1000,gid=1000",
     "--user",
     "1000:1000",
     "--env",

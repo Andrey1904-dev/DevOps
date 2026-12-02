@@ -14,6 +14,8 @@ export interface LearningEvent {
 }
 
 export const labLessons = {
+ "automation-exam":"automation-exam",
+ "sql-report":"sql-postgres-report",
  "rest-report":"python-rest-api",
  "python-report":"python-json",
  "git-merge":"git-branches",
@@ -172,7 +174,7 @@ export function deriveProgress(
     [...practical].reduce(
       (total, id) =>
         total +
-        ((id === "linux-final-exam" || id === "network-final-exam")
+        ((id === "linux-final-exam" || id === "network-final-exam" || id === "automation-exam")
           ? XP_REWARDS.exam
           : id === "gennady-legacy"
             ? XP_REWARDS.boss

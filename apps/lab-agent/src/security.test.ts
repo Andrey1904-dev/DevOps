@@ -81,6 +81,7 @@ import { getLab, LABS } from "./security.ts";
 describe("fixed lab catalog", () => {
   it("allows exactly the fixed lab definitions and rejects prototype/path/command input", () => {
     expect(Object.keys(LABS).sort()).toEqual([
+      "automation-exam",
       "backup-recovery",
       "bash-backup",
       "first-day-files",
@@ -96,6 +97,7 @@ describe("fixed lab catalog", () => {
       "python-report",
       "rest-report",
       "shift-access",
+      "sql-report",
     ]);
     expect(getLab("first-day-files").container).toBe(
       "devops-academy-first-day",

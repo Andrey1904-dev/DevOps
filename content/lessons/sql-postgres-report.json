@@ -1,0 +1,144 @@
+{
+  "id": "sql-postgres-report",
+  "version": "1.0.0",
+  "stageId": "automation",
+  "chapterId": "sql-foundations",
+  "title": "SQL: агрегирование и проверяемый отчёт",
+  "description": "Прочитать данные и проверить запрос на реальном PostgreSQL.",
+  "estimatedMinutes": 60,
+  "difficulty": "beginner",
+  "prerequisites": [
+    "sql-transactions"
+  ],
+  "learningObjectives": [
+    "SQL: агрегирование и проверяемый отчёт"
+  ],
+  "introducedTerms": [
+    {
+      "term": "Запрос",
+      "definition": "Инструкция для чтения или изменения данных в базе."
+    }
+  ],
+  "skillIds": [
+    "sql-postgres-report-skill"
+  ],
+  "contentBlocks": [
+    {
+      "id": "sql-postgres-report-block0",
+      "title": "Счётчик по таблице",
+      "body": "COUNT(*) считает строки, COUNT(column) — строки с ненулевым значением столбца. SUM складывает значения и на пустом наборе возвращает NULL, а COUNT — ноль. COALESCE(value,0) заменяет NULL на ноль. FILTER (WHERE условие) ограничивает строки одной агрегатной функции. Это позволяет посчитать все узлы и отдельно отказавшие, не загружая таблицу в Python."
+    },
+    {
+      "id": "sql-postgres-report-block1",
+      "title": "Группы и фильтры",
+      "body": "SELECT status, COUNT(*) FROM nodes GROUP BY status; создаёт одну строку для каждого статуса. WHERE фильтрует исходные строки до группировки, HAVING — итоговые группы. Для общего отчёта total и failed нужна одна строка без GROUP BY, иначе получишь отдельные строки по статусам. Назови столбцы AS total и AS failed для понятного контракта."
+    },
+    {
+      "id": "sql-postgres-report-block2",
+      "title": "Самостоятельная работа",
+      "body": "В /workspace/report.sql напиши один SELECT, возвращающий одну строку и два столбца: число всех записей nodes и число записей status='failed'. Запусти psql -f report.sql. Не записывай заранее числа: исходные данные изменятся при проверке. Для черновой проверки пустого набора используй транзакцию с DELETE и затем ROLLBACK, сохранив исходную таблицу."
+    },
+    {
+      "id": "sql-postgres-report-block3",
+      "title": "Объективная приёмка",
+      "body": "Checker выполняет report.sql в настоящем PostgreSQL на исходном, дополненном и пустом наборе. Ожидается результат, вычисленный из таблицы. Файл решения не должен менять данные или завершать транзакцию checker. База изолирована в tmpfs, наружу TCP не слушает, пользователь контейнера непривилегирован. Сброс пересоздаёт только учебную базу. Успех здесь подтверждает агрегатный отчёт, а не администрирование production PostgreSQL."
+    }
+  ],
+  "practiceTasks": [
+    {
+      "id": "sql-postgres-report-check0",
+      "prompt": "Что вернёт COUNT(*) на пустой таблице?",
+      "options": [
+        {
+          "id": "a",
+          "text": "NULL"
+        },
+        {
+          "id": "b",
+          "text": "0"
+        },
+        {
+          "id": "c",
+          "text": "Ошибку соединения"
+        }
+      ],
+      "correctOptionIds": [
+        "b"
+      ],
+      "explanation": "0. Проверь вывод на учебной базе.",
+      "hints": [
+        "Определи исходный набор строк.",
+        "Раздели чтение и изменение данных.",
+        "Вернись к демонстрации.",
+        "0"
+      ],
+      "alternativeTask": "Проверь тот же вывод на пустом наборе и объясни различие."
+    },
+    {
+      "id": "sql-postgres-report-check1",
+      "prompt": "Как получить одну общую строку total/failed?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Агрегатами без GROUP BY status"
+        },
+        {
+          "id": "b",
+          "text": "Выборкой каждого узла"
+        },
+        {
+          "id": "c",
+          "text": "Заранее записанными числами"
+        }
+      ],
+      "correctOptionIds": [
+        "a"
+      ],
+      "explanation": "Агрегатами без GROUP BY status. Проверь вывод на учебной базе.",
+      "hints": [
+        "Определи исходный набор строк.",
+        "Раздели чтение и изменение данных.",
+        "Вернись к демонстрации.",
+        "Агрегатами без GROUP BY status"
+      ],
+      "alternativeTask": "Проверь тот же вывод на пустом наборе и объясни различие."
+    }
+  ],
+  "assessmentIds": [
+    "sql-postgres-report-check0",
+    "sql-postgres-report-check1"
+  ],
+  "labIds": [
+    "sql-report"
+  ],
+  "reviewCards": [
+    {
+      "id": "sql-postgres-report-card0",
+      "prompt": "Что вернёт COUNT(*) на пустой таблице?",
+      "answer": "0",
+      "skillIds": [
+        "sql-postgres-report-skill"
+      ]
+    },
+    {
+      "id": "sql-postgres-report-card1",
+      "prompt": "Как получить одну общую строку total/failed?",
+      "answer": "Агрегатами без GROUP BY status",
+      "skillIds": [
+        "sql-postgres-report-skill"
+      ]
+    }
+  ],
+  "interviewQuestions": [
+    "Что вернёт COUNT(*) на пустой таблице?",
+    "Как получить одну общую строку total/failed?"
+  ],
+  "references": [
+    {
+      "title": "PostgreSQL tutorial",
+      "url": "https://www.postgresql.org/docs/16/tutorial.html"
+    }
+  ],
+  "publicationStatus": "published",
+  "markdownPath": "content/lessons/sql-postgres-report.md"
+}

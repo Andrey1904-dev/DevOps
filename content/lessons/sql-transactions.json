@@ -1,0 +1,142 @@
+{
+  "id": "sql-transactions",
+  "version": "1.0.0",
+  "stageId": "automation",
+  "chapterId": "sql-foundations",
+  "title": "Изменения и транзакции PostgreSQL",
+  "description": "Прочитать данные и проверить запрос на реальном PostgreSQL.",
+  "estimatedMinutes": 60,
+  "difficulty": "beginner",
+  "prerequisites": [
+    "sql-foundations"
+  ],
+  "learningObjectives": [
+    "Изменения и транзакции PostgreSQL"
+  ],
+  "introducedTerms": [
+    {
+      "term": "Запрос",
+      "definition": "Инструкция для чтения или изменения данных в базе."
+    }
+  ],
+  "skillIds": [
+    "sql-transactions-skill"
+  ],
+  "contentBlocks": [
+    {
+      "id": "sql-transactions-block0",
+      "title": "Изменение данных",
+      "body": "INSERT INTO nodes (id,name,status) VALUES (4,'night','failed'); добавляет строку. UPDATE nodes SET status='ok' WHERE id=4; изменяет выбранные строки. DELETE FROM nodes WHERE id=4; удаляет строку. Без WHERE UPDATE и DELETE затронут всю таблицу. На реальных данных сначала проверь ту же выборку через SELECT и убедись, что работа разрешена."
+    },
+    {
+      "id": "sql-transactions-block1",
+      "title": "Граница транзакции",
+      "body": "BEGIN начинает транзакцию, COMMIT фиксирует её, ROLLBACK отменяет незавершённые изменения. В лаборатории выполни BEGIN; затем INSERT с новым id, прочитай строку и выполни ROLLBACK. После этого запись должна исчезнуть. Это отменяет текущую транзакцию, но не заменяет резервирование уже зафиксированных данных. Другой клиент обычно не увидит незакоммиченные правки."
+    },
+    {
+      "id": "sql-transactions-block2",
+      "title": "Ошибка и повтор",
+      "body": "Повтор первичного ключа вызывает ошибку. В явной транзакции после ошибки остальные команды не выполняются до ROLLBACK либо возврата к savepoint. Не скрывай сбой и не повторяй изменяющую операцию бесконечно: первый запрос мог уже зафиксироваться. Различай идемпотентную установку состояния и создание нового объекта при каждом повторе."
+    },
+    {
+      "id": "sql-transactions-block3",
+      "title": "Параметры вместо склейки",
+      "body": "Если Python принимает имя узла от пользователя, нельзя собирать SQL конкатенацией строк. Используй параметры драйвера PostgreSQL: структура запроса остаётся отдельно от значений. Конкретный синтаксис заполнителей зависит от драйвера. Наличие кавычек в имени не должно превращаться в исполняемый SQL. В этой главе запросы выполняются вручную; интеграция драйвера Python будет отдельной практикой."
+    }
+  ],
+  "practiceTasks": [
+    {
+      "id": "sql-transactions-check0",
+      "prompt": "Что делает ROLLBACK до COMMIT?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Отменяет изменения текущей транзакции"
+        },
+        {
+          "id": "b",
+          "text": "Удаляет все базы"
+        },
+        {
+          "id": "c",
+          "text": "Возвращает любой старый backup"
+        }
+      ],
+      "correctOptionIds": [
+        "a"
+      ],
+      "explanation": "Отменяет изменения текущей транзакции. Проверь вывод на учебной базе.",
+      "hints": [
+        "Определи исходный набор строк.",
+        "Раздели чтение и изменение данных.",
+        "Вернись к демонстрации.",
+        "Отменяет изменения текущей транзакции"
+      ],
+      "alternativeTask": "Проверь тот же вывод на пустом наборе и объясни различие."
+    },
+    {
+      "id": "sql-transactions-check1",
+      "prompt": "UPDATE без WHERE затронет что?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Только первую строку"
+        },
+        {
+          "id": "b",
+          "text": "Все строки таблицы"
+        },
+        {
+          "id": "c",
+          "text": "Ни одной строки"
+        }
+      ],
+      "correctOptionIds": [
+        "b"
+      ],
+      "explanation": "Все строки таблицы. Проверь вывод на учебной базе.",
+      "hints": [
+        "Определи исходный набор строк.",
+        "Раздели чтение и изменение данных.",
+        "Вернись к демонстрации.",
+        "Все строки таблицы"
+      ],
+      "alternativeTask": "Проверь тот же вывод на пустом наборе и объясни различие."
+    }
+  ],
+  "assessmentIds": [
+    "sql-transactions-check0",
+    "sql-transactions-check1"
+  ],
+  "labIds": [],
+  "reviewCards": [
+    {
+      "id": "sql-transactions-card0",
+      "prompt": "Что делает ROLLBACK до COMMIT?",
+      "answer": "Отменяет изменения текущей транзакции",
+      "skillIds": [
+        "sql-transactions-skill"
+      ]
+    },
+    {
+      "id": "sql-transactions-card1",
+      "prompt": "UPDATE без WHERE затронет что?",
+      "answer": "Все строки таблицы",
+      "skillIds": [
+        "sql-transactions-skill"
+      ]
+    }
+  ],
+  "interviewQuestions": [
+    "Что делает ROLLBACK до COMMIT?",
+    "UPDATE без WHERE затронет что?"
+  ],
+  "references": [
+    {
+      "title": "PostgreSQL tutorial",
+      "url": "https://www.postgresql.org/docs/16/tutorial.html"
+    }
+  ],
+  "publicationStatus": "published",
+  "markdownPath": "content/lessons/sql-transactions.md"
+}

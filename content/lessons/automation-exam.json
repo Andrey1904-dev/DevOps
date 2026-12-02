@@ -1,0 +1,144 @@
+{
+  "id": "automation-exam",
+  "version": "1.0.0",
+  "stageId": "automation",
+  "chapterId": "sql-foundations",
+  "title": "Экзамен автоматизации: SQL и Python",
+  "description": "Самостоятельно подготовить два компонента отчётности и проверить отказ без потери данных.",
+  "estimatedMinutes": 60,
+  "difficulty": "beginner",
+  "prerequisites": [
+    "sql-postgres-report"
+  ],
+  "learningObjectives": [
+    "SQL: агрегирование и проверяемый отчёт"
+  ],
+  "introducedTerms": [
+    {
+      "term": "Запрос",
+      "definition": "Инструкция для чтения или изменения данных в базе."
+    }
+  ],
+  "skillIds": [
+    "automation-exam-skill"
+  ],
+  "contentBlocks": [
+    {
+      "title": "Правила самостоятельной работы",
+      "body": "Открой лабораторию «Экзамен автоматизации». Доступны PostgreSQL и Python внутри изолированного контейнера. Во время сдачи не используй подсказки, готовые решения и ИИ. Сначала выпиши входы, выходы, критерии ошибки и условия сохранности данных. Просмотр теории и прохождение этого квиза не заменяют реальную сдачу.",
+      "id": "automation-exam-block0"
+    },
+    {
+      "title": "Компонент SQL",
+      "body": "Создай report.sql. Один запрос должен вернуть число всех строк таблицы nodes и число статусов failed в одной строке. Данные могут быть дополнены или стать пустыми. Запрос должен вычислять ответ, не менять таблицу и не управлять транзакцией проверяющего. Проверь результат в psql до отправки.",
+      "id": "automation-exam-block1"
+    },
+    {
+      "title": "Компонент Python",
+      "body": "Создай summarize.py, принимающий путь входного JSON и выходного отчёта. Вход — список объектов name/status. Выход — JSON с total и failed. Корректно обработай пустой список и пути с пробелами. Повреждённый JSON должен дать ошибку в stderr и ненулевой код, сохранив прежний выходной файл.",
+      "id": "automation-exam-block2"
+    },
+    {
+      "title": "Доказательства и границы",
+      "body": "Checker независимо выполняет SQL на трёх наборах и Python на нескольких входах. Оба компонента должны пройти. После сдачи запиши свой ход проверки в заметке. Экзамен подтверждает ограниченный контракт отчётности SQL/Python. Git-конфликты, YAML, сетевые изменения и production-администрирование этим результатом не подтверждаются. XP за экзамен начисляется однократно.",
+      "id": "automation-exam-block3"
+    }
+  ],
+  "practiceTasks": [
+    {
+      "id": "automation-exam-check0",
+      "prompt": "Что вернёт COUNT(*) на пустой таблице?",
+      "options": [
+        {
+          "id": "a",
+          "text": "NULL"
+        },
+        {
+          "id": "b",
+          "text": "0"
+        },
+        {
+          "id": "c",
+          "text": "Ошибку соединения"
+        }
+      ],
+      "correctOptionIds": [
+        "b"
+      ],
+      "explanation": "0. Проверь вывод на учебной базе.",
+      "hints": [
+        "Определи исходный набор строк.",
+        "Раздели чтение и изменение данных.",
+        "Вернись к демонстрации.",
+        "0"
+      ],
+      "alternativeTask": "Проверь тот же вывод на пустом наборе и объясни различие."
+    },
+    {
+      "id": "automation-exam-check1",
+      "prompt": "Как получить одну общую строку total/failed?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Агрегатами без GROUP BY status"
+        },
+        {
+          "id": "b",
+          "text": "Выборкой каждого узла"
+        },
+        {
+          "id": "c",
+          "text": "Заранее записанными числами"
+        }
+      ],
+      "correctOptionIds": [
+        "a"
+      ],
+      "explanation": "Агрегатами без GROUP BY status. Проверь вывод на учебной базе.",
+      "hints": [
+        "Определи исходный набор строк.",
+        "Раздели чтение и изменение данных.",
+        "Вернись к демонстрации.",
+        "Агрегатами без GROUP BY status"
+      ],
+      "alternativeTask": "Проверь тот же вывод на пустом наборе и объясни различие."
+    }
+  ],
+  "assessmentIds": [
+    "automation-exam-check0",
+    "automation-exam-check1"
+  ],
+  "labIds": [
+    "automation-exam"
+  ],
+  "reviewCards": [
+    {
+      "id": "automation-exam-card0",
+      "prompt": "Что вернёт COUNT(*) на пустой таблице?",
+      "answer": "0",
+      "skillIds": [
+        "automation-exam-skill"
+      ]
+    },
+    {
+      "id": "automation-exam-card1",
+      "prompt": "Как получить одну общую строку total/failed?",
+      "answer": "Агрегатами без GROUP BY status",
+      "skillIds": [
+        "automation-exam-skill"
+      ]
+    }
+  ],
+  "interviewQuestions": [
+    "Что вернёт COUNT(*) на пустой таблице?",
+    "Как получить одну общую строку total/failed?"
+  ],
+  "references": [
+    {
+      "title": "PostgreSQL tutorial",
+      "url": "https://www.postgresql.org/docs/16/tutorial.html"
+    }
+  ],
+  "publicationStatus": "published",
+  "markdownPath": "content/lessons/automation-exam.md"
+}

@@ -18,6 +18,8 @@ const evidence = z.object({
     "git-merge",
     "python-report",
     "rest-report",
+    "sql-report",
+    "automation-exam",
     "linux-final-exam",
     "process-stall",
     "log-failure",

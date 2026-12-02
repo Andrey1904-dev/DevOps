@@ -51,5 +51,9 @@
   "yaml-config",
   "python-regex",
   "http-api-contract",
-  "python-rest-api"
+  "python-rest-api",
+  "sql-foundations",
+  "sql-transactions",
+  "sql-postgres-report",
+  "automation-exam"
 ]

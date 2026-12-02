@@ -367,5 +367,33 @@
     "prerequisites": [
       "http-api-contract-skill"
     ]
+  },
+  {
+    "id": "sql-foundations-skill",
+    "title": "SQL: таблицы, строки и выборка",
+    "prerequisites": [
+      "python-rest-api-skill"
+    ]
+  },
+  {
+    "id": "sql-transactions-skill",
+    "title": "Изменения и транзакции PostgreSQL",
+    "prerequisites": [
+      "sql-foundations-skill"
+    ]
+  },
+  {
+    "id": "sql-postgres-report-skill",
+    "title": "SQL: агрегирование и проверяемый отчёт",
+    "prerequisites": [
+      "sql-transactions-skill"
+    ]
+  },
+  {
+    "id": "automation-exam-skill",
+    "title": "Экзамен автоматизации: SQL и Python",
+    "prerequisites": [
+      "sql-postgres-report-skill"
+    ]
   }
 ]

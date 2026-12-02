@@ -1,0 +1,142 @@
+{
+  "id": "sql-foundations",
+  "version": "1.0.0",
+  "stageId": "automation",
+  "chapterId": "sql-foundations",
+  "title": "SQL: таблицы, строки и выборка",
+  "description": "Прочитать данные и проверить запрос на реальном PostgreSQL.",
+  "estimatedMinutes": 60,
+  "difficulty": "beginner",
+  "prerequisites": [
+    "python-rest-api"
+  ],
+  "learningObjectives": [
+    "SQL: таблицы, строки и выборка"
+  ],
+  "introducedTerms": [
+    {
+      "term": "Запрос",
+      "definition": "Инструкция для чтения или изменения данных в базе."
+    }
+  ],
+  "skillIds": [
+    "sql-foundations-skill"
+  ],
+  "contentBlocks": [
+    {
+      "id": "sql-foundations-block0",
+      "title": "Зачем нужна база",
+      "body": "PostgreSQL хранит связанные данные и выполняет запросы нескольких клиентов. Таблица состоит из строк и столбцов с типами. В NEXUS таблица nodes хранит id, name и status. Первичный ключ id уникально идентифицирует строку. Ограничение NOT NULL запрещает отсутствие значения, CHECK проверяет условие, например допустимый статус. База не угадывает смысл данных: правила задаются явно."
+    },
+    {
+      "id": "sql-foundations-block1",
+      "title": "Первое подключение",
+      "body": "В лаборатории «PostgreSQL: отчёт по узлам» запусти psql. Это клиент, общающийся с настоящим PostgreSQL через Unix socket внутри контейнера. Переменные среды уже задают базу academy и пользователя learner. Команда \\dt показывает таблицы, \\d nodes — описание nodes, \\q выходит. SQL-инструкция обычно заканчивается точкой с запятой. Если приглашение продолжилось на новой строке, проверь завершение инструкции."
+    },
+    {
+      "id": "sql-foundations-block2",
+      "title": "Прочитай данные",
+      "body": "SELECT id, name, status FROM nodes; выбирает три столбца. WHERE status = 'failed' оставляет строки с нужным значением. Строковые литералы заключают в одинарные кавычки. ORDER BY id задаёт порядок; без него порядок строк не гарантирован. LIMIT 2 ограничивает число строк, но не делает выбор детерминированным без ORDER BY. Сначала выполни читающую выборку и сравни её с ожидаемыми исходными данными."
+    },
+    {
+      "id": "sql-foundations-block3",
+      "title": "NULL и неизвестное",
+      "body": "NULL обозначает отсутствие известного значения. Сравнение поле = NULL не проверяет отсутствие: используй IS NULL или IS NOT NULL. Сравнение с неизвестным обычно даёт неизвестный результат, и WHERE такую строку не оставляет. В учебной nodes status не допускает NULL. Для понимания выполни SELECT NULL IS NULL; и SELECT NULL = NULL; и объясни различие."
+    }
+  ],
+  "practiceTasks": [
+    {
+      "id": "sql-foundations-check0",
+      "prompt": "Что гарантирует порядок строк?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ORDER BY"
+        },
+        {
+          "id": "b",
+          "text": "Сам факт SELECT"
+        },
+        {
+          "id": "c",
+          "text": "Первый запуск psql"
+        }
+      ],
+      "correctOptionIds": [
+        "a"
+      ],
+      "explanation": "ORDER BY. Проверь вывод на учебной базе.",
+      "hints": [
+        "Определи исходный набор строк.",
+        "Раздели чтение и изменение данных.",
+        "Вернись к демонстрации.",
+        "ORDER BY"
+      ],
+      "alternativeTask": "Проверь тот же вывод на пустом наборе и объясни различие."
+    },
+    {
+      "id": "sql-foundations-check1",
+      "prompt": "Как проверить отсутствие значения?",
+      "options": [
+        {
+          "id": "a",
+          "text": "= NULL"
+        },
+        {
+          "id": "b",
+          "text": "IS NULL"
+        },
+        {
+          "id": "c",
+          "text": "Пустое имя столбца"
+        }
+      ],
+      "correctOptionIds": [
+        "b"
+      ],
+      "explanation": "IS NULL. Проверь вывод на учебной базе.",
+      "hints": [
+        "Определи исходный набор строк.",
+        "Раздели чтение и изменение данных.",
+        "Вернись к демонстрации.",
+        "IS NULL"
+      ],
+      "alternativeTask": "Проверь тот же вывод на пустом наборе и объясни различие."
+    }
+  ],
+  "assessmentIds": [
+    "sql-foundations-check0",
+    "sql-foundations-check1"
+  ],
+  "labIds": [],
+  "reviewCards": [
+    {
+      "id": "sql-foundations-card0",
+      "prompt": "Что гарантирует порядок строк?",
+      "answer": "ORDER BY",
+      "skillIds": [
+        "sql-foundations-skill"
+      ]
+    },
+    {
+      "id": "sql-foundations-card1",
+      "prompt": "Как проверить отсутствие значения?",
+      "answer": "IS NULL",
+      "skillIds": [
+        "sql-foundations-skill"
+      ]
+    }
+  ],
+  "interviewQuestions": [
+    "Что гарантирует порядок строк?",
+    "Как проверить отсутствие значения?"
+  ],
+  "references": [
+    {
+      "title": "PostgreSQL tutorial",
+      "url": "https://www.postgresql.org/docs/16/tutorial.html"
+    }
+  ],
+  "publicationStatus": "published",
+  "markdownPath": "content/lessons/sql-foundations.md"
+}
