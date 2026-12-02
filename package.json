@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "validate-content": "tsx scripts/validate-content.ts",
     "agent": "tsx apps/lab-agent/src/server.ts",
-    "test:lab": "tsx apps/lab-agent/src/integration.ts && tsx apps/lab-agent/src/http-integration.ts && tsx apps/lab-agent/src/access-integration.ts && tsx apps/lab-agent/src/exam-integration.ts && tsx apps/lab-agent/src/backup-integration.ts && tsx apps/lab-agent/src/bash-integration.ts && tsx apps/lab-agent/src/automation-integration.ts && tsx apps/lab-agent/src/api-integration.ts && tsx apps/lab-agent/src/sql-integration.ts",
+    "test:lab": "tsx apps/lab-agent/src/integration.ts && tsx apps/lab-agent/src/http-integration.ts && tsx apps/lab-agent/src/access-integration.ts && tsx apps/lab-agent/src/exam-integration.ts && tsx apps/lab-agent/src/backup-integration.ts && tsx apps/lab-agent/src/bash-integration.ts && tsx apps/lab-agent/src/automation-integration.ts && tsx apps/lab-agent/src/api-integration.ts && tsx apps/lab-agent/src/sql-integration.ts && tsx apps/lab-agent/src/ansible-integration.ts",
     "test:e2e": "playwright test",
     "lint": "eslint .",
     "format": "prettier --write apps packages scripts tests *.ts *.js *.json",

@@ -81,6 +81,7 @@ try {
     ]);
     run("docker",["build","-t","devops-academy-network:1","labs/network"]);
     run("docker",["build","-t","devops-academy-postgres:1","labs/postgres"]);
+    run("docker",["build","-t","devops-academy-ansible:1","labs/ansible"]);
   } else if (action === "labs:stop" || action === "labs:clean") {
     if (action === "labs:clean" && !process.argv.includes("--confirm"))
       throw new Error(
@@ -102,6 +103,7 @@ try {
       ["devops-academy-rest-report","rest-report"],
       ["devops-academy-sql-report","sql-report"],
       ["devops-academy-automation-exam","automation-exam"],
+      ["devops-academy-ansible-config","ansible-config"],
       ["devops-academy-navigation", "navigation-files"],
       ["devops-academy-first-day", "first-day-files"],
     ]) {

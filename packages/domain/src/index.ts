@@ -14,6 +14,7 @@ export interface LearningEvent {
 }
 
 export const labLessons = {
+ "ansible-config":"ansible-foundations",
  "automation-exam":"automation-exam",
  "sql-report":"sql-postgres-report",
  "rest-report":"python-rest-api",

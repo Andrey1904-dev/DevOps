@@ -81,6 +81,7 @@ import { getLab, LABS } from "./security.ts";
 describe("fixed lab catalog", () => {
   it("allows exactly the fixed lab definitions and rejects prototype/path/command input", () => {
     expect(Object.keys(LABS).sort()).toEqual([
+      "ansible-config",
       "automation-exam",
       "backup-recovery",
       "bash-backup",
