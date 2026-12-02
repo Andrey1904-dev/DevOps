@@ -1,3 +1,4 @@
+import {usePace,PaceLog} from "./PaceLog";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -21,6 +22,7 @@ const names = {
   break: "Перерыв",
 };
 export default function Planner() {
+  const {data:observations=[]}=usePace();
   const qc = useQueryClient();
   const [schedule, setSchedule] = useState<StudySchedule>({
     ...defaultSchedule,
@@ -101,6 +103,7 @@ export default function Planner() {
       difficulty: "beginner",
     });
   const days = buildStudyWeek(today, effectiveSchedule, tasks, {
+    observations,
     studiedSkillIds,
     completedTaskIds: theoryDone.map((l) => `${l.id}:theory`),
     fatigued,
@@ -359,13 +362,7 @@ export default function Planner() {
             50 минут работы. При усталости доступны только повторения; сейчас
             этот выбор применяется ко всему показанному плану.
           </p>
-          <h3>Темп и карьерный ориентир</h3>
-          <p>
-            Недостаточно измеренных учебных сессий для настройки темпа и
-            подтверждённых практических компетенций для даты готовности. Оценки
-            длительности уроков — стартовая гипотеза, а не фактическая скорость
-            и не дата оффера.
-          </p>
+          <PaceLog completed={theoryDone}/>
         </section>
       </div>
     </>

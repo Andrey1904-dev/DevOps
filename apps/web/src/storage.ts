@@ -1,3 +1,5 @@
+import {paceRecord} from "./paceRecord";
+import { careerRecord } from "./careerRecords";
 import Dexie, { type EntityTable } from "dexie";
 import { z } from "zod";
 import {
@@ -86,6 +88,9 @@ export const scheduleSchema = z
   })
   .strict();
 const settingSchema = z.union([
+  paceRecord,
+  z.object({id:z.string().regex(/^solo:lab:[0-9a-f]{32}$/),value:z.boolean()}).strict(),
+  careerRecord,
   z
     .object({
       id: z.string().regex(/^ticket:[a-zA-Z0-9_-]+$/),
@@ -291,6 +296,11 @@ export async function importData(input: unknown): Promise<number> {
     for (const incoming of value.settings) {
       const local = settings.get(incoming.id);
       if (!local) settings.set(incoming.id, incoming);
+      else if (incoming.id.startsWith("career:")) {
+        const previous=careerRecord.parse(local);
+        const next=careerRecord.parse(incoming);
+        if(Date.parse(next.value.updatedAt)>Date.parse(previous.value.updatedAt)) settings.set(next.id,next);
+      }
       else if (incoming.id.startsWith("ticket:"))
         settings.set(incoming.id, {
           id: incoming.id,

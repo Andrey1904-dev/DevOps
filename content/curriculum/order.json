@@ -24,5 +24,13 @@
   "linux-process-view",
   "linux-signals",
   "linux-service-state",
-  "linux-logs"
+  "linux-logs",
+  "linux-search-streams",
+  "linux-config-env",
+  "linux-packages",
+  "linux-storage",
+  "linux-ssh-admin",
+  "linux-schedulers",
+  "linux-resource-triage",
+  "linux-final-exam"
 ]

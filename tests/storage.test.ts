@@ -337,3 +337,15 @@ it("restores ticket history without losing observations or duplicating retries",
   });
   expect((await db.settings.get("ticket:it-basics"))?.value).toEqual(extended);
 });
+
+it("restores career drafts and applications without replacing a newer local edit", async () => {
+  const resume = {id:"career:resume:sysadmin",value:{text:"Проверил восстановление",updatedAt:"2026-12-01T10:00:00Z"}};
+  const application = {id:"career:application:eed91c2c-c628-4df5-b503-ef2a00e1d96b",value:{company:"Учебная заявка",position:"Системный администратор",source:"Личная запись",date:"2026-12-01",region:"",pay:"",requirements:"Linux",status:"Выбрана",updatedAt:"2026-12-01T10:00:00Z"}};
+  await db.settings.bulkPut([resume,application]);
+  const snapshot = await exportData();
+  await db.settings.clear();
+  await db.settings.put({...resume,value:{...resume.value,text:"Поздняя правка",updatedAt:"2026-12-01T11:00:00Z"}});
+  await importData(snapshot);
+  expect(await db.settings.get(application.id)).toEqual(application);
+  expect((await db.settings.get(resume.id))?.value).toMatchObject({text:"Поздняя правка"});
+});

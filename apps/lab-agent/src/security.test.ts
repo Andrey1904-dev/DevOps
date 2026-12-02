@@ -83,6 +83,7 @@ describe("fixed lab catalog", () => {
     expect(Object.keys(LABS).sort()).toEqual([
       "first-day-files",
       "identity-report",
+      "linux-final-exam",
       "log-failure",
       "navigation-files",
       "process-stall",

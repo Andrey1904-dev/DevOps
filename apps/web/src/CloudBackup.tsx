@@ -1,12 +1,8 @@
-import { useState } from "react";
-import { createClient } from "@supabase/supabase-js";
+import { useState, useSyncExternalStore } from "react";
+import {cloud as client, syncNow, subscribeStatus, backupStatus} from "./backupSync";
 import { useQueryClient } from "@tanstack/react-query";
-import { exportData, importData } from "./storage";
-
-const url = import.meta.env.VITE_SUPABASE_URL;
-const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-const client = url && key ? createClient(url, key) : null;
 export default function CloudBackup() {
+  const automatic = useSyncExternalStore(subscribeStatus,backupStatus);
   const qc = useQueryClient();
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
@@ -29,30 +25,9 @@ export default function CloudBackup() {
         if (error) throw error;
         setMessage("Выход выполнен");
       } else {
-        const {
-          data: { user },
-          error,
-        } = await client.auth.getUser();
-        if (error || !user) throw new Error("Войди в свой аккаунт");
-        const table = client.from("academy_backups");
-        if (action === "save") {
-          const { error } = await table.upsert({
-            user_id: user.id,
-            snapshot: await exportData(),
-            saved_at: new Date().toISOString(),
-          });
-          if (error) throw error;
-          setMessage("Копия сохранена");
-        } else {
-          const { data, error } = await table
-            .select("snapshot")
-            .eq("user_id", user.id)
-            .single();
-          if (error) throw error;
-          await importData(data.snapshot);
-          await qc.invalidateQueries();
-          setMessage("Копия объединена с локальным прогрессом");
-        }
+        await syncNow(action==="restore");
+        await qc.invalidateQueries();
+        setMessage(action==="restore" ? "Копия объединена с локальным прогрессом" : backupStatus());
       }
     } catch (e) {
       setMessage(
@@ -97,7 +72,7 @@ export default function CloudBackup() {
       ) : (
         <p>Облачное резервирование не настроено.</p>
       )}
-      <p aria-live="polite">{message}</p>
+      <p>{automatic}</p><p aria-live="polite">{message}</p>
     </section>
   );
 }

@@ -14,15 +14,21 @@ export interface LearningEvent {
 }
 
 export const labLessons = {
-  "log-failure":"linux-logs",
-  "process-stall":"linux-signals",
-  "shift-access":"linux-access",
-  "identity-report":"linux-identity",
+  "linux-final-exam": "linux-final-exam",
+  "log-failure": "linux-logs",
+  "process-stall": "linux-signals",
+  "shift-access": "linux-access",
+  "identity-report": "linux-identity",
   "navigation-files": "linux-navigation",
   "first-day-files": "first-day-finale",
   "gennady-legacy": "gennady-legacy",
 } as const;
-export const XP_REWARDS = Object.freeze({ theory: 10 });
+export const XP_REWARDS = Object.freeze({
+  theory: 10,
+  lab: 40,
+  boss: 100,
+  exam: 150,
+});
 export const REVIEW_INTERVALS = [1, 3, 7, 14, 30, 60] as const;
 export const DEFAULT_TIMEZONE = "Asia/Yekaterinburg";
 
@@ -156,7 +162,13 @@ export function deriveProgress(
   const xp =
     theory.size * XP_REWARDS.theory +
     [...practical].reduce(
-      (total, id) => total + (id === "gennady-legacy" ? 100 : 40),
+      (total, id) =>
+        total +
+        (id === "linux-final-exam"
+          ? XP_REWARDS.exam
+          : id === "gennady-legacy"
+            ? XP_REWARDS.boss
+            : XP_REWARDS.lab),
       0,
     );
   if (requirements) {

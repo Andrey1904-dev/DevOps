@@ -53,6 +53,12 @@ export const LABS = Object.freeze({
     image: "devops-academy-first-day:1",
     container: "devops-academy-log-failure",
   },
+  "linux-final-exam": {
+    id: "linux-final-exam",
+    version: "1.0.0",
+    image: "devops-academy-first-day:1",
+    container: "devops-academy-linux-final-exam",
+  },
   "navigation-files": {
     id: "navigation-files",
     version: "1.0.0",

@@ -178,5 +178,61 @@
     "prerequisites": [
       "linux-service-state-skill"
     ]
+  },
+  {
+    "id": "linux-search-streams-skill",
+    "title": "Поиск: имя, содержимое и поток",
+    "prerequisites": [
+      "linux-logs-skill"
+    ]
+  },
+  {
+    "id": "linux-config-env-skill",
+    "title": "Конфигурация: файл, редактор и окружение",
+    "prerequisites": [
+      "linux-search-streams-skill"
+    ]
+  },
+  {
+    "id": "linux-packages-skill",
+    "title": "Пакеты: что установлено и что собираются изменить",
+    "prerequisites": [
+      "linux-config-env-skill"
+    ]
+  },
+  {
+    "id": "linux-storage-skill",
+    "title": "Хранилище: файловая система, точка монтирования и свободное место",
+    "prerequisites": [
+      "linux-packages-skill"
+    ]
+  },
+  {
+    "id": "linux-ssh-admin-skill",
+    "title": "SSH: как администратор узнаёт свой сервер",
+    "prerequisites": [
+      "linux-storage-skill"
+    ]
+  },
+  {
+    "id": "linux-schedulers-skill",
+    "title": "Расписание: cron, таймер systemd и пропущенная смена",
+    "prerequisites": [
+      "linux-ssh-admin-skill"
+    ]
+  },
+  {
+    "id": "linux-resource-triage-skill",
+    "title": "Диагностика ресурсов: от симптома к рабочему выводу",
+    "prerequisites": [
+      "linux-schedulers-skill"
+    ]
+  },
+  {
+    "id": "linux-final-exam-skill",
+    "title": "Экзамен Linux: передача конфигурации и журнала",
+    "prerequisites": [
+      "linux-resource-triage-skill"
+    ]
   }
 ]

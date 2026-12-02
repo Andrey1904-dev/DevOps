@@ -1,3 +1,5 @@
+import {skillEvidence} from "../../../packages/domain/src/mastery";
+import {PracticeDiary,useSoloEvidence} from "./LearningRecord";
 import React, { useState, useEffect, Suspense, lazy } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -54,6 +56,7 @@ const CloudBackup = lazy(()=>import("./CloudBackup"));
 const Markdown = lazy(() => import("./Markdown"));
 import { MissionBrief, PersonalizedExplanation } from "./MissionBrief";
 import Tickets from "./Tickets";
+import CareerCabinet from "./CareerCabinet";
 import Planner from "./Planner";
 import PersonalizationSettings from "./PersonalizationSettings";
 import missionData from "../../../content/personalization/missions.json";
@@ -1362,7 +1365,9 @@ function Campaign() {
   );
 }
 function Skills() {
-  const p = useProgress();
+  const p = useProgress(); const {data:events}=useEvents(); const {data:solo=new Set<string>()}=useSoloEvidence();
+  const rows=new globalThis.Map(lessons.map(l=>[l.id,skillEvidence(l.id,events,solo,p.theoryLessonIds.includes(l.id))]));
+  const confirmed=[...rows.values()].filter(r=>r.confirmed).length;
   return (
     <>
       <PageHeading
@@ -1370,6 +1375,7 @@ function Skills() {
         title="Компетенции"
         text="Теория — начало. Подтверждение требует самостоятельной практики и повторной проверки."
       />
+      <section className="panel"><h2>Учебный ранг · {confirmed ? "Проверенный практик" : p.practicalLessonIds.length ? "Практикант NEXUS" : "Стажёр NEXUS"}</h2><p>Проверено практикой: {p.practicalLessonIds.length}. Подтверждено повторно: {confirmed}. Для подтверждения пройди теорию и два разных варианта практической проверки самостоятельно с интервалом от суток.</p></section><PracticeDiary events={events}/>
       <div className="skill-grid">
         {lessons.map((l) => (
           <div className="panel skill-card" key={l.id}>
@@ -1382,14 +1388,14 @@ function Skills() {
                 : "Не изучен"}
             </span>
             <h2>{l.title}</h2>
-            <p>{l.learningObjectives[0]}</p>
+            <p>{l.learningObjectives[0]}</p>{l.prerequisites.length>0 && <p>Перед этой темой: {l.prerequisites.map(id=><Link key={id} to={"/lesson/"+id}>{lessons.find(x=>x.id===id)?.title} </Link>)}</p>}
             <ul>
               <li>
                 Теория:{" "}
                 {p.theoryLessonIds.includes(l.id) ? "проверена" : "предстоит"}
               </li>
               <li>Практика в Docker: {p.practicalLessonIds.includes(l.id) ? "проверена агентом" : "предстоит"}</li>
-              <li>Объективная и отложенная проверки: предстоят</li>
+              <li>Самостоятельность: {rows.get(l.id)?.solo ? "отмечена в журнале" : "нет отметки"}</li><li>Повторная проверка: {rows.get(l.id)?.confirmed ? "подтверждена на другом варианте" : "предстоит"}</li>
             </ul>
             <Link to={`/lesson/${l.id}`} className="text-button">
               Перейти к материалу <ChevronRight size={16} />
@@ -1559,90 +1565,8 @@ function Labs() {
   );
 }
 function Career() {
-  const p = useProgress();
-  const [role, setRole] = useState("sysadmin");
-  return (
-    <>
-      <PageHeading
-        eyebrow="ПЕРВАЯ РАБОТА — ПОШАГОВАЯ ЦЕЛЬ"
-        title="Карьерный центр"
-        text="Учебные критерии помогают увидеть пробелы. Они не гарантируют оффер или зарплату."
-      />
-      <div className="tabs">
-        <button
-          className={role === "sysadmin" ? "active" : ""}
-          onClick={() => setRole("sysadmin")}
-        >
-          Системный администратор
-        </button>
-        <button
-          className={role === "devops" ? "active" : ""}
-          onClick={() => setRole("devops")}
-        >
-          Junior DevOps
-        </button>
-      </div>
-      <div className="panel career-summary">
-        <Target size={32} />
-        <div>
-          <span className="label">ПРОДОЛЖАЕТСЯ ПОДГОТОВКА</span>
-          <h2>
-            {role === "sysadmin"
-              ? "Первая работа системным администратором"
-              : "Первая работа Junior DevOps"}
-          </h2>
-          <p>
-            0 подтверждённых обязательных навыков. {p.theoryLessonIds.length}{" "}
-            начальных теоретических проверок пройдено.
-          </p>
-          <p className="muted">
-            70 000 ₽ на руки — личный ориентир, не оценка рынка и не обещание
-            результата.
-          </p>
-        </div>
-      </div>
-      <div className="section-title">
-        <h2>Ключевые направления</h2>
-      </div>
-      <div className="career-matrix">
-        {(role === "sysadmin"
-          ? [
-              "Основы IT",
-              "Linux и Bash",
-              "Сетевые технологии",
-              "Windows и Active Directory",
-              "Резервное копирование",
-              "Диагностика и поддержка",
-            ]
-          : [
-              "Основы IT",
-              "Linux и сети",
-              "Git, Bash и Python",
-              "Docker и Compose",
-              "Nginx и CI/CD",
-              "Ansible и мониторинг",
-            ]
-        ).map((s, i) => (
-          <div key={s} className="panel">
-            <span>{String(i + 1).padStart(2, "0")}</span>
-            <strong>{s}</strong>
-            <span className="badge">Предстоит</span>
-          </div>
-        ))}
-      </div>
-      <div className="insight">
-        <BriefcaseBusiness size={25} />
-        <div>
-          <strong>Начинать поиск можно до окончания всей программы</strong>
-          <p>
-            Сейчас готовятся матрицы компетенций и трекер вакансий. Они будут
-            опираться на подтверждённую практику. Вы можете самостоятельно
-            откликаться в любой момент.
-          </p>
-        </div>
-      </div>
-    </>
-  );
+  const progress = useProgress();
+  return <CareerCabinet progress={progress}/>;
 }
 function SettingsPage() {
   const qc = useQueryClient();
@@ -1750,14 +1674,6 @@ function SettingsPage() {
           </p>
         </section>
         <section className="panel form-panel">
-          <h2>Облачный аккаунт</h2>
-          <span className="badge">НЕ НАСТРОЕН</span>
-          <p>
-            Supabase Auth и синхронизация ещё не подключены. Данные доступны
-            только на этом устройстве. Авторизация не имитируется.
-          </p>
-        </section>
-        <section className="panel form-panel">
           <h2>Дополнительные интеграции</h2>
           <p>Telegram: не настроен.</p>
           <p>
@@ -1775,6 +1691,7 @@ function SettingsPage() {
     </>
   );
 }
+if (import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY) void import("./backupSync").then(m=>m.startBackups());
 const root = document.getElementById("root");
 if (root)
   createRoot(root).render(
