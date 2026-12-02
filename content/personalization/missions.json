@@ -8180,5 +8180,137 @@
         "prompt": "Где выполняется connection: local в этом стенде?"
       }
     ]
+  },
+  {
+    "lessonId": "registry-images",
+    "taskId": "registry-images-check0",
+    "difficulty": "beginner",
+    "prerequisiteSkillIds": [
+      "ansible-foundations-skill"
+    ],
+    "assessedSkillIds": [
+      "registry-images-skill"
+    ],
+    "allowedTools": [
+      "Инструменты, объяснённые в тексте текущего и предыдущих уроков",
+      "Изолированный учебный каталог в локальном Linux",
+      "Выбор ответа и личная заметка"
+    ],
+    "expectedResults": [
+      "Верный ответ по объяснённым понятиям и собственное объяснение; практический результат проверяется отдельно."
+    ],
+    "objectiveCriteria": [
+      "Выбранные ID совпадают с каноническим ключом задания.",
+      "Подсказки и ИИ фиксируются; просмотр и закрытый вопрос не подтверждают практический навык.",
+      "Открытый разбор требует ручной проверки."
+    ],
+    "variants": [
+      {
+        "id": "registry-images-check0-gaming-v1",
+        "theme": "gaming",
+        "organization": "VICE NETWORK",
+        "character": "Виктор",
+        "title": "Registry: образ по тегу и по digest",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды VICE NETWORK. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Игрокам нужен работающий и сохраняющий данные сервис. Команде нужен обоснованный результат вместо догадки.",
+        "prompt": "Гарантирует ли тег v1 неизменность образа?"
+      },
+      {
+        "id": "registry-images-check0-cars-v1",
+        "theme": "cars",
+        "organization": "BAVARIA PERFORMANCE",
+        "character": "Виктор",
+        "title": "Registry: образ по тегу и по digest",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BAVARIA PERFORMANCE. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудники автосервиса должны выполнять записи и сохранять документы. Проверьте техническое решение до изменения рабочего места.",
+        "prompt": "Гарантирует ли тег v1 неизменность образа?"
+      },
+      {
+        "id": "registry-images-check0-cloud-v1",
+        "theme": "cloud",
+        "organization": "LS CLOUD",
+        "character": "Виктор",
+        "title": "Registry: образ по тегу и по digest",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды LS CLOUD. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Команде учебного облака нужен воспроизводимый результат и понятный отчёт о состоянии системы.",
+        "prompt": "Гарантирует ли тег v1 неизменность образа?"
+      },
+      {
+        "id": "registry-images-check0-corporate-v1",
+        "theme": "corporate",
+        "organization": "BREW CONTROL",
+        "character": "Виктор",
+        "title": "Registry: образ по тегу и по digest",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BREW CONTROL. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудникам складского учёта нужны сохранные документы и исправные рабочие места.",
+        "prompt": "Гарантирует ли тег v1 неизменность образа?"
+      }
+    ]
+  },
+  {
+    "lessonId": "registry-images",
+    "taskId": "registry-images-check1",
+    "difficulty": "beginner",
+    "prerequisiteSkillIds": [
+      "ansible-foundations-skill"
+    ],
+    "assessedSkillIds": [
+      "registry-images-skill"
+    ],
+    "allowedTools": [
+      "Инструменты, объяснённые в тексте текущего и предыдущих уроков",
+      "Изолированный учебный каталог в локальном Linux",
+      "Выбор ответа и личная заметка"
+    ],
+    "expectedResults": [
+      "Верный ответ по объяснённым понятиям и собственное объяснение; практический результат проверяется отдельно."
+    ],
+    "objectiveCriteria": [
+      "Выбранные ID совпадают с каноническим ключом задания.",
+      "Подсказки и ИИ фиксируются; просмотр и закрытый вопрос не подтверждают практический навык.",
+      "Открытый разбор требует ручной проверки."
+    ],
+    "variants": [
+      {
+        "id": "registry-images-check1-gaming-v1",
+        "theme": "gaming",
+        "organization": "VICE NETWORK",
+        "character": "Виктор",
+        "title": "Registry: образ по тегу и по digest",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды VICE NETWORK. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Игрокам нужен работающий и сохраняющий данные сервис. Команде нужен обоснованный результат вместо догадки.",
+        "prompt": "Что нужно для полноценного образа кроме blob слоя?"
+      },
+      {
+        "id": "registry-images-check1-cars-v1",
+        "theme": "cars",
+        "organization": "BAVARIA PERFORMANCE",
+        "character": "Виктор",
+        "title": "Registry: образ по тегу и по digest",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BAVARIA PERFORMANCE. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудники автосервиса должны выполнять записи и сохранять документы. Проверьте техническое решение до изменения рабочего места.",
+        "prompt": "Что нужно для полноценного образа кроме blob слоя?"
+      },
+      {
+        "id": "registry-images-check1-cloud-v1",
+        "theme": "cloud",
+        "organization": "LS CLOUD",
+        "character": "Виктор",
+        "title": "Registry: образ по тегу и по digest",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды LS CLOUD. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Команде учебного облака нужен воспроизводимый результат и понятный отчёт о состоянии системы.",
+        "prompt": "Что нужно для полноценного образа кроме blob слоя?"
+      },
+      {
+        "id": "registry-images-check1-corporate-v1",
+        "theme": "corporate",
+        "organization": "BREW CONTROL",
+        "character": "Виктор",
+        "title": "Registry: образ по тегу и по digest",
+        "briefing": "NEXUS Infrastructure готовит передачу заявки команды BREW CONTROL. Разберите условия до изменений. Используйте только уже объяснённые понятия; дополнительные инструменты не требуются.",
+        "businessReason": "Сотрудникам складского учёта нужны сохранные документы и исправные рабочие места.",
+        "prompt": "Что нужно для полноценного образа кроме blob слоя?"
+      }
+    ]
   }
 ]

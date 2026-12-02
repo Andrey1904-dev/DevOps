@@ -60,5 +60,6 @@
   "compose-foundations",
   "ci-foundations",
   "ci-platforms",
-  "ansible-foundations"
+  "ansible-foundations",
+  "registry-images"
 ]

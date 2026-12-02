@@ -430,5 +430,12 @@
     "prerequisites": [
       "ci-platforms-skill"
     ]
+  },
+  {
+    "id": "registry-images-skill",
+    "title": "Registry: образ по тегу и по digest",
+    "prerequisites": [
+      "ansible-foundations-skill"
+    ]
   }
 ]

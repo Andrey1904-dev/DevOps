@@ -27,7 +27,8 @@
     "test:network": "node labs/network/integration.mjs && node labs/network/secure-integration.mjs",
     "test:compose": "node labs/compose/integration.mjs",
     "test:ansible": "node labs/ansible/integration.mjs",
-    "test:compose:agent": "tsx apps/lab-agent/src/compose-integration.ts"
+    "test:compose:agent": "tsx apps/lab-agent/src/compose-integration.ts",
+    "test:registry": "node labs/compose/registry-integration.mjs"
   },
   "keywords": [],
   "author": "",

@@ -1,0 +1,142 @@
+{
+  "id": "registry-images",
+  "version": "1.0.0",
+  "stageId": "junior-devops",
+  "chapterId": "container-delivery",
+  "title": "Registry: образ по тегу и по digest",
+  "description": "Проследить публикацию и получение исполняемого OCI-образа с проверкой содержимого.",
+  "estimatedMinutes": 60,
+  "difficulty": "beginner",
+  "prerequisites": [
+    "ansible-foundations"
+  ],
+  "learningObjectives": [
+    "SQL: таблицы, строки и выборка"
+  ],
+  "introducedTerms": [
+    {
+      "term": "Manifest",
+      "definition": "Документ со ссылками на конфигурацию и слои образа по digest и размеру."
+    }
+  ],
+  "skillIds": [
+    "registry-images-skill"
+  ],
+  "contentBlocks": [
+    {
+      "id": "registry-images-block0",
+      "title": "Из чего состоит образ",
+      "body": "Контейнерный образ включает конфигурацию, файловые слои и manifest. Конфигурация задаёт архитектуру, операционную систему и команду запуска. Manifest ссылается на конфигурацию и слои по digest и размеру. OCI — открытая спецификация форматов образа и его распространения. Registry хранит эти объекты и выдаёт их клиентам. Одного загруженного blob недостаточно, чтобы считать полноценный образ опубликованным."
+    },
+    {
+      "id": "registry-images-block1",
+      "title": "Тег меняется, digest проверяется",
+      "body": "Тег — удобное имя вроде v1. Его могут переназначить другой версии. Digest sha256 вычисляется из точных байтов объекта. Если байты изменились, прежний digest больше не соответствует содержимому. Для воспроизводимого выпуска фиксируй digest manifest и нужную платформу. ARM64-образ не обязан работать как нативный x86-64. Индекс нескольких платформ ссылается на отдельные manifests."
+    },
+    {
+      "id": "registry-images-block2",
+      "title": "Публикация и получение",
+      "body": "В обычной работе docker tag задаёт дополнительное имя образу, docker push отправляет его в Registry, docker pull получает. Внутренний Registry учебного стенда не публикуется на Mac и недоступен домашней сети. Инженерный тест использует Distribution HTTP API внутри этой сети: загружает конфигурацию и сжатый слой, публикует manifest, затем получает manifest по digest и проверяет каждый скачанный объект."
+    },
+    {
+      "id": "registry-images-block3",
+      "title": "Практическая приёмка NEXUS",
+      "body": "Команда npm run test:registry создаёт изолированный проект. Из статического BusyBox формируется маленький настоящий ARM64-образ с командой echo. После публикации тест скачивает образ из Registry, собирает архив из полученных байтов, загружает его в Docker и запускает в network none под UID 1000. Ожидается NEXUS image accepted. Временный проект, архив и уникальный тестовый тег удаляются. Это проверенный механизм стенда; самостоятельный push приложения учеником ещё требует отдельного задания."
+    }
+  ],
+  "practiceTasks": [
+    {
+      "id": "registry-images-check0",
+      "prompt": "Гарантирует ли тег v1 неизменность образа?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Нет, тег можно переназначить"
+        },
+        {
+          "id": "b",
+          "text": "Да, всегда"
+        },
+        {
+          "id": "c",
+          "text": "Только на Mac"
+        }
+      ],
+      "correctOptionIds": [
+        "a"
+      ],
+      "explanation": "Нет, тег можно переназначить. Проверь различие имени и содержимого.",
+      "hints": [
+        "Раздели метку и хеш.",
+        "Назови состав образа.",
+        "Вернись к разделу manifest.",
+        "Нет, тег можно переназначить"
+      ],
+      "alternativeTask": "Объясни, какие значения фиксировать для воспроизводимого релиза."
+    },
+    {
+      "id": "registry-images-check1",
+      "prompt": "Что нужно для полноценного образа кроме blob слоя?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Конфигурация и manifest со ссылками на объекты"
+        },
+        {
+          "id": "b",
+          "text": "Только имя проекта"
+        },
+        {
+          "id": "c",
+          "text": "Любой текстовый файл"
+        }
+      ],
+      "correctOptionIds": [
+        "a"
+      ],
+      "explanation": "Конфигурация и manifest со ссылками на объекты. Проверь различие имени и содержимого.",
+      "hints": [
+        "Раздели метку и хеш.",
+        "Назови состав образа.",
+        "Вернись к разделу manifest.",
+        "Конфигурация и manifest со ссылками на объекты"
+      ],
+      "alternativeTask": "Объясни, какие значения фиксировать для воспроизводимого релиза."
+    }
+  ],
+  "assessmentIds": [
+    "registry-images-check0",
+    "registry-images-check1"
+  ],
+  "labIds": [],
+  "reviewCards": [
+    {
+      "id": "registry-images-card0",
+      "prompt": "Гарантирует ли тег v1 неизменность образа?",
+      "answer": "Нет, тег можно переназначить",
+      "skillIds": [
+        "registry-images-skill"
+      ]
+    },
+    {
+      "id": "registry-images-card1",
+      "prompt": "Что нужно для полноценного образа кроме blob слоя?",
+      "answer": "Конфигурация и manifest со ссылками на объекты",
+      "skillIds": [
+        "registry-images-skill"
+      ]
+    }
+  ],
+  "interviewQuestions": [
+    "Гарантирует ли тег v1 неизменность образа?",
+    "Что нужно для полноценного образа кроме blob слоя?"
+  ],
+  "references": [
+    {
+      "title": "OCI image specification",
+      "url": "https://github.com/opencontainers/image-spec/blob/main/spec.md"
+    }
+  ],
+  "publicationStatus": "published",
+  "markdownPath": "content/lessons/registry-images.md"
+}

@@ -1,3 +1,4 @@
+import {readFileSync} from "node:fs";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
@@ -82,6 +83,8 @@ try {
     run("docker",["build","-t","devops-academy-network:1","labs/network"]);
     run("docker",["build","-t","devops-academy-postgres:1","labs/postgres"]);
     run("docker",["build","-t","devops-academy-ansible:1","labs/ansible"]);
+    run("docker",["pull",readFileSync(resolve(root,"labs/compose/registry-image.txt"),"utf8").trim()]);
+    run("docker",["build","-t","devops-academy-compose:1","labs/compose"]);
   } else if (action === "labs:stop" || action === "labs:clean") {
     if (action === "labs:clean" && !process.argv.includes("--confirm"))
       throw new Error(
