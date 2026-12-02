@@ -1,3 +1,4 @@
+import LearningInsights from "./LearningInsights";
 import {skillEvidence} from "../../../packages/domain/src/mastery";
 import {PracticeDiary,useSoloEvidence} from "./LearningRecord";
 import React, { useState, useEffect, Suspense, lazy } from "react";
@@ -1375,7 +1376,7 @@ function Skills() {
         title="Компетенции"
         text="Теория — начало. Подтверждение требует самостоятельной практики и повторной проверки."
       />
-      <section className="panel"><h2>Учебный ранг · {confirmed ? "Проверенный практик" : p.practicalLessonIds.length ? "Практикант NEXUS" : "Стажёр NEXUS"}</h2><p>Проверено практикой: {p.practicalLessonIds.length}. Подтверждено повторно: {confirmed}. Для подтверждения пройди теорию и два разных варианта практической проверки самостоятельно с интервалом от суток.</p></section><PracticeDiary events={events}/>
+      <section className="panel"><h2>Учебный ранг · {confirmed ? "Проверенный практик" : p.practicalLessonIds.length ? "Практикант NEXUS" : "Стажёр NEXUS"}</h2><p>Проверено практикой: {p.practicalLessonIds.length}. Подтверждено повторно: {confirmed}. Для подтверждения пройди теорию и два разных варианта практической проверки самостоятельно с интервалом от суток.</p></section><PracticeDiary events={events}/><LearningInsights events={events} lessons={lessons}/>
       <div className="skill-grid">
         {lessons.map((l) => (
           <div className="panel skill-card" key={l.id}>
