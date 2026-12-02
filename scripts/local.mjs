@@ -95,6 +95,7 @@ try {
       ["devops-academy-network-final-exam","network-final-exam"],
       ["devops-academy-network-dns-tls","network-dns-tls"],
       ["devops-academy-backup-recovery","backup-recovery"],
+      ["devops-academy-bash-backup","bash-backup"],
       ["devops-academy-navigation", "navigation-files"],
       ["devops-academy-first-day", "first-day-files"],
     ]) {

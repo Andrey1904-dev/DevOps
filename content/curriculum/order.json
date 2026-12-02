@@ -38,5 +38,8 @@
   "network-names-web",
   "network-loopback",
   "network-path-security",
-  "network-final-exam"
+  "network-final-exam",
+  "admin-support",
+  "admin-recovery",
+  "bash-safe-backup"
 ]

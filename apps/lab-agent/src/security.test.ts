@@ -82,6 +82,7 @@ describe("fixed lab catalog", () => {
   it("allows exactly the fixed lab definitions and rejects prototype/path/command input", () => {
     expect(Object.keys(LABS).sort()).toEqual([
       "backup-recovery",
+      "bash-backup",
       "first-day-files",
       "identity-report",
       "linux-final-exam",

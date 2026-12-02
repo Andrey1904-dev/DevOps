@@ -14,6 +14,7 @@ export interface LearningEvent {
 }
 
 export const labLessons = {
+ "bash-backup":"bash-safe-backup",
  "backup-recovery":"linux-storage",
  "network-dns-tls":"network-names-web",
  "network-final-exam":"network-final-exam",

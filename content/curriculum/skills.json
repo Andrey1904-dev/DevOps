@@ -276,5 +276,26 @@
     "prerequisites": [
       "network-path-security-skill"
     ]
+  },
+  {
+    "id": "admin-support-skill",
+    "title": "Поддержка пользователя: от жалобы до приёмки",
+    "prerequisites": [
+      "network-final-exam-skill"
+    ]
+  },
+  {
+    "id": "admin-recovery-skill",
+    "title": "Резервирование: выбери копию и докажи восстановление",
+    "prerequisites": [
+      "admin-support-skill"
+    ]
+  },
+  {
+    "id": "bash-safe-backup-skill",
+    "title": "Bash с нуля: сценарий безопасного копирования",
+    "prerequisites": [
+      "admin-recovery-skill"
+    ]
   }
 ]
