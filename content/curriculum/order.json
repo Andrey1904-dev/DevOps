@@ -55,5 +55,7 @@
   "sql-foundations",
   "sql-transactions",
   "sql-postgres-report",
-  "automation-exam"
+  "automation-exam",
+  "docker-lifecycle",
+  "compose-foundations"
 ]

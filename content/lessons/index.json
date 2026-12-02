@@ -9723,5 +9723,289 @@
     ],
     "publicationStatus": "published",
     "markdownPath": "content/lessons/automation-exam.md"
+  },
+  {
+    "id": "docker-lifecycle",
+    "version": "1.0.0",
+    "stageId": "junior-devops",
+    "chapterId": "container-applications",
+    "title": "Docker: образ, контейнер и жизненный цикл",
+    "description": "Понять жизненный цикл и безопасно проверить состояние контейнерного приложения.",
+    "estimatedMinutes": 60,
+    "difficulty": "beginner",
+    "prerequisites": [
+      "automation-exam"
+    ],
+    "learningObjectives": [
+      "SQL: таблицы, строки и выборка"
+    ],
+    "introducedTerms": [
+      {
+        "term": "Жизненный цикл",
+        "definition": "Состояния создания, запуска, остановки и удаления ресурса."
+      }
+    ],
+    "skillIds": [
+      "docker-lifecycle-skill"
+    ],
+    "contentBlocks": [
+      {
+        "id": "docker-lifecycle-block0",
+        "title": "Что уже запускала академия",
+        "body": "Docker Desktop на Mac предоставляет Linux-среду, где работают учебные контейнеры. Образ — набор файловых слоёв и метаданных запуска. Контейнер — экземпляр с собственным состоянием и процессами. Остановка контейнера не удаляет его записываемый слой. Удаление контейнера удаляет этот слой, но отдельные volumes живут по своим правилам. В академии рабочие данные специально находятся во временной tmpfs и теряются при удалении лаборатории."
+      },
+      {
+        "id": "docker-lifecycle-block1",
+        "title": "Читай состояние до действия",
+        "body": "Команда docker ps показывает работающие контейнеры, docker ps -a — также остановленные. docker inspect имя возвращает конфигурацию и состояние. Найди State.Status, State.ExitCode, Config.Image и Mounts у созданной учебной лаборатории. Имена и идентификаторы помогают выбрать цель, но не подтверждают её владельца. Не выполняй массовые очистки: на Mac могут быть другие проекты."
+      },
+      {
+        "id": "docker-lifecycle-block2",
+        "title": "Логи и выполнение команд",
+        "body": "docker logs имя показывает stdout/stderr основного процесса, если настроенный драйвер логирования это поддерживает. docker exec имя команда запускает дополнительный процесс в работающем контейнере. Это не переустановка образа и не вход в macOS. Если основной процесс завершился, exec не запустится. В терминале академии команды уже выполняются внутри контейнера; docker CLI используй в отдельном Terminal на Mac."
+      },
+      {
+        "id": "docker-lifecycle-block3",
+        "title": "Рабочий тикет LS CLOUD",
+        "body": "Создай любую лабораторию через агент, затем в Terminal на Mac найди её точное имя через docker ps. Прочитай inspect и logs. Сравни network mode, user, read-only root и ограничения памяти с документацией лаборатории. Остановку и удаление выполни штатной кнопкой агента. Запиши, какие данные исчезли. Это ручная проверка устройства окружения; автоматический навык развёртывания собственного приложения ещё не подтверждён."
+      }
+    ],
+    "practiceTasks": [
+      {
+        "id": "docker-lifecycle-check0",
+        "prompt": "Что создаёт docker exec?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Дополнительный процесс в работающем контейнере"
+          },
+          {
+            "id": "b",
+            "text": "Новый образ"
+          },
+          {
+            "id": "c",
+            "text": "Новый кластер"
+          }
+        ],
+        "correctOptionIds": [
+          "a"
+        ],
+        "explanation": "Дополнительный процесс в работающем контейнере. Сопоставь это с жизненным циклом сервиса.",
+        "hints": [
+          "Определи объект операции.",
+          "Раздели процесс и сохранённые данные.",
+          "Вернись к разделу жизненного цикла.",
+          "Дополнительный процесс в работающем контейнере"
+        ],
+        "alternativeTask": "Объясни последствия операции на другом сервисе."
+      },
+      {
+        "id": "docker-lifecycle-check1",
+        "prompt": "Удаление контейнера гарантирует удаление всех volumes?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Да"
+          },
+          {
+            "id": "b",
+            "text": "Нет, volumes управляются отдельно"
+          },
+          {
+            "id": "c",
+            "text": "Только на ARM64"
+          }
+        ],
+        "correctOptionIds": [
+          "b"
+        ],
+        "explanation": "Нет, volumes управляются отдельно. Сопоставь это с жизненным циклом сервиса.",
+        "hints": [
+          "Определи объект операции.",
+          "Раздели процесс и сохранённые данные.",
+          "Вернись к разделу жизненного цикла.",
+          "Нет, volumes управляются отдельно"
+        ],
+        "alternativeTask": "Объясни последствия операции на другом сервисе."
+      }
+    ],
+    "assessmentIds": [
+      "docker-lifecycle-check0",
+      "docker-lifecycle-check1"
+    ],
+    "labIds": [],
+    "reviewCards": [
+      {
+        "id": "docker-lifecycle-card0",
+        "prompt": "Что создаёт docker exec?",
+        "answer": "Дополнительный процесс в работающем контейнере",
+        "skillIds": [
+          "docker-lifecycle-skill"
+        ]
+      },
+      {
+        "id": "docker-lifecycle-card1",
+        "prompt": "Удаление контейнера гарантирует удаление всех volumes?",
+        "answer": "Нет, volumes управляются отдельно",
+        "skillIds": [
+          "docker-lifecycle-skill"
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      "Что создаёт docker exec?",
+      "Удаление контейнера гарантирует удаление всех volumes?"
+    ],
+    "references": [
+      {
+        "title": "Docker documentation",
+        "url": "https://docs.docker.com/compose/"
+      }
+    ],
+    "publicationStatus": "published",
+    "markdownPath": "content/lessons/docker-lifecycle.md"
+  },
+  {
+    "id": "compose-foundations",
+    "version": "1.0.0",
+    "stageId": "junior-devops",
+    "chapterId": "container-applications",
+    "title": "Compose: описание нескольких сервисов",
+    "description": "Понять жизненный цикл и безопасно проверить состояние контейнерного приложения.",
+    "estimatedMinutes": 60,
+    "difficulty": "beginner",
+    "prerequisites": [
+      "docker-lifecycle"
+    ],
+    "learningObjectives": [
+      "SQL: таблицы, строки и выборка"
+    ],
+    "introducedTerms": [
+      {
+        "term": "Жизненный цикл",
+        "definition": "Состояния создания, запуска, остановки и удаления ресурса."
+      }
+    ],
+    "skillIds": [
+      "compose-foundations-skill"
+    ],
+    "contentBlocks": [
+      {
+        "id": "compose-foundations-block0",
+        "title": "Конфигурация приложения",
+        "body": "Docker Compose читает YAML-описание сервисов, сетей и volumes. Один сервис описывает способ запуска контейнера: образ, параметры, окружение, проверки. Это удобно для приложения и базы, но не отменяет понимание каждого контейнера. В отличие от лабораторий с network none, обычный проект Compose может создать сеть между сервисами и публиковать порты на Mac. Перед запуском проверь каждую публикацию и mount."
+      },
+      {
+        "id": "compose-foundations-block1",
+        "title": "Жизненный цикл проекта",
+        "body": "Из каталога своего проекта docker compose config проверяет и выводит нормализованную конфигурацию. docker compose up -d создаёт и запускает сервисы в фоне, docker compose ps показывает их состояние, docker compose logs — журналы. docker compose down останавливает и удаляет контейнеры проекта и его обычные сети. Ключ -v дополнительно удаляет volumes: это уже потеря сохранённых данных. Не применяй его к неизвестным проектам."
+      },
+      {
+        "id": "compose-foundations-block2",
+        "title": "Готовность и зависимости",
+        "body": "Порядок старта не означает готовность базы принимать запросы. Приложение должно обрабатывать временную недоступность и ограниченно повторять безопасные подключения. Healthcheck выполняет заданную проверку, но её качество зависит от контракта: существование процесса слабее успешного запроса к нужной функции. Состояние healthy не доказывает правильность пользовательских данных."
+      },
+      {
+        "id": "compose-foundations-block3",
+        "title": "Самостоятельный разбор NEXUS",
+        "body": "Подготовь в заметке YAML-схему двух сервисов api и db, но пока не запускай неизвестные образы. Для каждого назови постоянные данные, сетевые зависимости и признаки готовности. Объясни, какие данные должны пережить пересоздание контейнера. Отдельно запиши последствия down и down -v. Полноценный проект Compose с объективной проверкой будет следующим практическим этапом; этот разбор не считается реальным развёртыванием."
+      }
+    ],
+    "practiceTasks": [
+      {
+        "id": "compose-foundations-check0",
+        "prompt": "Порядок запуска гарантирует готовность базы?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Нет"
+          },
+          {
+            "id": "b",
+            "text": "Всегда"
+          },
+          {
+            "id": "c",
+            "text": "Только без volumes"
+          }
+        ],
+        "correctOptionIds": [
+          "a"
+        ],
+        "explanation": "Нет. Сопоставь это с жизненным циклом сервиса.",
+        "hints": [
+          "Определи объект операции.",
+          "Раздели процесс и сохранённые данные.",
+          "Вернись к разделу жизненного цикла.",
+          "Нет"
+        ],
+        "alternativeTask": "Объясни последствия операции на другом сервисе."
+      },
+      {
+        "id": "compose-foundations-check1",
+        "prompt": "Чем опасен down -v?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Удалением volumes проекта"
+          },
+          {
+            "id": "b",
+            "text": "Изменением Git-истории"
+          },
+          {
+            "id": "c",
+            "text": "Отключением DNS Mac"
+          }
+        ],
+        "correctOptionIds": [
+          "a"
+        ],
+        "explanation": "Удалением volumes проекта. Сопоставь это с жизненным циклом сервиса.",
+        "hints": [
+          "Определи объект операции.",
+          "Раздели процесс и сохранённые данные.",
+          "Вернись к разделу жизненного цикла.",
+          "Удалением volumes проекта"
+        ],
+        "alternativeTask": "Объясни последствия операции на другом сервисе."
+      }
+    ],
+    "assessmentIds": [
+      "compose-foundations-check0",
+      "compose-foundations-check1"
+    ],
+    "labIds": [],
+    "reviewCards": [
+      {
+        "id": "compose-foundations-card0",
+        "prompt": "Порядок запуска гарантирует готовность базы?",
+        "answer": "Нет",
+        "skillIds": [
+          "compose-foundations-skill"
+        ]
+      },
+      {
+        "id": "compose-foundations-card1",
+        "prompt": "Чем опасен down -v?",
+        "answer": "Удалением volumes проекта",
+        "skillIds": [
+          "compose-foundations-skill"
+        ]
+      }
+    ],
+    "interviewQuestions": [
+      "Порядок запуска гарантирует готовность базы?",
+      "Чем опасен down -v?"
+    ],
+    "references": [
+      {
+        "title": "Docker documentation",
+        "url": "https://docs.docker.com/compose/"
+      }
+    ],
+    "publicationStatus": "published",
+    "markdownPath": "content/lessons/compose-foundations.md"
   }
 ]

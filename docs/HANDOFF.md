@@ -1,5 +1,7 @@
 # Продолжение ТЗ №009
 
+Junior DevOps начат после контрольной точки 5d3e0c3. Всего 59 уроков, 17 сценариев включая 3 экзамена. Добавлены docker-lifecycle и compose-foundations с ручным наблюдением существующих окружений и разбором Compose. Собственная Compose-практика ещё не реализована. Следующее: безопасный локальный стенд приложения, healthcheck, Nginx и rollback, затем CI/CD и Ansible. SQL+Python экзамен ограничен заявленным контрактом, а не всей автоматизацией.
+
 Контрольный этап автоматизации: 57 уроков, 17 сценариев включая 3 экзамена. Добавлены SQL/PostgreSQL и комплексный контракт SQL+Python. PostgreSQL работает в network none через Unix socket, 512 МБ RAM и 128 МБ tmpfs. Docker-образ devops-academy-postgres:1 включён в labs:build. Экзамен не подтверждает весь набор Git/YAML/API, только самостоятельное выполнение SQL и Python-проверок. Следующее: Junior DevOps и расширение комплексных проектов.
 
 Текущий этап: 53 урока и 15 практических сценариев, включая 2 экзамена. Добавлены yaml-config, python-regex, http-api-contract, python-rest-api. REST-клиент исполняется против реального HTTP API на loopback, проверяются JSON, пустая коллекция и сохранность отчёта при 404. Приёмка — apps/lab-agent/src/api-integration.ts. Следующее: SQL/PostgreSQL и комплексный экзамен автоматизации, затем Junior DevOps. YAML и Regex пока самостоятельные упражнения с квизами, без отдельного практического evidence.

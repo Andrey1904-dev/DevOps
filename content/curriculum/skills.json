@@ -395,5 +395,19 @@
     "prerequisites": [
       "sql-postgres-report-skill"
     ]
+  },
+  {
+    "id": "docker-lifecycle-skill",
+    "title": "Docker: образ, контейнер и жизненный цикл",
+    "prerequisites": [
+      "automation-exam-skill"
+    ]
+  },
+  {
+    "id": "compose-foundations-skill",
+    "title": "Compose: описание нескольких сервисов",
+    "prerequisites": [
+      "docker-lifecycle-skill"
+    ]
   }
 ]
