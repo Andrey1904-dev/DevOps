@@ -14,6 +14,8 @@ export interface LearningEvent {
 }
 
 export const labLessons = {
+ "site-recovery":"site-recovery",
+ "release-publish":"registry-release-lab",
  "compose-release":"compose-foundations",
  "ansible-config":"ansible-foundations",
  "automation-exam":"automation-exam",

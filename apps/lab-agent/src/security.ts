@@ -29,6 +29,8 @@ export const LAB_ID = "navigation-files";
 export const IMAGE = "devops-academy-navigation:1";
 export const CONTAINER = "devops-academy-navigation";
 export const LABS = Object.freeze({
+ "site-recovery":{id:"site-recovery",version:"1.0.0",image:"devops-academy-network:1",container:"devops-academy-site-recovery"},
+ "release-publish":{id:"release-publish",version:"1.0.0",image:"devops-academy-compose:1",container:"devops-academy-release-publish-proxy-1"},
  "compose-release":{id:"compose-release",version:"1.0.0",image:"devops-academy-compose:1",container:"devops-academy-compose-release-proxy-1"},
  "ansible-config":{id:"ansible-config",version:"1.0.0",image:"devops-academy-ansible:1",container:"devops-academy-ansible-config"},
  "automation-exam":{id:"automation-exam",version:"1.0.0",image:"devops-academy-postgres:1",container:"devops-academy-automation-exam"},

@@ -28,7 +28,8 @@
     "test:compose": "node labs/compose/integration.mjs",
     "test:ansible": "node labs/ansible/integration.mjs",
     "test:compose:agent": "tsx apps/lab-agent/src/compose-integration.ts",
-    "test:registry": "node labs/compose/registry-integration.mjs"
+    "test:registry": "node labs/compose/registry-integration.mjs",
+    "test:publish": "tsx apps/lab-agent/src/publish-integration.ts"
   },
   "keywords": [],
   "author": "",

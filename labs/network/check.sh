@@ -6,11 +6,18 @@ examfail() { fail 'Критерии экзамена не выполнены.'; 
 regular() { [ -f "$1" ] && [ ! -L "$1" ]; }
 # Verify the actual socket of our known service instead of trusting a submitted port number.
 port=$(ss -H -ltnp | awk '/"python3"/ && $4 ~ /^127[.]0[.]0[.]1:/ {sub(/^.*:/,"",$4);print $4}')
-case "$port" in ''|*[!0-9]*) echo 'Служба недоступна' >&2; exit 2;; esac
+case "$port" in ''|*[!0-9]*) fail 'Служба недоступна: проверь состояние и конфигурацию.';; esac
 url=http://127.0.0.1:$port
 variant=$(cat .variant)
 case "$variant" in coast|valley) ;; *) exit 2;; esac
 case "$ACADEMY_SCENARIO" in
+  site-recovery)
+    [ "$(cat service.conf 2>/dev/null || true)" = 'mode=run' ] || fail 'Служба не запущена.'
+    response=$(curl -fsS --noproxy '*' --max-time 2 "$url/health" 2>/dev/null) || fail 'HTTP /health не отвечает.'
+    [ "$response" = "NEXUS ready $variant" ] || fail 'HTTP /health вернул неверное содержимое.'
+    response=$(curl -fsS --noproxy '*' --max-time 2 "$url/dispatch" 2>/dev/null) || fail 'Пользовательское действие не отвечает.'
+    [ "$response" = "receipt:$variant:accepted" ] || fail 'Пользовательское действие вернуло неверный ответ.'
+    echo 'Сервис восстановлен: /health и /dispatch отвечают через живой HTTP.' ;;
   network-loopback)
     regular endpoint.txt && printf '%s/health\n' "$url" | cmp -s - endpoint.txt || fail 'Проверь URL и фактический порт слушателя.'
     regular health.txt && printf 'NEXUS ready %s\n' "$variant" | cmp -s - health.txt || fail 'Сохрани полный ответ службы.'

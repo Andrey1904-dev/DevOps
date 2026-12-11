@@ -257,10 +257,17 @@
     ]
   },
   {
+    "id": "site-recovery-skill",
+    "title": "Восстановление HTTP-сервиса и проверка результата",
+    "prerequisites": [
+      "network-names-web-skill"
+    ]
+  },
+  {
     "id": "network-loopback-skill",
     "title": "Инцидент: служба есть, клиент её не находит",
     "prerequisites": [
-      "network-names-web-skill"
+      "site-recovery-skill"
     ]
   },
   {
@@ -436,6 +443,13 @@
     "title": "Registry: образ по тегу и по digest",
     "prerequisites": [
       "ansible-foundations-skill"
+    ]
+  },
+  {
+    "id": "registry-release-lab-skill",
+    "title": "Практика: опубликуй приложение и откати релиз",
+    "prerequisites": [
+      "registry-images-skill"
     ]
   }
 ]

@@ -97,8 +97,10 @@ describe("fixed lab catalog", () => {
       "network-loopback",
       "process-stall",
       "python-report",
+      "release-publish",
       "rest-report",
       "shift-access",
+      "site-recovery",
       "sql-report",
     ]);
     expect(getLab("first-day-files").container).toBe(

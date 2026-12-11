@@ -15,10 +15,12 @@ x-safe: &safe
 services:
   app:
     <<: *safe
+    image: ${APP_IMAGE:-devops-academy-compose:1}
+    pull_policy: never
     environment:
       RELEASE: ${RELEASE:-v1}
     healthcheck:
-      test: [CMD, curl, -fsS, http://127.0.0.1:8080/health]
+      test: [CMD, /usr/bin/busybox, wget, -q, -O, "-", http://127.0.0.1:8080/health]
       interval: 2s
       timeout: 1s
       retries: 10

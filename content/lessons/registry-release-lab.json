@@ -1,0 +1,194 @@
+{
+  "id": "registry-release-lab",
+  "version": "1.0.0",
+  "stageId": "junior-devops",
+  "chapterId": "container-delivery",
+  "title": "Практика: опубликуй приложение и откати релиз",
+  "description": "Самостоятельно опубликовать v2 в локальный Registry, развернуть образ по digest и вернуть исходную v1.",
+  "estimatedMinutes": 60,
+  "difficulty": "beginner",
+  "prerequisites": [
+    "registry-images"
+  ],
+  "learningObjectives": [
+    "SQL: таблицы, строки и выборка"
+  ],
+  "introducedTerms": [
+    {
+      "term": "Manifest",
+      "definition": "Документ со ссылками на конфигурацию и слои образа по digest и размеру."
+    }
+  ],
+  "skillIds": [
+    "registry-release-lab-skill"
+  ],
+  "contentBlocks": [
+    {
+      "id": "registry-release-lab-block0",
+      "title": "Контракт рабочей смены",
+      "body": "LS CLOUD передаёт новую версию приложения дежурному. Нужно подтвердить три состояния: исходная v1, новая v2 из опубликованного образа и возврат исходной v1. Один правильный ответ в конце не доказывает, что выпуск и откат состоялись. Поэтому агент хранит последовательность проверок текущей попытки и сравнивает HTTP с идентификатором настоящего контейнерного образа."
+    },
+    {
+      "id": "registry-release-lab-block1",
+      "title": "Подтверди исходную версию",
+      "body": "Открой лабораторию «Registry: публикация и rollback», создай стенд и подключи терминал. В нём доступны приложение app, Nginx и Registry во внутренней Docker-сети. Выполни curl http://127.0.0.1:8081/health и нажми проверку. Ответ v1 фиксирует первый этап. Сообщение «подтверждён этап v1» означает, что вся лаборатория ещё не завершена. Это не ошибка конфигурации, которую нужно исправлять наугад."
+    },
+    {
+      "id": "registry-release-lab-block2",
+      "title": "Опубликуй и разверни новый образ",
+      "body": "Выполни python3 /opt/academy/publish-release.py publish v2. Учебная утилита собирает настоящий ARM64-образ HTTP-приложения, отправляет конфигурацию, слой и manifest в Registry и сохраняет /tmp/release.json с release и digest. Прочитай файл через cat. Это управляемый сборщик: Docker socket и произвольная сборка на Mac ученику не передаются. Нажми «Развернуть план release.json». Агент скачает manifest и слои по указанному digest, проверит хеши, загрузит полученный образ и пересоздаст контейнер приложения. Он не заменяет выпуск одной переменной окружения прежнего образа."
+    },
+    {
+      "id": "registry-release-lab-block3",
+      "title": "Проверь новую версию",
+      "body": "После пересоздания app его внутренний IP может измениться. Выполни nginx -t -c /opt/academy/nginx.conf, затем nginx -s reload -c /opt/academy/nginx.conf. Здесь используется базовая конфигурация стенда, а не файл learner.conf из прежнего инцидента 502. Снова запроси /health через proxy и нажми проверку. Ожидается v2. Обновление без отката остаётся незавершённой попыткой и не даёт XP."
+    },
+    {
+      "id": "registry-release-lab-block4",
+      "title": "Откати и передай смену",
+      "body": "Создай /tmp/release.json с текстом {\"release\":\"v1\"}. Удобно открыть nano /tmp/release.json; Control+O сохраняет, Enter подтверждает, Control+X выходит. Примени план, перечитай конфигурацию Nginx и проверь ответ. Агент возвращает ровно исходный образ v1 по image ID, затем требует HTTP v1. После последовательности v1→v2→v1 лаборатория зачтётся, digest публикации сохранится в событии прогресса. Повторный зачёт не добавляет XP."
+    },
+    {
+      "id": "registry-release-lab-block5",
+      "title": "Сброс и границы доказательства",
+      "body": "Сброс удаляет только контейнеры, сеть, временные данные и импортированный тег этого стенда. Он очищает историю этапов. При перезапуске агента незавершённую попытку нужно сбросить и повторить: без истории переключения зачёт невозможен. Это локальная практика публикации и релиза, а не production-деплой, откат БД или экзамен всей профессии. Проект и экзамен Junior DevOps идут следующим этапом."
+    },
+    {
+      "id": "registry-release-lab-block6",
+      "title": "Имя выпуска и проверенный объект",
+      "body": "Версия описывает договор с пользователем; тег Git помечает коммит, а digest образа обозначает содержимое контейнерного артефакта. Запиши цепочку: commit → результат CI → digest → версия, которую вернул живой /health. Тег сам не подтверждает, что запущен именно проверенный образ. Аннотированный Git-тег содержит сообщение и автора; `git describe` по умолчанию учитывает аннотированные теги. Не переставляй опубликованный тег для отката: верни известный исправный digest и снова проверь HTTP. Для версии 0.x отдельно запиши, какие изменения могут нарушать совместимость; простой порядок строк не годится для сравнения номеров версий. [Git-теги](https://git-scm.com/docs/git-tag), [git-describe](https://git-scm.com/docs/git-describe) и [SemVer](https://semver.org/spec/v2.0.0.html)."
+    },
+    {
+      "id": "registry-release-lab-block7",
+      "title": "Продолжение: тот же сервис в кластере",
+      "body": "После локального выпуска Kubernetes добавляет желаемое состояние: Deployment описывает число копий и шаблон Pod, а контроллер поддерживает их. Service выбирает подходящие Pod по меткам и даёт устойчивое имя в сети кластера, хотя адрес каждого Pod меняется. Если запрос не проходит, сначала проверь контекст и namespace клиента, затем Deployment и готовность Pod, selector Service и список endpoints; только после этого меняй манифест. Сохраняй тот же проверенный digest образа и HTTP-контракт. Это схема следующего этапа, а не зачёт живого Kubernetes: в текущей учебной среде кластер не создан. [Kubernetes Deployment](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/), [Service](https://kubernetes.io/docs/concepts/services-networking/service/) и [контексты kubectl](https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/)."
+    },
+    {
+      "id": "registry-release-lab-block8",
+      "title": "Продолжение: вход, настройки и данные",
+      "body": "Внешний HTTP-запрос проходит через реализованный в кластере контроллер входа к Service и подходящему Pod; один объект Ingress без контроллера трафик не проведёт. Gateway API даёт отдельные Gateway и HTTPRoute, но их принятие также нужно проверить по состоянию контроллера. ConfigMap хранит обычные настройки, Secret — чувствительные значения; base64 в Secret не является шифрованием. Для базы с постоянными данными StatefulSet и PVC решают идентичность и запрос хранилища, но PVC не заменяет проверенный backup. Перед удалением объекта проверь политику хранения PVC. Это продолжение после локального сервиса, без публичного адреса или БД в этом упражнении. [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/), [Secrets](https://kubernetes.io/docs/concepts/configuration/secret/) и [StatefulSet](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/)."
+    },
+    {
+      "id": "registry-release-lab-block9",
+      "title": "Продолжение: готовность и обновление",
+      "body": "Readiness исключает неготовый Pod из обычного трафика Service, liveness может перезапустить неисправный контейнер, startup даёт медленному запуску отдельное окно. Если эти проверки настроить неверно, обновление может вызвать лишние рестарты или ошибки клиента. Для нового digest сначала смотри доступные Pod и EndpointSlice, затем ход rollout и настоящий ответ /health; при откате снова проверяй HTTP и данные. Успешная команда `kubectl apply` подтверждает принятие конфигурации, но не безостановочную работу сервиса. В этой среде кластерный rollout не выполнялся. [Kubernetes probes](https://kubernetes.io/docs/concepts/workloads/pods/probes/) и [Deployment](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)."
+    },
+    {
+      "id": "registry-release-lab-block10",
+      "title": "Продолжение: задача и сборка манифеста",
+      "body": "Deployment подходит долгоживущему HTTP-сервису; Job — завершаемой работе, CronJob — запуску Job по расписанию, DaemonSet — агенту на выбранных узлах. Плановый запуск может повториться или пропуститься, поэтому backup-задаче нужен безопасный повтор и проверка восстановимого результата. Для нескольких окружений храни общую основу манифеста и явные различия; `kubectl kustomize` собирает итог локально. Helm также рендерит манифесты из chart и values, но `helm template` не доказывает, что API примет объект или приложение заработает. После любой сборки сверяй digest образа, namespace, selector, хранилище и секреты перед применением. Кластерные Job, Helm release и backup здесь не запускались. [Kubernetes Job](https://kubernetes.io/docs/concepts/workloads/controllers/job/), [CronJob](https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/), [Kustomize](https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/) и [Helm template](https://helm.sh/docs/helm/helm_template/)."
+    },
+    {
+      "id": "registry-release-lab-block11",
+      "title": "Продолжение: масштаб и права",
+      "body": "HPA меняет число реплик по метрике; для CPU-процента контейнеру нужен заданный CPU request и источник метрик. Если метрик нет, увеличение реплик не доказывается красивым YAML. Права ServiceAccount ограничивай нужными операциями и namespace; Pod Security Standards проверяют настройки запуска, а NetworkPolicy работает лишь при поддержке сетевым плагином. Отдельно проверяй доступность HTTP и права процесса: один слой не заменяет остальные. Настройка HPA, RBAC и NetworkPolicy — следующий кластерный этап, не условие сдачи локального выпуска. [Kubernetes HPA](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/), [RBAC practices](https://kubernetes.io/docs/concepts/security/rbac-good-practices/) и [NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/)."
+    },
+    {
+      "id": "registry-release-lab-block12",
+      "title": "Продолжение: когда Pod есть, а сайт недоступен",
+      "body": "Для кластерного инцидента сначала зафиксируй context и namespace, затем состояние Deployment/Pod, свежие events и логи текущего или предыдущего контейнера. Если Pod готов, а запрос не проходит, проверь selector и EndpointSlice Service, затем Gateway/Ingress и внешний адрес. `CrashLoopBackOff` описывает повторные падения, но не их причину; её ищи в коде завершения, событиях и логах. Возврат старого digest считай завершённым только после нового живого HTTP-запроса. Этот порядок — будущий runbook; здесь нет живого кластера или автоматического зачёта его диагностики. [Kubernetes: отладка Pod](https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/) и [Service](https://kubernetes.io/docs/concepts/services-networking/service/)."
+    },
+    {
+      "id": "registry-release-lab-block13",
+      "title": "Продолжение: тот же сервис на облачной VM",
+      "body": "Перед переносом локального сервиса нарисуй путь запроса: публичный адрес → облачная security group → интерфейс VM → firewall гостевой ОС → proxy → приложение. Отдельно укажи, где лежат данные, кто хранит резервную копию и как проверить восстановление. IAM управляет правами к облачному API, а security group — сетевым доступом; одно не заменяет другое. Бюджетное уведомление сообщает о расходе, но не останавливает ресурс при достижении порога. Поэтому сначала рассчитай стоимость VM, диска, адреса и трафика по действующим тарифам и запиши план удаления, а практику выполняй только при отдельном разрешённом бюджете. В этом учебном релизе облачные ресурсы не создаются. [Yandex Cloud: budget](https://yandex.cloud/en/docs/billing/concepts/budget), [security groups](https://yandex.cloud/en/docs/vpc/concepts/security-groups), [VM](https://yandex.cloud/en/docs/compute/concepts/vm) и [диски](https://yandex.cloud/en/docs/compute/concepts/disk)."
+    }
+  ],
+  "practiceTasks": [
+    {
+      "id": "registry-release-lab-check0",
+      "prompt": "Почему v2 в конце без возврата v1 недостаточно?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Не доказано выполнение rollback"
+        },
+        {
+          "id": "b",
+          "text": "Нужно изменить MAC"
+        },
+        {
+          "id": "c",
+          "text": "Registry запрещает v2"
+        }
+      ],
+      "correctOptionIds": [
+        "a"
+      ],
+      "explanation": "Не доказано выполнение rollback. Сопоставь ответ с контрактом проверки.",
+      "hints": [
+        "Раздели публикацию, выпуск и откат.",
+        "Сопоставь желаемую версию с фактическим образом.",
+        "Прочитай критерии последовательности.",
+        "Не доказано выполнение rollback"
+      ],
+      "alternativeTask": "После сброса повтори весь путь самостоятельно и объясни наблюдения каждого этапа."
+    },
+    {
+      "id": "registry-release-lab-check1",
+      "prompt": "Как агент связывает публикацию и работающий контейнер?",
+      "options": [
+        {
+          "id": "a",
+          "text": "По digest скачанного образа и его image ID"
+        },
+        {
+          "id": "b",
+          "text": "Только по имени плана"
+        },
+        {
+          "id": "c",
+          "text": "По времени на Mac"
+        }
+      ],
+      "correctOptionIds": [
+        "a"
+      ],
+      "explanation": "По digest скачанного образа и его image ID. Сопоставь ответ с контрактом проверки.",
+      "hints": [
+        "Раздели публикацию, выпуск и откат.",
+        "Сопоставь желаемую версию с фактическим образом.",
+        "Прочитай критерии последовательности.",
+        "По digest скачанного образа и его image ID"
+      ],
+      "alternativeTask": "После сброса повтори весь путь самостоятельно и объясни наблюдения каждого этапа."
+    }
+  ],
+  "assessmentIds": [
+    "registry-release-lab-check0",
+    "registry-release-lab-check1"
+  ],
+  "labIds": [
+    "release-publish"
+  ],
+  "reviewCards": [
+    {
+      "id": "registry-release-lab-card0",
+      "prompt": "Почему v2 в конце без возврата v1 недостаточно?",
+      "answer": "Не доказано выполнение rollback",
+      "skillIds": [
+        "registry-release-lab-skill"
+      ]
+    },
+    {
+      "id": "registry-release-lab-card1",
+      "prompt": "Как агент связывает публикацию и работающий контейнер?",
+      "answer": "По digest скачанного образа и его image ID",
+      "skillIds": [
+        "registry-release-lab-skill"
+      ]
+    }
+  ],
+  "interviewQuestions": [
+    "Почему v2 в конце без возврата v1 недостаточно?",
+    "Как агент связывает публикацию и работающий контейнер?"
+  ],
+  "references": [
+    {
+      "title": "OCI image specification",
+      "url": "https://github.com/opencontainers/image-spec/blob/main/spec.md"
+    }
+  ],
+  "publicationStatus": "published",
+  "markdownPath": "content/lessons/registry-release-lab.md"
+}

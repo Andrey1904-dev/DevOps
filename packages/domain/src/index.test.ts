@@ -24,6 +24,19 @@ const attempt = (overrides: Partial<LearningEvent> = {}): LearningEvent => ({
 });
 
 describe("XP and attempt history", () => {
+  it("awards one practical credit for repeated site recovery checks", () => {
+    const first = attempt({
+      id: "recovery-a",
+      type: "lab-checked",
+      lessonId: "site-recovery",
+      assessmentId: "site-recovery",
+    });
+    const second = { ...first, id: "recovery-b" };
+    const once = deriveProgress([first]);
+    const repeated = deriveProgress([first, second]);
+    expect(repeated.xp).toBe(once.xp);
+    expect(repeated.practicalLessonIds).toEqual(["site-recovery"]);
+  });
   it("starts at level one and respects exact boundaries", () => {
     expect(requiredXP(1)).toBe(0);
     expect(requiredXP(3)).toBe(282);

@@ -5,7 +5,7 @@
   "chapterId": "linux-operations",
   "title": "Поиск: имя, содержимое и поток",
   "description": "Найти нужный файл, выбрать строки и сохранить результат без повреждения источника.",
-  "estimatedMinutes": 60,
+  "estimatedMinutes": 80,
   "difficulty": "beginner",
   "prerequisites": [
     "linux-logs"
@@ -50,6 +50,11 @@
       "id": "linux-search-streams-b4",
       "title": "Проверь конвейер",
       "body": "Команда `grep \"^ERROR \" west/shift.log | wc -l` передаёт найденные строки в счётчик; ожидай 2. Чтобы сохранить сами совпадения, направь вывод grep в другой файл с помощью >. Не используй исходный файл как назначение: оболочка может очистить его ещё до чтения. 2> направляет поток ошибок отдельно. Тикет: добавь строку INFO previous ERROR, повтори поиск и объясни, почему число нужных событий сохранилось."
+    },
+    {
+      "id": "linux-search-streams-log-summary",
+      "title": "Сводка сбоев из короткого журнала",
+      "body": "В учебном Linux создай /workspace/search-demo/replies.log с четырьмя строками: 200 west, 503 east, 502 east, 200 west. Первый столбец — HTTP-код, второй — условное направление. Команда `awk '$1 ~ /^5[0-9][0-9]$/ {print $2}' replies.log | sort | uniq -c` выделяет только коды 5xx, сортирует имена и считает соседние одинаковые строки. Ожидается одна строка `2 east`. `uniq` считает подряд идущие повторения, поэтому сортировка здесь нужна. Это маленькая модель для проверки приёма, а не парсер произвольного production-лога. Не считай чтение этого примера практическим зачётом: выполни команды и запиши собственный вывод."
     }
   ],
   "practiceTasks": [
@@ -110,11 +115,41 @@
         "При перенаправлении > существующее содержимое обычно обнуляется до запуска программы."
       ],
       "alternativeTask": "Сохрани выборку в отдельную копию и сравни исходник."
+    },
+    {
+      "id": "linux-search-streams-check-log-summary",
+      "prompt": "Почему перед uniq -c в разборе журнала стоит sort?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Чтобы соседние одинаковые значения оказались вместе."
+        },
+        {
+          "id": "b",
+          "text": "Чтобы превратить HTTP-код в число."
+        },
+        {
+          "id": "c",
+          "text": "Чтобы удалить все ошибки 5xx."
+        }
+      ],
+      "correctOptionIds": [
+        "a"
+      ],
+      "explanation": "uniq объединяет только соседние одинаковые строки; sort группирует значения.",
+      "hints": [
+        "Вспомни, что получает uniq на вход.",
+        "Сравни соседние и разделённые одинаковые строки.",
+        "Проверь, как sort меняет их порядок.",
+        "sort ставит одинаковые строки рядом перед uniq -c."
+      ],
+      "alternativeTask": "Поменяй порядок строк журнала и сравни результат с sort и без него."
     }
   ],
   "assessmentIds": [
     "linux-search-streams-check-1",
-    "linux-search-streams-check-2"
+    "linux-search-streams-check-2",
+    "linux-search-streams-check-log-summary"
   ],
   "labIds": [],
   "reviewCards": [
@@ -152,6 +187,22 @@
     {
       "title": "GNU Findutils",
       "url": "https://www.gnu.org/software/findutils/manual/"
+    },
+    {
+      "title": "GNU grep manual",
+      "url": "https://www.gnu.org/software/grep/manual/"
+    },
+    {
+      "title": "GNU coreutils sort",
+      "url": "https://www.gnu.org/software/coreutils/manual/html_node/sort-invocation.html"
+    },
+    {
+      "title": "GNU coreutils uniq",
+      "url": "https://www.gnu.org/software/coreutils/manual/html_node/uniq-invocation.html"
+    },
+    {
+      "title": "GNU awk manual",
+      "url": "https://www.gnu.org/software/gawk/manual/"
     }
   ],
   "publicationStatus": "published",

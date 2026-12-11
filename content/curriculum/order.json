@@ -36,6 +36,7 @@
   "network-addressing",
   "network-transport",
   "network-names-web",
+  "site-recovery",
   "network-loopback",
   "network-path-security",
   "network-final-exam",
@@ -61,5 +62,6 @@
   "ci-foundations",
   "ci-platforms",
   "ansible-foundations",
-  "registry-images"
+  "registry-images",
+  "registry-release-lab"
 ]

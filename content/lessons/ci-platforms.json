@@ -42,6 +42,16 @@
       "id": "ci-platforms-block3",
       "title": "Самостоятельная проверка",
       "body": "Сопоставь команды обоих примеров с package.json академии. Для каждой укажи, какую ошибку она выявляет и какую не выявляет. Выполни npm run check в разрешённой рабочей копии. Локальный успех подтверждает команды, но не наличие runner, загрузку artifacts или работу GitLab. В текущем проекте GitHub CI уже существует, а GitLab-пример пока не запускался на GitLab."
+    },
+    {
+      "id": "ci-platforms-block4",
+      "title": "Что означает зелёный сканер",
+      "body": "Сканер зависимостей сравнивает известные версии с известными на момент проверки сообщениями об ошибках. Убедись, что он нашёл manifest и lockfile: отсутствие обнаруженных пакетов не равно отсутствию риска. Запиши дату базы, область сканирования и исключения; по найденному пакету проверь доступность обновления и применимость к своему сервису. Не отключай целый job ради зелёного статуса. Для PR используй минимальные права токена; код недоверенного PR не должен выполняться с секретами выпуска. [GitHub: ограничения Dependabot alerts](https://docs.github.com/en/code-security/concepts/supply-chain-security/dependabot-alerts) и [безопасность Actions](https://docs.github.com/en/actions/reference/security/secure-use)."
+    },
+    {
+      "id": "ci-platforms-block5",
+      "title": "Если команда переезжает в Jenkins",
+      "body": "В GitLab job берёт GitLab Runner; в Jenkins controller хранит настройки и назначает выполнение agent. Jenkinsfile в репозитории описывает pipeline, stages и steps. Для одного и того же `npm run check` сравни событие запуска, образ/agent, lockfile, доступ к секретам, сохранение artifacts и поведение при отказе. Совпадение команд не доказывает одинаковые права и окружение. При переносе сначала получи одинаковый локальный результат, затем отдельно проверь новую платформу с настоящим runner: этот урок не обещает работающий Jenkins. Самостоятельно обслуживать Jenkins в первом маршруте не требуется. [GitLab CI YAML](https://docs.gitlab.com/ci/yaml/), [Jenkins Pipeline syntax](https://www.jenkins.io/doc/book/pipeline/syntax/) и [безопасность GitLab Runner](https://docs.gitlab.com/runner/security/)."
     }
   ],
   "practiceTasks": [
