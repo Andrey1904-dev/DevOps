@@ -5,9 +5,9 @@
   "scripts": {
     "test": "vitest run",
     "dev": "vite --host 127.0.0.1 --port 4173 --strictPort",
-    "build": "npm run validate-content && tsc --noEmit && vite build && tsx scripts/build-offline.ts",
+    "build": "npm run validate-content && tsc --noEmit && vite build && node --import tsx scripts/build-offline.ts",
     "typecheck": "tsc --noEmit",
-    "validate-content": "tsx scripts/validate-content.ts",
+    "validate-content": "node --import tsx scripts/validate-content.ts",
     "agent": "tsx apps/lab-agent/src/server.ts",
     "test:lab": "tsx apps/lab-agent/src/integration.ts && tsx apps/lab-agent/src/http-integration.ts && tsx apps/lab-agent/src/access-integration.ts && tsx apps/lab-agent/src/exam-integration.ts && tsx apps/lab-agent/src/backup-integration.ts && tsx apps/lab-agent/src/bash-integration.ts && tsx apps/lab-agent/src/automation-integration.ts && tsx apps/lab-agent/src/api-integration.ts && tsx apps/lab-agent/src/sql-integration.ts && tsx apps/lab-agent/src/ansible-integration.ts",
     "test:e2e": "playwright test",

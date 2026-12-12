@@ -1,0 +1,6 @@
+finished_at,service,request_id,method,path,status,duration_ms
+12:00:02.010,orders,R42,GET,/orders,503,24
+12:00:02.014,orders,R41,GET,/orders,200,1260
+12:00:02.018,gateway,R42,GET,/orders,503,36
+12:00:02.020,orders,R43,GET,/orders,200,85
+12:00:02.026,gateway,R41,GET,/orders,200,1300

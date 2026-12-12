@@ -1,3 +1,5 @@
+import { TopicList, TopicPage, TopicLink } from "./ServiceRoute";
+import serviceGuide from "../../../labs/service-route/GUIDE.md?raw";
 import LearningInsights from "./LearningInsights";
 import {skillEvidence} from "../../../packages/domain/src/mastery";
 import {PracticeDiary,useSoloEvidence} from "./LearningRecord";
@@ -113,6 +115,7 @@ function useSettings() {
 const nav = [
   { to: "/", label: "Обзор", icon: LayoutDashboard },
   { to: "/campaign", label: "Карьерная кампания", icon: Map },
+  { to: "/workshop", label: "Практикум NEXUS", icon: Terminal },
   { to: "/academy", label: "Академия", icon: BookOpen },
   { to: "/labs", label: "Лаборатории", icon: FlaskConical },
   { to: "/tickets", label: "Рабочие тикеты", icon: BriefcaseBusiness },
@@ -269,6 +272,8 @@ export function App() {
           )}
           <Routes>
             <Route path="/" element={<Dashboard />} />
+            <Route path="/workshop/:id" element={<TopicPageWrapper />} />
+            <Route path="/workshop" element={<Workshop />} />
             <Route path="/academy" element={<Academy />} />
             <Route path="/lesson/:id" element={<LessonPage />} />
             <Route path="/campaign" element={<Campaign />} />
@@ -353,6 +358,9 @@ function Dashboard() {
               <Play size={16} fill="currentColor" />
               {p.attempts ? "Продолжить обучение" : "Начать обучение"}
             </Link>
+            <div className="button-row">
+              <Link className="text-button" to="/workshop">Короткий маршрут · NEXUS</Link>
+            </div>
             <span className="hero-meta">
               <Clock size={14} />
               {next.estimatedMinutes} минут<span>•</span>Без предварительных
@@ -694,6 +702,33 @@ function Empty({
     </div>
   );
 }
+function TopicPageWrapper() { return <TopicPage id={useParams().id} />; }
+function Workshop() {
+  useEffect(() => window.scrollTo(0, 0), []);
+  const finalBlock = lessons.find((l) => l.id === "admin-support")
+    ?.contentBlocks.find((b) => b.id === "admin-support-block5");
+  return (
+    <article className="reading panel">
+      <Link to="/lesson/it-basics">К первому уроку</Link>
+      <TopicList />
+      <div className="button-row">
+        <a href="#service-run">К запуску сервиса</a>
+        <a href="#service-handoff">К передаче смены</a>
+      </div>
+      <Suspense fallback={<p>Загружаем практикум…</p>}>
+        <section id="service-run"><Markdown>{serviceGuide}</Markdown></section>
+        {finalBlock && (
+          <section id="service-handoff">
+            <h2>{finalBlock.title}</h2>
+            <Markdown>{finalBlock.body}</Markdown>
+          </section>
+        )}
+      </Suspense>
+      <Link to="/lesson/admin-support">Открыть урок о передаче смены</Link>
+    </article>
+  );
+}
+
 function LessonPage() {
   const { id } = useParams();
   const lesson = lessons.find((l) => l.id === id);
@@ -709,15 +744,29 @@ function LessonPage() {
 }
 function LessonContent({ lesson }: { lesson: Lesson }) {
   const [activeTask, setActiveTask] = useState(0);
+  const [startInPractice, setStartInPractice] = useState(false);
   const { data: events } = useEvents();
+  const remaining = lesson.practiceTasks.findIndex((task) =>
+    !events.some((e) => e.lessonId === lesson.id && e.assessmentId === task.id && e.correct),
+  );
+  function openTask(index: number) {
+    setStartInPractice(true);
+    setActiveTask(index);
+    window.scrollTo(0, 0);
+  }
   return (
     <>
+      {remaining > 0 && activeTask !== remaining && (
+        <button className="button secondary" onClick={() => openTask(remaining)}>
+          Продолжить с задания {remaining + 1}
+        </button>
+      )}
       <nav className="assessment-nav" aria-label="Проверки урока">
         {lesson.practiceTasks.map((task, i) => (
           <button
             key={task.id}
             className={activeTask === i ? "active" : ""}
-            onClick={() => setActiveTask(i)}
+            onClick={() => openTask(i)}
             aria-current={activeTask === i ? "step" : undefined}
           >
             Задание {i + 1} из {lesson.practiceTasks.length}
@@ -728,9 +777,12 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
         ))}
       </nav>
       <LessonTask
-        key={lesson.practiceTasks[activeTask].id}
+        key={lesson.practiceTasks[activeTask].id + String(startInPractice)}
         lesson={lesson}
         taskIndex={activeTask}
+        startInPractice={startInPractice}
+        remaining={remaining}
+        openTask={openTask}
       />
     </>
   );
@@ -738,12 +790,19 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
 function LessonTask({
   lesson,
   taskIndex,
+  startInPractice,
+  remaining,
+  openTask,
 }: {
+  startInPractice: boolean;
+  remaining: number;
+  openTask: (index: number) => void;
   lesson: Lesson;
   taskIndex: number;
 }) {
   const qc = useQueryClient();
-  const [tab, setTab] = useState("theory");
+  const [tab, setTab] = useState(startInPractice ? "practice" : "theory");
+  const nextLesson = lessons[lessons.indexOf(lesson) + 1];
   const [selected, setSelected] = useState<string[]>([]);
   const [hint, setHint] = useState(0);
   const [hintLoaded, setHintLoaded] = useState(false);
@@ -805,7 +864,7 @@ function LessonTask({
     db.settings
       .get(`position:${lesson.id}`)
       .then((s) => {
-        if (typeof s?.value === "number") window.scrollTo(0, s.value);
+        if (!startInPractice && typeof s?.value === "number") window.scrollTo(0, s.value);
       })
       .catch(() => {});
     let timer: ReturnType<typeof setTimeout>;
@@ -822,7 +881,7 @@ function LessonTask({
       clearTimeout(timer);
       window.removeEventListener("scroll", save);
     };
-  }, [lesson.id]);
+  }, [lesson.id, task.id, startInPractice]);
   async function submit() {
     if (!selected.length || saving) return;
     setSaving(true);
@@ -889,6 +948,7 @@ function LessonTask({
         </span>
         <h1>{lesson.title}</h1>
         <p>{lesson.description}</p>
+        <TopicLink lesson={lesson.id} />
         <div className="lesson-meta">
           <Clock size={15} />
           {lesson.estimatedMinutes} мин<span>Для начинающих</span>
@@ -1016,7 +1076,8 @@ function LessonTask({
               <button
                 className="button primary"
                 onClick={() => {
-                  setTab("practice");
+                  if (remaining >= 0 && remaining !== taskIndex) openTask(remaining);
+                  else setTab("practice");
                   window.scrollTo(0, 0);
                 }}
               >
@@ -1133,9 +1194,28 @@ function LessonTask({
                     {task.alternativeTask}
                   </p>
                   {result && (
-                    <Link className="button secondary" to="/review">
-                      Перейти к повторению
-                    </Link>
+                    <div className="button-row">
+                      {remaining >= 0 && remaining !== taskIndex && (
+                        <button className="button primary" onClick={() => openTask(remaining)}>
+                          Следующее задание · {remaining + 1}
+                        </button>
+                      )}
+                      {remaining < 0 && (
+                        <>
+                          {nextLesson && (
+                            <Link className="button primary" to={`/lesson/${nextLesson.id}`}>
+                              Следующий урок · {nextLesson.title}
+                            </Link>
+                          )}
+                          <Link className="button secondary" to="/workshop">
+                            Перейти к практике NEXUS
+                          </Link>
+                        </>
+                      )}
+                      <Link className="button secondary" to="/review">
+                        Перейти к повторению
+                      </Link>
+                    </div>
                   )}
                 </div>
               )}

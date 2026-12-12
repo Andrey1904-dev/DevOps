@@ -1,0 +1,5 @@
+window,v1_requests,v1_errors,v2_requests,v2_errors
+A,900,0,100,5
+B,800,0,99,0
+C,900,0,100,4
+D,950,0,0,0

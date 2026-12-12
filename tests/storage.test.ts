@@ -349,3 +349,18 @@ it("restores career drafts and applications without replacing a newer local edit
   expect(await db.settings.get(application.id)).toEqual(application);
   expect((await db.settings.get(resume.id))?.value).toMatchObject({text:"Поздняя правка"});
 });
+
+it("restores workshop steps without downgrading an exam or counting it as XP", async () => {
+  const id = "workshop:v1:logs";
+  await db.settings.put({id,value:2});
+  const old = await exportData();
+  await db.settings.put({id,value:3});
+  await importData(old);
+  expect((await db.settings.get(id))?.value).toBe(3);
+  const recent = await exportData();
+  await db.settings.delete(id);
+  await importData(recent);
+  expect((await db.settings.get(id))?.value).toBe(3);
+  expect(await db.events.count()).toBe(0);
+  await expect(importData({...recent,settings:[{id,value:5}]})).rejects.toThrow();
+});

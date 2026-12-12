@@ -88,6 +88,14 @@ export const scheduleSchema = z
   })
   .strict();
 const settingSchema = z.union([
+  z.object({
+    id: z.literal("workshop-trail:v1"),
+    value: z.array(z.string().regex(/^[a-z0-9-]+$/).max(64)).max(100),
+  }).strict(),
+  z.object({
+    id: z.string().regex(/^workshop:v1:[a-z0-9-]+$/).max(100),
+    value: z.number().int().min(0).max(4),
+  }).strict(),
   paceRecord,
   z.object({id:z.string().regex(/^solo:lab:[0-9a-f]{32}$/),value:z.boolean()}).strict(),
   careerRecord,
@@ -310,7 +318,7 @@ export async function importData(input: unknown): Promise<number> {
           ),
         });
       else if (
-        incoming.id.startsWith("hint:") &&
+        (incoming.id.startsWith("hint:") || incoming.id.startsWith("workshop:v1:")) &&
         typeof local.value === "number" &&
         typeof incoming.value === "number"
       )

@@ -1,0 +1,5 @@
+event,time
+outage,14:00
+alert,14:03
+process_started,14:08
+order_confirmed,14:12

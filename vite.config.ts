@@ -5,6 +5,9 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   return {
     root: "apps/web",
+    ...(process.env.NEXUS_ACCEPTANCE === "1"
+      ? { cacheDir: "../../.local/vite-nexus" }
+      : {}),
     plugins: [react(), tailwindcss()],
     build: { outDir: "../../dist", emptyOutDir: true },
     server: {

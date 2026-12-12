@@ -17,6 +17,10 @@ for (const message of validateMissions(missions, lessons))
 for (const lesson of lessons) {
   try {
     const body = readFileSync(lesson.markdownPath, "utf8");
+    for (const match of body.matchAll(/^## ((?:Итоговая практика |Практика [0-9]|BREW CONTROL — ).+)$/gm)) {
+      if (!lesson.contentBlocks.some((block) => block.title === match[1]))
+        issues.push({ lessonId: lesson.id, message: `Задание отсутствует в интерфейсе: ${match[1]}` });
+    }
     for (const block of lesson.contentBlocks) {
       if (!body.includes(`## ${block.title}\n\n${block.body}`))
         issues.push({

@@ -1,0 +1,5 @@
+copy,complete_through,checksum,opens
+K1,13:49,ok,yes
+K2,13:55,ok,yes
+K3,13:58,failed,yes
+K4,13:59,ok,no

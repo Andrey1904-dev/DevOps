@@ -1,0 +1,4 @@
+window,total,timeouts,invalid_json,slow
+A,2500,1,1,0
+B,2500,1,1,1
+C,0,0,0,0
