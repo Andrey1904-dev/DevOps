@@ -2576,3 +2576,12 @@ hr {
 .workshop h2 { margin: 18px 0; font-size: 1.35rem; }
 .workshop p { margin: 12px 0; }
 .workshop pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 399px) {
+  .stats-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stat {
+    border-right: 0;
+    overflow-wrap: anywhere;
+  }
+}
