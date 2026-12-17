@@ -1,4 +1,4 @@
-import {Proof} from "./Proof";
+import {Proof,Practice} from "./Proof";
 import {useEffect,useState} from "react";
 import {createRoot} from "react-dom/client";
 import {BrowserRouter,Link,NavLink,Route,Routes,useLocation,useParams} from "react-router-dom";
@@ -25,7 +25,7 @@ function Local(){
     <h2>Здесь, в браузере</h2>
     <p>Можно пройти все 42 мини-темы. Учебный терминал работает с подготовленными данными. Он не выполняет команды на твоём компьютере. Сайт не подключается к Docker или локальному агенту.</p>
     <Proof/><h2>На своём компьютере</h2>
-    <p>Для 20 лабораторий нужна отдельная локальная установка DevOps Academy, Docker и учебные образы. Если академия уже установлена, открой её локальную версию, выбери «Лаборатории» и следуй инструкции подключения агента. Найди задание по коду из маршрута.</p>
+    <p>Для 20 лабораторий нужна отдельная локальная установка DevOps Academy, Docker и учебные образы. Если академия уже установлена, открой её локальную версию, выбери «Лаборатории» и следуй инструкции подключения агента. Найди задание по названию из маршрута.</p>
     <p>Без агента можно продолжать все браузерные занятия. Отчёты и команды остаются на Маке.</p>
     <Link className="button primary" to="/workshop">К мини-темам</Link>
   </article>
@@ -70,7 +70,7 @@ function Lesson({lesson}:{lesson:LessonData}){
   const failed=useVisit("lesson-"+lesson.id);
   const next=lessons[lessons.indexOf(lesson)+1];
   return <article className="reading panel">
-    <Link to="/academy">Каталог уроков</Link><h1>{lesson.title}</h1>
+    <Link to="/academy">Каталог уроков</Link><h1>{lesson.title}</h1><Practice ids={lesson.labIds}/>
     {failed&&<p role="alert">Не удалось сохранить позицию.</p>}
     <p>{lesson.description}</p><ul>{lesson.learningObjectives.map(o=><li key={o}>{o}</li>)}</ul>
     <TopicLink lesson={lesson.id}/>

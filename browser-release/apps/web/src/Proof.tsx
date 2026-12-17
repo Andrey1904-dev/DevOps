@@ -1,17 +1,27 @@
 import {useState} from "react";
 import {useQuery,useQueryClient} from "@tanstack/react-query";
 import blocks from "../../../content/first-job.json";
-import lessons from "../../../content/lessons/index.json";
+import names from "../../../content/lab-names.json";
+export const labName = (id:string) => (names as Record<string,string>)[id] ?? id;
 import {db} from "./storage";
 const tasks=[...blocks.flatMap(b=>b.labs),"portfolio"];
 const hex=(bytes:Uint8Array)=>Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
 const decode=(s:string)=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
+export function useProofs(){
+ return useQuery({queryKey:["proofs"],queryFn:()=>db.settings.where('id').startsWith('proof:').toArray()});
+}
+export function Practice({ids}:{ids:string[]}){
+ const {data,error}=useProofs();
+ if(error)return <span role="alert">Не удалось прочитать результаты практики.</span>;
+ return <>{ids.filter(id=>data?.some(r=>r.id==="proof:"+id && String(r.value).startsWith("ok:"))).map(id=>
+  <strong key={id}> · Практика зачтена — {labName(id)}</strong>)}</>;
+}
 export function Proof(){
  const [task,select]=useState("compose-release");
  const [pin,setPin]=useState("");
  const [msg,setMsg]=useState("");
  const client=useQueryClient();
- const {data:records=[],error}=useQuery({queryKey:["proofs"],queryFn:()=>db.settings.where('id').startsWith('proof:').toArray()});
+ const {data:records=[],error}=useProofs();
  const id="proof:"+task;
  const current=String(records.find(r=>r.id===id)?.value??"");
  const done=records.filter(r=>String(r.value).startsWith("ok:"));
@@ -48,15 +58,15 @@ export function Proof(){
  return <section><h2>Моя практика · {done.filter(r=>r.id!=="proof:portfolio").length} из 20</h2>
  <p>Личный учёт в этом профиле браузера. Подпись подтверждает локальную проверку, не независимую сертификацию.</p>
  {error&&<p role="alert">Хранилище недоступно</p>}
- <ul>{done.map(r=><li key={r.id}>{r.id.slice(6)} · зачтено</li>)}</ul>
- <label>Задание <select style={{width:"100%"}} value={task} onChange={e=>{select(e.target.value);setMsg("");setPin("")}}>{tasks.map(t=><option key={t} value={t}>{t} · {lessons.find(l=>l.labIds.includes(t))?.title??"Итоговый выпуск и откат"}</option>)}</select></label>
+ <ul>{done.map(r=><li key={r.id}>{labName(r.id.slice(6))} · зачтено</li>)}</ul>
+ <label>Задание <select style={{width:"100%"}} value={task} onChange={e=>{select(e.target.value);setMsg("");setPin("")}}>{tasks.map(t=><option key={t} value={t}>{labName(t)}</option>)}</select></label>
  {current.startsWith("ok:")?<p>Результат сохранён. Повторный зачёт исключён.</p>:<>
  <button className="button primary" onClick={begin}>{current?"Заменить код":"Получить код попытки"}</button>
  {current&&<>
  <p>Код для этого браузера действует сутки. Смена кода отменит предыдущую попытку.</p><code id="challenge">{current}</code>
  <p>1. На Маке запусти Docker Desktop. В каталоге обновлённой локальной академии выполни в отдельных терминалах:</p>
  <pre>bash scripts/learn.sh{"\n"}PATH="$PWD/.git/local/bin:$PATH" npm run agent</pre>
- {task==="portfolio"?<p>2. В локальном практикуме открой «Финал и портфель». Собери свой проект. Для проверки запусти из корня проекта следующую команду с runId своей сборки. Здесь используй код Pages вместо локальной попытки.</p>:<p>2. Вручную открой http://127.0.0.1:4173/labs на Маке. Нажми «Открыть терминал и задание». Выбери {task}, введи код сопряжения из терминала только в окне агента. Запусти стенд, выполни задание и нажми проверку. {task==="compose-release"&&"Восстанови ответ приложения через Nginx после ошибки 502."}</p>}
+ {task==="portfolio"?<p>2. В локальном практикуме открой «Финал и портфель». Собери свой проект. Для проверки запусти из корня проекта следующую команду с runId своей сборки. Здесь используй код Pages вместо локальной попытки.</p>:<p>2. Вручную открой http://127.0.0.1:4173/labs на Маке. Нажми «Открыть терминал и задание». Выбери «{labName(task)}», введи код сопряжения из терминала только в окне агента. Запусти стенд, выполни задание и нажми проверку. {task==="compose-release"&&"Восстанови ответ приложения через Nginx после ошибки 502."}</p>}
  {task==="portfolio"&&<pre>python3 labs/service-route/portfolio.py {current.split(".")[1]} RUN_ID</pre>}
  <p>3. После успеха в новом терминале из корня академии запусти проверку. Вставь код попытки выше только в запрос программы.</p>
  <pre>PATH="$PWD/.git/local/bin:$PATH" node scripts/academy-proof.mjs</pre>

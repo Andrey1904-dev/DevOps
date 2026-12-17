@@ -7,6 +7,10 @@ import blocks from "../../../content/first-job.json";
 import lessons from "../../../content/lessons/index.json";
 import { db } from "./storage";
 
+import {labName, Practice, useProofs} from "./Proof";
+function TopicPractice({lesson}:{lesson:string}){
+  return <Practice ids={lessons.find(l=>l.id===lesson)?.labIds ?? []}/>;
+}
 const labels = ["Теория", "Мини-тест", "Практика", "Экзамен"];
 const key = (id: string) => "workshop:v1:" + id;
 type Topic = (typeof topics)[number];
@@ -141,7 +145,7 @@ export function TopicList() {
       ) : (
         <p>Все разборы пройдены. Настоящий сервис запускается отдельно на своём компьютере.</p>
       )}
-      <p>Материалы каталога доступны из каждого разбора. После блока открой лаборатории и выбери задание по его коду. Без Docker можно продолжить разборы, практический зачёт останется открытым.</p>
+      <p>Материалы каталога доступны из каждого разбора. После блока открой лаборатории и выбери задание по названию. Без Docker можно продолжить разборы, практический зачёт останется открытым.</p>
       <p><Link to="/labs">Как перейти к локальной практике Linux</Link></p>
       <BlockProgress />
     </section>
@@ -151,11 +155,13 @@ export function TopicList() {
 export function BlockProgress({ interview = false }: { interview?: boolean }) {
   const { data } = useSteps();
   const events = useQuery({ queryKey: ["events"], queryFn: () => db.events.toArray() });
-  if (events.error) return <p role="alert">Не удалось загрузить результаты практики.</p>;
+  const proofs = useProofs();
+  const passed = new Set(proofs.data?.filter(r=>String(r.value).startsWith("ok:")).map(r=>r.id.slice(6)));
+  if (events.error || proofs.error) return <p role="alert">Не удалось загрузить результаты практики.</p>;
   if (!data || !events.data) return null;
   return <>
     <h2>{interview ? "Первая работа · подготовка к защите" : "Этапы первой работы"}</h2>
-    <p>Мини-экзамены проверяют разбор данных. Лаборатории выполняются отдельно на компьютере. Подписанную квитанцию можно импортировать в разделе «Лаборатории». Самостоятельность и объяснение решений обсуждаются на защите.</p>
+    <p>Мини-экзамены проверяют разбор данных. Зачёт лаборатории виден у связанных мини-тем. Он не закрывает мини-экзамен. Подписанную квитанцию можно импортировать в разделе «Лаборатории». Самостоятельность и объяснение решений обсуждаются на защите.</p>
     {blocks.map((block, number) => {
       const items = topics.map((topic, index) => ({ topic, index }))
         .filter(({topic}) => block.topics.includes(topic.id));
@@ -167,14 +173,14 @@ export function BlockProgress({ interview = false }: { interview?: boolean }) {
         <strong>Разборы · {items.length - missing.length} из {items.length}</strong>
         <ol>
           {items.map(({topic, index}) => <li key={topic.id} aria-current={index === data.pending[0] ? "step" : undefined}>
-            <Link to={"/workshop/" + topic.id}>{topic.title}</Link> · {topic.minutes} мин · {labels[data.steps[index]] ?? "экзамен сдан"}
+            <Link to={"/workshop/" + topic.id}>{topic.title}</Link> · {topic.minutes} мин · {labels[data.steps[index]] ?? "экзамен сдан"}<TopicPractice lesson={topic.lesson}/>
           </li>)}
         </ol>
         {block.labs.length > 0 && <>
           <Link to="/labs">О локальной практике</Link>
           <ul>{block.labs.map(id => {
             const source = lessons.find(l => l.labIds.includes(id))!;
-            return <li key={id}><Link to={"/lesson/" + source.id}>{source.title}</Link> · <code>{id}</code> · локально</li>;
+            return <li key={id}><Link to={"/lesson/" + source.id}>{labName(id)}</Link> · {passed.has(id) ? "Практика зачтена" : "нужна практика"}</li>;
           })}</ul>
         </>}
         {interview && <p><strong>Объясни вслух. </strong>{lesson.interviewQuestions[0]} Приведи пример из своего задания, опиши ошибку и способ повторной проверки.</p>}
@@ -238,7 +244,7 @@ export function MiniTopic({ topic }: { topic: Topic }) {
   return (
     <article className="reading panel workshop">
       <Link to="/workshop">Все мини-темы</Link>
-      <h1>{topic.title}</h1>
+      <h1>{topic.title}</h1><TopicPractice lesson={topic.lesson}/>
       {visitFailed && <p role="alert">Не удалось запомнить место в маршруте.</p>}
       <p>Около {topic.minutes} минут · учебные данные</p>
       <ol aria-label="Этапы мини-темы">
@@ -381,7 +387,7 @@ export function MiniTopic({ topic }: { topic: Topic }) {
             Самостоятельный ответ совпал с учебными данными. Это не проверка
             работающей инфраструктуры.
           </p>
-          {block && block.labs.length > 0 && <p>Практика блока · {block.labs.join(", ")}. <Link to="/labs">О локальной практике</Link></p>}
+          {block && block.labs.length > 0 && <p>Практика блока · {block.labs.map(labName).join(", ")}. <Link to="/labs">О локальной практике</Link></p>}
           <Link to={next ? "/workshop/" + next.id : "/workshop"}>
             {next
               ? "Следующая мини-тема · " + next.title

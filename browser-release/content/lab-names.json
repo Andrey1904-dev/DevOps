@@ -1,0 +1,23 @@
+{
+  "first-day-files": "Итоговая миссия: передача смены",
+  "identity-report": "Паспорт процесса",
+  "shift-access": "Права смены",
+  "process-stall": "Очередь замерла",
+  "log-failure": "Сорванная доставка",
+  "linux-final-exam": "Экзамен Linux · передача смены",
+  "network-dns-tls": "DNS и доверие TLS",
+  "network-loopback": "Найди службу NEXUS",
+  "site-recovery": "Сайт перестал отвечать",
+  "network-final-exam": "Экзамен сетей",
+  "backup-recovery": "Восстановление заказа",
+  "git-merge": "Git: передача смены",
+  "bash-backup": "Bash: безопасная копия",
+  "python-report": "Python: отчёт по инцидентам",
+  "rest-report": "API: отчёт по узлам",
+  "sql-report": "PostgreSQL: отчёт по узлам",
+  "automation-exam": "Экзамен автоматизации",
+  "compose-release": "Compose: Nginx 502",
+  "ansible-config": "Ansible: конфигурация смены",
+  "release-publish": "Registry: публикация и rollback",
+  "portfolio": "Итоговый выпуск и откат"
+}
