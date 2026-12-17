@@ -13,7 +13,7 @@ done
 for f in "$src" release/service.conf backup.conf; do
   cmp -s "/opt/academy/exam/$variant/service.conf" "$f" || fail
 done
-cmp -s "/opt/academy/exam/$variant/shift.log" shift.log || fail
+cmp -s "/opt/academy/exam/$variant/shift.fixture" shift.log || fail
 printf 'mode=retired\n' | cmp -s - incoming/archive/retired.conf || fail
 grep ' ERROR ' shift.log | cmp -s - release/errors.log || fail
 [ "$(stat -c '%u:%g:%a' release)" = 1000:1000:750 ] || fail

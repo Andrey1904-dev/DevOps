@@ -1,0 +1,4 @@
+08:00 INFO site=garage startup
+08:11 ERROR site=garage order=301 queue_full
+08:12 WARN site=garage backoff
+08:14 ERROR site=garage order=305 timeout

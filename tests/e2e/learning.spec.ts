@@ -44,11 +44,10 @@ test("responsive dark/light empty dashboard has no overflow or serious accessibi
   for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    ).toBe(true);
+    await expect(page.getByText(`0 / ${lessons.length}`, { exact: true })).toBeVisible();
+    await page.evaluate(async () => { await document.fonts.ready; });
+    const actual = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(actual, `Dashboard at ${width}px`).toBeLessThanOrEqual(width);
   }
   for (const theme of ["dark", "light"]) {
     await page.evaluate(

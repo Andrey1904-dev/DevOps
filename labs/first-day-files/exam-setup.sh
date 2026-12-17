@@ -4,7 +4,7 @@ variant=$1
 case "$variant" in garage) path=incoming/night/bay-07 ;; dispatch) path=incoming/day/dispatch-12 ;; *) exit 2 ;; esac
 mkdir -p "$path" incoming/archive
 cp "/opt/academy/exam/$variant/service.conf" "$path/service.conf"
-cp "/opt/academy/exam/$variant/shift.log" shift.log
+cp "/opt/academy/exam/$variant/shift.fixture" shift.log
 printf 'mode=retired\n' > incoming/archive/retired.conf
 cat >ticket.txt <<TICKET
 NEXUS · передача смены · $variant

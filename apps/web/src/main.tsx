@@ -704,7 +704,7 @@ function Empty({
 }
 function TopicPageWrapper() { return <TopicPage id={useParams().id} />; }
 function Workshop() {
-  useEffect(() => window.scrollTo(0, 0), []);
+  useEffect(() => { window.scrollTo(0, 0); }, []);
   const finalBlock = lessons.find((l) => l.id === "admin-support")
     ?.contentBlocks.find((b) => b.id === "admin-support-block5");
   return (
