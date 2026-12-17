@@ -1,3 +1,4 @@
+import { Defense } from "./Defense";
 import { TopicList, TopicPage, TopicLink } from "./ServiceRoute";
 import serviceGuide from "../../../labs/service-route/GUIDE.md?raw";
 import LearningInsights from "./LearningInsights";
@@ -704,13 +705,22 @@ function Empty({
 }
 function TopicPageWrapper() { return <TopicPage id={useParams().id} />; }
 function Workshop() {
-  useEffect(() => { window.scrollTo(0, 0); }, []);
+  useEffect(() => {
+    if (location.hash === "#final-proof") document.getElementById("final-proof")?.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }, []);
   const finalBlock = lessons.find((l) => l.id === "admin-support")
     ?.contentBlocks.find((b) => b.id === "admin-support-block5");
   return (
     <article className="reading panel">
       <Link to="/lesson/it-basics">К первому уроку</Link>
+      <a href="#final-proof">К финалу и портфелю</a>
       <TopicList />
+      <section id="final-proof">
+        <h2>Финал и портфель</h2>
+        <p>Открой инструкцию «К запуску сервиса» ниже. После второй смены выбери самостоятельный инцидент. Вопросы для защиты помогут подготовить объяснение выбора и проверку отката.</p>
+        <Defense notes={db.settings}/>
+      </section>
       <div className="button-row">
         <a href="#service-run">К запуску сервиса</a>
         <a href="#service-handoff">К передаче смены</a>

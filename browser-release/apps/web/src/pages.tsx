@@ -1,3 +1,4 @@
+import {Defense} from "../../../../apps/web/src/Defense";
 import {Proof,Practice} from "./Proof";
 import {useEffect,useState} from "react";
 import {createRoot} from "react-dom/client";
@@ -24,7 +25,14 @@ function Local(){
     <span className="kicker">ПРАКТИКА · ДВА РЕЖИМА</span><h1>Лаборатории Linux</h1>
     <h2>Здесь, в браузере</h2>
     <p>Можно пройти все 42 мини-темы. Учебный терминал работает с подготовленными данными. Он не выполняет команды на твоём компьютере. Сайт не подключается к Docker или локальному агенту.</p>
-    <Proof/><h2>На своём компьютере</h2>
+    <a href="#final-proof">К финалу и портфелю</a>
+    <Proof/>
+    <section id="final-proof">
+      <h2>Финал и портфель</h2>
+      <p>Самостоятельный инцидент проходит на Маке. В локальной Academy открой «Практикум NEXUS» и перейди к финалу. Для выпуска и отката выбери соответствующее задание в «Моей практике» выше.</p>
+      <Defense notes={db.settings} pages/>
+    </section>
+    <h2>На своём компьютере</h2>
     <p>Для 20 лабораторий нужна отдельная локальная установка DevOps Academy, Docker и учебные образы. Если академия уже установлена, открой её локальную версию, выбери «Лаборатории» и следуй инструкции подключения агента. Найди задание по названию из маршрута.</p>
     <p>Без агента можно продолжать все браузерные занятия. Отчёты и команды остаются на Маке.</p>
     <Link className="button primary" to="/workshop">К мини-темам</Link>
@@ -86,8 +94,11 @@ function RouteLesson(){
 }
 function Topic(){return <TopicPage id={useParams().id}/>}
 function App(){
- const {pathname}=useLocation();
- useEffect(()=>{window.scrollTo(0,0)},[pathname]);
+ const {pathname,hash}=useLocation();
+ useEffect(()=>{
+   if(hash==="#final-proof")document.getElementById("final-proof")?.scrollIntoView();
+   else window.scrollTo(0,0);
+ },[pathname,hash]);
  return <>
    <nav className="public" aria-label="Разделы"><NavLink to="/" end>DevOps <b>Academy</b></NavLink>
      <NavLink to="/workshop">Маршрут</NavLink><NavLink to="/academy">Уроки</NavLink>
@@ -99,7 +110,7 @@ function App(){
     <Route path="/workshop/:id" element={<Topic/>}/>
     <Route path="/lesson/:id" element={<RouteLesson/>}/>
     <Route path="/academy" element={<Catalog/>}/>
-    <Route path="/career" element={<article className="reading panel"><h1>Собеседование</h1><BlockProgress interview/></article>}/>
+    <Route path="/career" element={<article className="reading panel"><h1>Собеседование</h1><Link to="/labs#final-proof">Финал и портфель</Link><BlockProgress interview/></article>}/>
     <Route path="/labs" element={<Local/>}/>
     <Route path="*" element={<Link to="/">К началу</Link>}/>
    </Routes></main>
