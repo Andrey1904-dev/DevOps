@@ -1,0 +1,109 @@
+import {Proof} from "./Proof";
+import {useEffect,useState} from "react";
+import {createRoot} from "react-dom/client";
+import {BrowserRouter,Link,NavLink,Route,Routes,useLocation,useParams} from "react-router-dom";
+import {QueryClient,QueryClientProvider,useQuery} from "@tanstack/react-query";
+import {CourseEntry,TopicList,TopicPage,TopicLink,BlockProgress,useVisit} from "./ServiceRoute";
+import {db} from "./storage";
+import lessons from "../../../content/lessons/index.json";
+import "./styles.css";
+
+const client=new QueryClient({defaultOptions:{queries:{retry:false}}});
+function Home(){
+  return <article className="reading panel cover">
+    <span className="kicker">NEXUS · ПЕРВАЯ РАБОТА</span>
+    <h1>От первого запроса до отката сервиса</h1>
+    <p>Разберись, почему сайт не отвечает. Научись читать журналы, проверять права и выпускать изменения. Начни с одного наблюдения, даже если ты впервые слышишь о Linux.</p>
+    <p><strong>42 мини-темы · 7 блоков</strong> · теория, мини-тест, практика и экзамен</p>
+    <section><CourseEntry/></section>
+    <Link to="/labs">Чем тренажёр отличается от практики на Linux?</Link>
+  </article>
+}
+function Local(){
+  return <article className="reading panel">
+    <span className="kicker">ПРАКТИКА · ДВА РЕЖИМА</span><h1>Лаборатории Linux</h1>
+    <h2>Здесь, в браузере</h2>
+    <p>Можно пройти все 42 мини-темы. Учебный терминал работает с подготовленными данными. Он не выполняет команды на твоём компьютере. Сайт не подключается к Docker или локальному агенту.</p>
+    <Proof/><h2>На своём компьютере</h2>
+    <p>Для 20 лабораторий нужна отдельная локальная установка DevOps Academy, Docker и учебные образы. Если академия уже установлена, открой её локальную версию, выбери «Лаборатории» и следуй инструкции подключения агента. Найди задание по коду из маршрута.</p>
+    <p>Без агента можно продолжать все браузерные занятия. Отчёты и команды остаются на Маке.</p>
+    <Link className="button primary" to="/workshop">К мини-темам</Link>
+  </article>
+}
+function Catalog(){
+  return <article className="reading panel"><h1>Каталог уроков</h1>
+    <p>65 кратких карточек и 132 задания на понимание. Для последовательной практики открой <Link to="/workshop">маршрут NEXUS</Link>.</p>
+    <ol>{lessons.map(l=><li key={l.id}><Link to={"/lesson/"+l.id}>{l.title}</Link></li>)}</ol>
+  </article>
+}
+type LessonData=typeof lessons[number];
+function Quiz({lesson,task}:{lesson:LessonData; task:LessonData["practiceTasks"][number]}){
+  const [picked,setPicked]=useState<string[]>([]);
+  const [message,setMessage]=useState("");
+  const [hints,setHints]=useState(0);
+  const {data:done}=useQuery({queryKey:["answer",task.id],queryFn:async()=>!!(await db.events.get(task.id))?.correct});
+  async function check(){
+    if(picked.length!==task.correctOptionIds.length || !picked.every(id=>task.correctOptionIds.includes(id))){
+      setMessage("Пока не совпало. Проверь условия задания и попробуй снова.");return;
+    }
+    try{
+      await db.events.put({assessmentId:task.id,type:"quiz-submitted",lessonId:lesson.id,occurredAt:new Date().toISOString(),correct:true});
+      await client.invalidateQueries({queryKey:["events"]});
+      await client.invalidateQueries({queryKey:["answer",task.id]});
+      setMessage("");
+    }catch{setMessage("Браузер не смог сохранить ответ. Проверь доступ к хранилищу.")}
+  }
+  return <section><h2>{task.prompt}</h2>
+    {done?<p role="status"><strong>Проверка понимания пройдена. </strong>{task.explanation}</p>:<>
+      <p>{task.correctOptionIds.length>1?"Выбери все подходящие ответы.":"Выбери один ответ."}</p>
+      {task.options.map(o=><label key={o.id} className="answer">
+        <input type={task.correctOptionIds.length>1?"checkbox":"radio"} name={task.id} checked={picked.includes(o.id)}
+         onChange={e=>{setMessage("");setPicked(task.correctOptionIds.length===1?[o.id]:e.target.checked?[...picked,o.id]:picked.filter(id=>id!==o.id))}}/>{o.text}</label>)}
+      <div className="button-row"><button className="button primary" disabled={!picked.length} onClick={check}>Проверить ответ</button>
+      {hints<task.hints.length&&<button className="button secondary" onClick={()=>setHints(hints+1)}>Подсказка</button>}</div>
+      {task.hints.slice(0,hints).map((text,i)=><p key={i}>{text}</p>)}
+    </>}
+    {message&&<p role="alert">{message}</p>}
+  </section>
+}
+function Lesson({lesson}:{lesson:LessonData}){
+  const failed=useVisit("lesson-"+lesson.id);
+  const next=lessons[lessons.indexOf(lesson)+1];
+  return <article className="reading panel">
+    <Link to="/academy">Каталог уроков</Link><h1>{lesson.title}</h1>
+    {failed&&<p role="alert">Не удалось сохранить позицию.</p>}
+    <p>{lesson.description}</p><ul>{lesson.learningObjectives.map(o=><li key={o}>{o}</li>)}</ul>
+    <TopicLink lesson={lesson.id}/>
+    {lesson.practiceTasks.map(t=><Quiz key={t.id} task={t} lesson={lesson}/>)}
+    <p>Вопрос для собеседования · {lesson.interviewQuestions[0]}</p>
+    <div className="button-row"><Link to="/workshop">Вернуться к маршруту</Link>
+    {next&&<Link to={"/lesson/"+next.id}>Следующий урок · {next.title}</Link>}</div>
+  </article>
+}
+function RouteLesson(){
+  const {id}=useParams(); const l=lessons.find(x=>x.id===id);
+  return l?<Lesson key={l.id} lesson={l}/>:<Catalog/>
+}
+function Topic(){return <TopicPage id={useParams().id}/>}
+function App(){
+ const {pathname}=useLocation();
+ useEffect(()=>{window.scrollTo(0,0)},[pathname]);
+ return <>
+   <nav className="public" aria-label="Разделы"><NavLink to="/" end>DevOps <b>Academy</b></NavLink>
+     <NavLink to="/workshop">Маршрут</NavLink><NavLink to="/academy">Уроки</NavLink>
+     <NavLink to="/labs">Лаборатории</NavLink><NavLink to="/career">Собеседование</NavLink>
+   </nav>
+   <main><Routes>
+    <Route path="/" element={<Home/>}/>
+    <Route path="/workshop" element={<article className="reading panel"><TopicList/></article>}/>
+    <Route path="/workshop/:id" element={<Topic/>}/>
+    <Route path="/lesson/:id" element={<RouteLesson/>}/>
+    <Route path="/academy" element={<Catalog/>}/>
+    <Route path="/career" element={<article className="reading panel"><h1>Собеседование</h1><BlockProgress interview/></article>}/>
+    <Route path="/labs" element={<Local/>}/>
+    <Route path="*" element={<Link to="/">К началу</Link>}/>
+   </Routes></main>
+   <footer>DevOps Academy · NEXUS 42 · NEXUS P0<br/>Прогресс сохраняется в этом браузере. Очистка данных сайта удалит его.</footer>
+ </>
+}
+createRoot(document.getElementById("root")!).render(<QueryClientProvider client={client}><BrowserRouter basename="/DevOps"><App/></BrowserRouter></QueryClientProvider>);

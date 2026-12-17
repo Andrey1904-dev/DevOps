@@ -1,5 +1,6 @@
 x-safe: &safe
   image: devops-academy-compose:1
+  pull_policy: never
   user: "1000:1000"
   read_only: true
   cap_drop: [ALL]
@@ -16,7 +17,6 @@ services:
   app:
     <<: *safe
     image: ${APP_IMAGE:-devops-academy-compose:1}
-    pull_policy: never
     environment:
       RELEASE: ${RELEASE:-v1}
     healthcheck:
@@ -36,6 +36,7 @@ services:
       timeout: 1s
       retries: 10
   registry:
+    pull_policy: never
     image: ${REGISTRY_IMAGE:?Set pinned Registry image}
     user: "1000:1000"
     read_only: true

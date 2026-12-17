@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import {publishLab,publishedDigest} from "./publishLab";
 import {composeLab} from "./composeLab";
 import { attachTerminal } from "./terminal.ts";
@@ -235,7 +238,7 @@ const server = createServer(async (req, res) => {
             if (!feedback) throw error;
             output = feedback;
           }
-          return json(200, {
+          const result = {
             schemaVersion: 1,
             labId: boss ? "gennady-legacy" : lab.id,
             labVersion: lab.version,
@@ -250,7 +253,13 @@ const server = createServer(async (req, res) => {
               : {}),
             ...(passed && lab.id === "release-publish" ? {variantId:publishedDigest()} : {}),
             feedback: output.trim(),
-          });
+          };
+          const directory = join(process.cwd(), ".local/first-job-receipts");
+          await mkdir(directory, { recursive: true, mode: 0o700 });
+          const digest = createHash("sha256").update(JSON.stringify(result, null, 2)).digest("hex");
+          await writeFile(join(directory, result.attemptId + ".json"),
+            JSON.stringify({kind: "lab", labId: result.labId, passed, digest, issued: Date.now()}), {flag: "wx", mode: 0o600});
+          return json(200, result);
         } catch {
           return json(503, {
             status: "execution-error",

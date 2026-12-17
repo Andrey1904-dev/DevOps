@@ -1,0 +1,416 @@
+import { trainingFiles, hasEvidence } from "./TrainingFiles";
+import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import topics from "../../../content/service-route.json";
+import blocks from "../../../content/first-job.json";
+import lessons from "../../../content/lessons/index.json";
+import { db } from "./storage";
+
+const labels = ["Теория", "Мини-тест", "Практика", "Экзамен"];
+const key = (id: string) => "workshop:v1:" + id;
+type Topic = (typeof topics)[number];
+
+export function TopicLink({ lesson }: { lesson: string }) {
+  const related = topics.filter((t) => t.lesson === lesson);
+  return related.map(topic => (
+    <Link key={topic.id} className="button secondary" to={"/workshop/" + topic.id}>
+      Четыре шага · {topic.title}
+    </Link>
+  ));
+}
+
+const trailKey = "workshop-trail:v1";
+function trailOf(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((id) => topics.some((t) => t.id === id) || lessons.some(l => "lesson-" + l.id === id))
+    : [];
+}
+
+function useSteps() {
+  return useQuery({
+    queryKey: ["workshop"],
+    queryFn: async () => {
+      const [trail, ...saved] = await db.settings.bulkGet([
+        trailKey,
+        ...topics.map((t) => key(t.id)),
+      ]);
+      const steps = saved.map((row) =>
+        typeof row?.value === "number" ? row.value : 0,
+      );
+      const visits = trailOf(trail?.value);
+      const history = visits.map((id) =>
+        topics.findIndex((t) => t.id === id),
+      );
+      const open = steps
+        .map((step, i) => (step < 4 ? i : -1))
+        .filter((i) => i >= 0);
+      const pending = [
+        ...new Set([...history.filter((i) => i >= 0 && steps[i] < 4), ...open]),
+      ];
+      return { steps, pending, visits };
+    },
+  });
+}
+
+export function useVisit(id: string) {
+  const client = useQueryClient();
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    db.transaction("rw", db.settings, async () => {
+      const previous = trailOf((await db.settings.get(trailKey))?.value);
+      const ordered = [id, ...previous.filter(item => item !== id)];
+      await db.settings.put({ id: trailKey, value: ordered.slice(0, 100) });
+    }).then(() => client.invalidateQueries({ queryKey: ["workshop"] }))
+      .catch(() => setFailed(true));
+  }, [id, client]);
+  return failed;
+}
+
+export function CourseEntry() {
+  const { data, error } = useSteps();
+  const events = useQuery({ queryKey: ["events"], queryFn: () => db.events.toArray() });
+  if (error || events.error) return <Link to="/workshop">Открыть маршрут без рекомендации</Link>;
+  if (!data || !events.data) return <p>Проверяем сохранённое место…</p>;
+  const { visits, pending, steps } = data;
+  const done = new Set(events.data.filter(e => e.correct).map(e => e.assessmentId));
+  // Profiles created before lesson visits were tracked still have dated quiz attempts.
+  const legacy = !visits.length && !steps.some(Boolean)
+    ? events.data.filter(e => e.type === "quiz-submitted")
+      .sort((a,b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt))
+      .map(e => "lesson-" + e.lessonId)
+    : [];
+  const recent = [...visits, ...legacy].find(id => {
+    const lesson = lessons.find(l => "lesson-" + l.id === id);
+    return lesson ? lesson.assessmentIds.some(a => !done.has(a)) : topics[pending[0]]?.id === id;
+  });
+  const lesson = lessons.find(l => "lesson-" + l.id === recent);
+  const remaining = lesson?.practiceTasks.findIndex(t => !done.has(t.id)) ?? -1;
+  const resume = remaining > 0 ? "?task=" + (remaining + 1) : "";
+  const topic = topics[pending[0]];
+  const started = visits.length || events.data.length || steps.some(Boolean);
+  return <>
+    <h2>{lesson?.title ?? topic?.title ?? "Практика на сервисе"}</h2>
+    <p>{lesson ? "Материал из каталога · продолжи с первого нерешённого задания" :
+      topic ? labels[steps[pending[0]]] + " · около " + topic.minutes + " мин · учебные данные" :
+      "Разборы завершены. Узнай, как перейти к практике Linux на своём компьютере."}</p>
+    <Link className="button primary" to={lesson ? "/lesson/" + lesson.id + resume :
+      topic ? "/workshop/" + topic.id : "/labs"}>{started ? "Продолжить" : "Начать"}</Link>
+    <div className="button-row"><Link className="text-button" to="/workshop">Все этапы и лаборатории</Link></div>
+  </>;
+}
+
+export function TopicList() {
+  const { data, error } = useSteps();
+  if (error) return <p role="alert">Не удалось загрузить шаги практикума.</p>;
+  if (!data) return <p>Загружаем этапы…</p>;
+  const { steps, pending } = data;
+  const [current, next] = pending;
+  const passed = steps.filter((s) => s === 4).length;
+  return (
+    <section>
+      <h1>Путь сервиса NEXUS</h1>
+      <p>
+        Начни с жалобы на сайт. Найди рабочую папку, прочитай настройки и проверь запрос по журналу. У каждого навыка есть мини-экзамен. Затем
+        запусти сервис в терминале и передай смену. Учебные ответы не
+        подтверждают запуск Linux и не дают XP.
+      </p>
+      <p>
+        <strong>
+          Сдано мини-экзаменов на учебных данных — {passed} из {topics.length}
+        </strong>
+      </p>
+      {current !== undefined ? (
+        <>
+          <p>
+            Сейчас — {topics[current].title} · {labels[steps[current]]}
+          </p>
+          <Link
+            className="button secondary"
+            to={"/workshop/" + topics[current].id}
+          >
+            Продолжить · {topics[current].title}
+          </Link>
+          <p>
+            Далее —{" "}
+            {next !== undefined
+              ? topics[next].title
+              : "запуск сервиса в терминале"}
+          </p>
+        </>
+      ) : (
+        <p>Все разборы пройдены. Настоящий сервис запускается отдельно на своём компьютере.</p>
+      )}
+      <p>Материалы каталога доступны из каждого разбора. После блока открой лаборатории и выбери задание по его коду. Без Docker можно продолжить разборы, практический зачёт останется открытым.</p>
+      <p><Link to="/labs">Как перейти к локальной практике Linux</Link></p>
+      <BlockProgress />
+    </section>
+  );
+}
+
+export function BlockProgress({ interview = false }: { interview?: boolean }) {
+  const { data } = useSteps();
+  const events = useQuery({ queryKey: ["events"], queryFn: () => db.events.toArray() });
+  if (events.error) return <p role="alert">Не удалось загрузить результаты практики.</p>;
+  if (!data || !events.data) return null;
+  return <>
+    <h2>{interview ? "Первая работа · подготовка к защите" : "Этапы первой работы"}</h2>
+    <p>Мини-экзамены проверяют разбор данных. Лаборатории выполняются отдельно на компьютере. Подписанную квитанцию можно импортировать в разделе «Лаборатории». Самостоятельность и объяснение решений обсуждаются на защите.</p>
+    {blocks.map((block, number) => {
+      const items = topics.map((topic, index) => ({ topic, index }))
+        .filter(({topic}) => block.topics.includes(topic.id));
+      const missing = items.filter(({index}) => data.steps[index] !== 4);
+      const lesson = lessons.find(l => l.id === block.question)!;
+      return <section key={block.question}>
+        <h3>{number + 1}. {block.title}</h3>
+        <p>{block.outcome}</p>
+        <strong>Разборы · {items.length - missing.length} из {items.length}</strong>
+        <ol>
+          {items.map(({topic, index}) => <li key={topic.id} aria-current={index === data.pending[0] ? "step" : undefined}>
+            <Link to={"/workshop/" + topic.id}>{topic.title}</Link> · {topic.minutes} мин · {labels[data.steps[index]] ?? "экзамен сдан"}
+          </li>)}
+        </ol>
+        {block.labs.length > 0 && <>
+          <Link to="/labs">О локальной практике</Link>
+          <ul>{block.labs.map(id => {
+            const source = lessons.find(l => l.labIds.includes(id))!;
+            return <li key={id}><Link to={"/lesson/" + source.id}>{source.title}</Link> · <code>{id}</code> · локально</li>;
+          })}</ul>
+        </>}
+        {interview && <p><strong>Объясни вслух. </strong>{lesson.interviewQuestions[0]} Приведи пример из своего задания, опиши ошибку и способ повторной проверки.</p>}
+      </section>;
+    })}
+    <p>Kubernetes, Terraform и дальнейшая специализация не входят в этот выпуск.</p>
+    <Link to={interview ? "/workshop" : "/career"}>{interview ? "К маршруту" : "Подготовиться к собеседованию"}</Link>
+  </>;
+}
+
+export function MiniTopic({ topic }: { topic: Topic }) {
+  const pos = topics.indexOf(topic);
+  const { data, error } = useSteps();
+  const client = useQueryClient();
+  const [step, setStep] = useState<number>();
+  const [output, setOutput] = useState("");
+  const [answer, setAnswer] = useState("");
+  const [feedback, setFeedback] = useState("");
+  const [hint, setHint] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [step]);
+  const visitFailed = useVisit(topic.id);
+  if (error) return <p role="alert">Не удалось прочитать сохранённый этап.</p>;
+  if (!data) return <p>Открываем мини-тему…</p>;
+  const { steps, pending } = data;
+  const phase = step ?? steps[pos];
+  const isCommand = topic.files && /^(pwd|ls|cat|tail|grep|ps|id)(\s|$)/.test(answer.trim());
+  const example = phase === 2 ? topic.practice : topic.exam;
+  function show(n: number) {
+    setOutput("");
+    setAnswer("");
+    setHint(false);
+    setFeedback("");
+    setStep(n);
+  }
+  async function advance() {
+    if (busy) return;
+    const target = phase + 1;
+    setBusy(true);
+    try {
+      await db.transaction("rw", db.settings, async () => {
+        const id = key(topic.id);
+        const row = await db.settings.get(id);
+        if (Number(row?.value ?? 0) < target)
+          await db.settings.put({ id, value: target });
+      });
+      await client.invalidateQueries({ queryKey: ["workshop"] });
+      show(target);
+    } catch {
+      setFeedback(
+        "Не удалось сохранить шаг. Проверь доступ к локальному хранилищу.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  const block = blocks.find(b => b.topics.at(-1) === topic.id);
+  const next = topics[pending.find((i) => i !== pos) ?? -1];
+  return (
+    <article className="reading panel workshop">
+      <Link to="/workshop">Все мини-темы</Link>
+      <h1>{topic.title}</h1>
+      {visitFailed && <p role="alert">Не удалось запомнить место в маршруте.</p>}
+      <p>Около {topic.minutes} минут · учебные данные</p>
+      <ol aria-label="Этапы мини-темы">
+        {labels.map((label, i) => (
+          <li key={label} aria-current={i === phase ? "step" : undefined}>
+            {label}
+            {i < phase ? " · пройдено" : i === phase ? " · сейчас" : ""}
+          </li>
+        ))}
+      </ol>
+      <h2 aria-live="polite">{labels[phase] ?? "Разбор пройден"}</h2>
+      {phase === 0 && (
+        <>
+          <p>{topic.why}</p>
+          <p>
+            <strong>Пример. </strong>
+            {topic.example}
+          </p>
+          <button className="button primary" disabled={busy} onClick={advance}>
+            Дальше · Мини-тест
+          </button>
+        </>
+      )}
+      {phase === 1 && (
+        <>
+          <p>{topic.question}</p>
+          <div className="button-row">
+            {topic.choices.map((choice, i) => (
+              <button
+                className="button secondary"
+                disabled={busy}
+                key={choice}
+                onClick={() =>
+                  i === topic.right ? advance() : setFeedback(topic.mistake)
+                }
+              >
+                {choice}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      {(phase === 2 || phase === 3) && (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (isCommand) {
+              const result = trainingFiles(phase === 3)(answer);
+              setOutput(previous => topic.id === "process-groups" && previous
+                ? [...new Set([...previous.split("\n\n"), result])].join("\n\n")
+                : result);
+              setAnswer("");
+              setFeedback("");
+              return;
+            }
+            const words = answer.trim().split(/\s+/);
+            const word = topic.caseInsensitiveWord;
+            if (word && words[1]?.toLowerCase() === word) words[1] = word;
+            if (topic.files && !hasEvidence(topic.id, output, example[1], phase === 3)) {
+              setFeedback("Сначала получи вывод для задания в учебном терминале.");
+              return;
+            }
+            if (words.join(" ") === example[1]) void advance();
+            else
+              setFeedback(
+                phase === 2
+                  ? "Пока не совпало. " +
+                      (topic.practiceMistake ?? topic.mistake)
+                  : "Результат не подтверждён. Проверь свой разбор или вернись к практике.",
+              );
+          }}
+        >
+          <p>
+            {phase === 2
+              ? "Мини-тест пройден. Попробуй на примере."
+              : "Новый случай. Реши самостоятельно без подсказок."}
+          </p>
+          <pre>{example[0]}</pre>
+          {topic.files && (
+            <>
+              <p>Учебный терминал в браузере. Введи команду и нажми Enter.
+                Затем отправь ответ в том же поле. Файлы компьютера недоступны.</p>
+              <output style={{ whiteSpace: "pre-wrap" }}>{output}</output>
+            </>
+          )}
+          <label>
+            {topic.task}
+            <input
+              value={answer}
+              autoComplete="off"
+              disabled={busy}
+              onChange={(event) => {
+                setAnswer(event.target.value);
+                setFeedback("");
+              }}
+            />
+          </label>
+          <div className="button-row">
+            <button
+              className="button primary"
+              disabled={!answer.trim() || busy}
+            >
+              {isCommand
+                ? "Выполнить"
+                : phase === 2
+                ? "Проверить и перейти к экзамену"
+                : "Проверить экзамен"}
+            </button>
+            {phase === 2 ? (
+              <button
+                disabled={busy}
+                className="button secondary"
+                type="button"
+                onClick={() => setHint(true)}
+              >
+                Подсказка
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="button secondary"
+                disabled={busy}
+                onClick={() => show(2)}
+              >
+                Вернуться к практике
+              </button>
+            )}
+          </div>
+          {hint && phase === 2 && <p>{topic.hint}</p>}
+        </form>
+      )}
+      {feedback && (
+        <p role="alert" className="error-box">
+          {feedback}
+        </p>
+      )}
+      {phase === 4 && (
+        <>
+          <p>
+            Самостоятельный ответ совпал с учебными данными. Это не проверка
+            работающей инфраструктуры.
+          </p>
+          {block && block.labs.length > 0 && <p>Практика блока · {block.labs.join(", ")}. <Link to="/labs">О локальной практике</Link></p>}
+          <Link to={next ? "/workshop/" + next.id : "/workshop"}>
+            {next
+              ? "Следующая мини-тема · " + next.title
+              : "Вернуться к итогам маршрута"}
+          </Link>
+        </>
+      )}
+      {phase > 0 && (
+        <div className="button-row">
+          <button
+            type="button"
+            className="text-button"
+            disabled={busy}
+            onClick={() => show(0)}
+          >
+            Повторить с теории
+          </button>
+        </div>
+      )}
+      <Link to={"/lesson/" + topic.lesson}>Открыть связанный урок</Link>
+    </article>
+  );
+}
+
+export function TopicPage({ id }: { id?: string }) {
+  const topic = topics.find((t) => t.id === id);
+  return topic ? (
+    <MiniTopic key={topic.id} topic={topic} />
+  ) : (
+    <Link to="/workshop">К списку мини-тем</Link>
+  );
+}

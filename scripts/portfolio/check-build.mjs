@@ -1,6 +1,7 @@
 // Development check/build runner. Publication and project credit are intentionally gated.
 import { execFileSync as exec } from "node:child_process";
 import {
+  chmod,
   mkdtemp,
   readFile,
   writeFile,
@@ -63,6 +64,9 @@ try {
     const committed = exec("git", ["-C", source, "show", commit + ":" + name]);
     await writeFile(join(directory, name), committed);
   }
+  // COPY uses root ownership. Keep the temporary directory private while making
+  // the copied application readable by the runtime UID even under umask 077.
+  await chmod(join(directory, "app.py"), 0o644);
   const ci = JSON.parse(await readFile(join(directory, "ci.json"), "utf8"));
   if (
     !Array.isArray(ci.test) ||

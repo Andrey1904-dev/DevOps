@@ -1,0 +1,126 @@
+[
+  {
+    "title": "Основы IT",
+    "outcome": "Отделить симптом от предположения, найти процесс и файл, оценить потребность в памяти и месте.",
+    "topics": [
+      "fact",
+      "resources",
+      "process",
+      "path"
+    ],
+    "labs": [],
+    "question": "it-basics"
+  },
+  {
+    "title": "Linux",
+    "outcome": "Прочитать настройки и журнал, сопоставить процесс с пользователем и объяснить отказ доступа.",
+    "topics": [
+      "where",
+      "locate",
+      "read-config",
+      "read-log",
+      "latest",
+      "filter",
+      "linux",
+      "identity",
+      "process-user",
+      "signal",
+      "config-read",
+      "config-path",
+      "process-groups"
+    ],
+    "labs": [
+      "first-day-files",
+      "identity-report",
+      "shift-access",
+      "process-stall",
+      "log-failure",
+      "linux-final-exam"
+    ],
+    "question": "linux-access"
+  },
+  {
+    "title": "Сети и HTTP",
+    "outcome": "Локализовать сбой по имени, соединению и ответу сервиса. Проверить направление запроса в Nginx.",
+    "topics": [
+      "dns",
+      "tcp",
+      "loopback",
+      "proxy"
+    ],
+    "labs": [
+      "network-dns-tls",
+      "network-loopback",
+      "site-recovery",
+      "network-final-exam"
+    ],
+    "question": "site-recovery"
+  },
+  {
+    "title": "Администрирование",
+    "outcome": "Выбрать резервную копию, проверить восстановление и оценить возможную потерю изменений.",
+    "topics": [
+      "backup"
+    ],
+    "labs": [
+      "backup-recovery"
+    ],
+    "question": "admin-recovery"
+  },
+  {
+    "title": "Git, Bash, Python и SQL",
+    "outcome": "Проверить изменения перед коммитом, совместить правки, остановить ошибочный сценарий и подготовить отчёт.",
+    "topics": [
+      "git-stage",
+      "git-merge",
+      "bash",
+      "python",
+      "api",
+      "sql"
+    ],
+    "labs": [
+      "git-merge",
+      "bash-backup",
+      "python-report",
+      "rest-report",
+      "sql-report",
+      "automation-exam"
+    ],
+    "question": "automation-exam"
+  },
+  {
+    "title": "Docker, CI/CD и Ansible",
+    "outcome": "Связать коммит с образом и запуском, проверить повторяемость настройки и работоспособность выпуска.",
+    "topics": [
+      "container",
+      "image",
+      "build",
+      "pipeline",
+      "compose",
+      "deploy",
+      "ansible"
+    ],
+    "labs": [
+      "compose-release",
+      "ansible-config"
+    ],
+    "question": "ansible-foundations"
+  },
+  {
+    "title": "Восстановление и передача смены",
+    "outcome": "Принять решение об откате, найти связанные запросы и подтвердить восстановление операции клиента.",
+    "topics": [
+      "budget",
+      "candidate",
+      "logs",
+      "correlate",
+      "restore",
+      "recovery",
+      "handoff"
+    ],
+    "labs": [
+      "release-publish"
+    ],
+    "question": "admin-support"
+  }
+]
