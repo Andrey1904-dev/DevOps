@@ -17,7 +17,10 @@ export function Practice({ids}:{ids:string[]}){
   <strong key={id}> · Практика зачтена — {labName(id)}</strong>)}</>;
 }
 export function Proof(){
- const [task,select]=useState("compose-release");
+ const [task,select]=useState(()=>{
+   const requested=new URLSearchParams(location.search).get("task");
+   return requested && tasks.includes(requested) ? requested : "compose-release";
+ });
  const [pin,setPin]=useState("");
  const [msg,setMsg]=useState("");
  const client=useQueryClient();

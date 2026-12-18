@@ -1,3 +1,4 @@
+import labNames from "../../../browser-release/content/lab-names.json";
 import { Defense } from "./Defense";
 import { TopicList, TopicPage, TopicLink } from "./ServiceRoute";
 import serviceGuide from "../../../labs/service-route/GUIDE.md?raw";
@@ -1610,6 +1611,8 @@ function Review() {
   );
 }
 function Labs() {
+  const task = new URLSearchParams(location.search).get("task");
+  const selected = task && Object.hasOwn(labNames,task) ? labNames[task as keyof typeof labNames] : null;
   const progress=useProgress();
   return (
     <>
@@ -1618,6 +1621,7 @@ function Labs() {
         title="Лаборатории"
         text="Настоящие команды требуют настоящего изолированного окружения."
       />
+      {selected && <p className="panel">В терминале агента выбери «{selected}». <Link to="/career">Вернуться к навыкам</Link></p>}
       <div className="panel lab-unavailable">
         <div className="lab-icon">
           <Terminal size={40} />

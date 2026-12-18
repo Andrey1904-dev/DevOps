@@ -1,3 +1,4 @@
+import { JuniorPath } from "./JuniorPath";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -27,7 +28,7 @@ const common: Direction[] = [
   [
     "Компьютерные сети",
     "Различи сбой разрешения имени и недоступность сервиса.",
-    ["client-server", "internet-basics"],
+    ["network-names-web", "network-loopback"],
   ],
 ];
 const matrix: Record<Role, Direction[]> = {
@@ -54,17 +55,17 @@ const matrix: Record<Role, Direction[]> = {
     [
       "Контейнеры",
       "Объясни границу изоляции и воспроизведи запуск приложения.",
-      ["vm-containers"],
+      ["compose-foundations"],
     ],
     [
       "Git и автоматизация",
       "Покажи историю изменения скрипта и тест отказа.",
-      [],
+      ["git-branches", "bash-safe-backup"],
     ],
     [
       "Выпуск и откат",
       "Проверь состояние сервиса после выпуска и верни рабочую версию.",
-      [],
+      ["registry-release-lab"],
     ],
   ],
 };
@@ -279,14 +280,13 @@ export default function CareerCabinet({
       <div className="page-intro">
         <h1>Карьерный центр</h1>
         <p>
-          Первый ориентир — работа системным администратором или Junior DevOps
-          от 70 000 ₽ на руки.
+          Выбери направление для резюме. Практический маршрут общий.
         </p>
       </div>
       <label>
         Карьерный маршрут
         <select value={role} onChange={(e) => setRole(e.target.value as Role)}>
-          <option value="sysadmin">Системный администратор</option>
+          <option value="sysadmin">Младший Linux-администратор</option>
           <option value="devops">Junior DevOps</option>
         </select>
       </label>
@@ -305,6 +305,10 @@ export default function CareerCabinet({
         )}
       </div>
       {tab === "Навыки" ? (
+        <>
+          <JuniorPath passed={progress.practicalLessonIds}/>
+          <details className="panel">
+            <summary>Дополнительные ориентиры по выбранной роли</summary>
         <div className="skill-grid">
           {matrix[role].map(([title, task, ids]) => (
             <section className="panel skill-card" key={title}>
@@ -332,6 +336,8 @@ export default function CareerCabinet({
             </section>
           ))}
         </div>
+          </details>
+        </>
       ) : query.isError ? (
         <p role="alert">Не удалось загрузить карьерные записи.</p>
       ) : query.isPending ? (

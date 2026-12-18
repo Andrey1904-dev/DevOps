@@ -1,5 +1,6 @@
+import {JuniorPath} from "../../../../apps/web/src/JuniorPath";
 import {Defense} from "../../../../apps/web/src/Defense";
-import {Proof,Practice} from "./Proof";
+import {Proof,Practice,useProofs} from "./Proof";
 import {useEffect,useState} from "react";
 import {createRoot} from "react-dom/client";
 import {BrowserRouter,Link,NavLink,Route,Routes,useLocation,useParams} from "react-router-dom";
@@ -17,16 +18,27 @@ function Home(){
     <p>Разберись, почему сайт не отвечает. Научись читать журналы, проверять права и выпускать изменения. Начни с одного наблюдения, даже если ты впервые слышишь о Linux.</p>
     <p><strong>42 мини-темы · 7 блоков</strong> · теория, мини-тест, практика и экзамен</p>
     <section><CourseEntry/></section>
+    <p>Начни без Docker. Он понадобится для живых лабораторий на компьютере.</p>
+    <p><Link to="/career">Первые шаги к первой работе</Link></p>
     <Link to="/labs">Чем тренажёр отличается от практики на Linux?</Link>
   </article>
 }
+function CareerSkills(){
+ const {data,error}=useProofs();
+ if(error)return <p role="alert">Не удалось прочитать результаты практики.</p>;
+ if(!data)return <p>Читаем результаты…</p>;
+ const labs=new Set(data.filter(r=>String(r.value).startsWith("ok:")).map(r=>r.id.slice(6)));
+ return <JuniorPath pages passed={lessons.filter(l=>l.labIds.some(id=>labs.has(id))).map(l=>l.id)}/>;
+}
 function Local(){
+  const {search}=useLocation();
   return <article className="reading panel">
     <span className="kicker">ПРАКТИКА · ДВА РЕЖИМА</span><h1>Лаборатории Linux</h1>
     <h2>Здесь, в браузере</h2>
     <p>Можно пройти все 42 мини-темы. Учебный терминал работает с подготовленными данными. Он не выполняет команды на твоём компьютере. Сайт не подключается к Docker или локальному агенту.</p>
+    <p>Для первого занятия с файлами выбери «Итоговая миссия: передача смены». Если Docker недоступен, запусти Docker Desktop и дождись готовности. Техническая приёмка для занятий не нужна.</p>
     <a href="#final-proof">К финалу и портфелю</a>
-    <Proof/>
+    <Proof key={search}/>
     <section id="final-proof">
       <h2>Финал и портфель</h2>
       <p>Самостоятельный инцидент проходит на Маке. В локальной Academy открой «Практикум NEXUS» и перейди к финалу. Для выпуска и отката выбери соответствующее задание в «Моей практике» выше.</p>
@@ -102,7 +114,7 @@ function App(){
  return <>
    <nav className="public" aria-label="Разделы"><NavLink to="/" end>DevOps <b>Academy</b></NavLink>
      <NavLink to="/workshop">Маршрут</NavLink><NavLink to="/academy">Уроки</NavLink>
-     <NavLink to="/labs">Лаборатории</NavLink><NavLink to="/career">Собеседование</NavLink>
+     <NavLink to="/labs">Лаборатории</NavLink><NavLink to="/career">Карьера</NavLink>
    </nav>
    <main><Routes>
     <Route path="/" element={<Home/>}/>
@@ -110,7 +122,7 @@ function App(){
     <Route path="/workshop/:id" element={<Topic/>}/>
     <Route path="/lesson/:id" element={<RouteLesson/>}/>
     <Route path="/academy" element={<Catalog/>}/>
-    <Route path="/career" element={<article className="reading panel"><h1>Собеседование</h1><Link to="/labs#final-proof">Финал и портфель</Link><BlockProgress interview/></article>}/>
+    <Route path="/career" element={<article className="reading panel"><h1>Карьерный центр</h1><CareerSkills/><h2>Собеседование</h2><Link to="/labs#final-proof">Финал и портфель</Link><BlockProgress interview/></article>}/>
     <Route path="/labs" element={<Local/>}/>
     <Route path="*" element={<Link to="/">К началу</Link>}/>
    </Routes></main>
