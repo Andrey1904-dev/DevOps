@@ -1,3 +1,5 @@
+import {JuniorGuide} from "./Junior";
+import guides from "../../../content/junior.json";
 import {JuniorPath} from "../../../../apps/web/src/JuniorPath";
 import {Defense} from "../../../../apps/web/src/Defense";
 import {Proof,Practice,useProofs} from "./Proof";
@@ -31,17 +33,22 @@ function CareerSkills(){
 }
 function Local(){
   const {search}=useLocation();
+  const params=new URLSearchParams(search);
+  const guide=guides.find(g=>String(g.id)===params.get("junior"));
+  if(guide)return <JuniorGuide guide={guide} part={params.get("part")}/>;
   return <article className="reading panel">
     <span className="kicker">ПРАКТИКА · ДВА РЕЖИМА</span><h1>Лаборатории Linux</h1>
     <FilePreparation />
     <h2>Здесь, в браузере</h2>
     <p>Можно пройти все 42 мини-темы. Учебный терминал работает с подготовленными данными. Он не выполняет команды на твоём компьютере. Сайт не подключается к Docker или локальному агенту.</p>
     <p>Для первого занятия с файлами выбери «Итоговая миссия: передача смены». Если Docker недоступен, запусти Docker Desktop и дождись готовности. Техническая приёмка для занятий не нужна.</p>
+    <p><Link to="/workshop">К девяти заданиям Junior в блоках маршрута</Link></p>
     <a href="#final-proof">К финалу и портфелю</a>
     <Proof key={search}/>
     <section id="final-proof">
       <h2>Финал и портфель</h2>
       <p>Самостоятельный инцидент проходит на Маке. В локальной Academy открой «Практикум NEXUS» и перейди к финалу. Для выпуска и отката выбери соответствующее задание в «Моей практике» выше.</p>
+      <p><Link to="/labs?junior=9">Условия защиты и пробного интервью</Link></p>
       <Defense notes={db.settings} pages/>
     </section>
     <h2>На своём компьютере</h2>
@@ -106,11 +113,11 @@ function RouteLesson(){
 }
 function Topic(){return <TopicPage id={useParams().id}/>}
 function App(){
- const {pathname,hash}=useLocation();
+ const {pathname,hash,search}=useLocation();
  useEffect(()=>{
    if(hash==="#final-proof")document.getElementById("final-proof")?.scrollIntoView();
    else window.scrollTo(0,0);
- },[pathname,hash]);
+ },[pathname,hash,search]);
  return <>
    <nav className="public" aria-label="Разделы"><NavLink to="/" end>DevOps <b>Academy</b></NavLink>
      <NavLink to="/workshop">Маршрут</NavLink><NavLink to="/academy">Уроки</NavLink>

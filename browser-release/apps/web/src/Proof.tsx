@@ -16,8 +16,9 @@ export function Practice({ids}:{ids:string[]}){
  return <>{ids.filter(id=>data?.some(r=>r.id==="proof:"+id && String(r.value).startsWith("ok:"))).map(id=>
   <strong key={id}> · Практика зачтена — {labName(id)}</strong>)}</>;
 }
-export function Proof(){
+export function Proof({junior}:{junior?:{task:string;label:string}}){
  const [task,select]=useState(()=>{
+   if(junior)return junior.task;
    const requested=new URLSearchParams(location.search).get("task");
    return requested && tasks.includes(requested) ? requested : "compose-release";
  });
@@ -27,7 +28,7 @@ export function Proof(){
  const {data:records=[],error}=useProofs();
  const id="proof:"+task;
  const current=String(records.find(r=>r.id===id)?.value??"");
- const done=records.filter(r=>String(r.value).startsWith("ok:"));
+ const done=records.filter(r=>tasks.includes(r.id.slice(6)) && String(r.value).startsWith("ok:"));
  const reload=()=>client.invalidateQueries({queryKey:["proofs"]});
  async function begin(){
   try{
@@ -58,22 +59,38 @@ export function Proof(){
    await reload();setPin("");setMsg("Проверка зачтена.");
   }catch{setMsg("Квитанция отклонена. Проверь задание, код, срок, отпечаток и повторное использование.")}
  }
- return <section><h2>Моя практика · {done.filter(r=>r.id!=="proof:portfolio").length} из 20</h2>
+ return <section className="proof">{junior?<><h2>Проверка · {junior.label}</h2>
+ <p>Квитанция подтверждает технический результат. Она учитывается отдельно от 20 лабораторий. Объяснение решения остаётся за тобой.</p></>:<>
+ <h2>Моя практика · {done.filter(r=>r.id!=="proof:portfolio").length} из 20</h2>
  <p>Личный учёт в этом профиле браузера. Подпись подтверждает локальную проверку, не независимую сертификацию.</p>
- {error&&<p role="alert">Хранилище недоступно</p>}
+
  <ul>{done.map(r=><li key={r.id}>{labName(r.id.slice(6))} · зачтено</li>)}</ul>
  <label>Задание <select style={{width:"100%"}} value={task} onChange={e=>{select(e.target.value);setMsg("");setPin("")}}>{tasks.map(t=><option key={t} value={t}>{labName(t)}</option>)}</select></label>
+ <p>Для полной версии на Маке открой в Терминале папку <code>~/Projects/devops-academy-junior</code>. Если она установлена в другом месте, используй её путь. В ней должен быть файл <code>scripts/junior.sh</code>.</p>
+ <details><summary>Если установлена прежняя версия без junior.sh</summary>
+ <p>Для прежних лабораторий в настроенной папке используй прежние команды. В отдельных терминалах запусти сайт и агент. После проверки выполни последнюю команду в третьем терминале.</p>
+ <pre>{'bash scripts/learn.sh\nPATH="$PWD/.git/local/bin:$PATH" npm run agent\nPATH="$PWD/.git/local/bin:$PATH" node scripts/academy-proof.mjs'}</pre>
+ <p>Для девяти новых работ нужна полная локальная Academy с разделом «Практика Junior».</p>
+ </details>
+ </>}
+ {error&&<p role="alert">Хранилище недоступно</p>}
  {current.startsWith("ok:")?<p>Результат сохранён. Повторный зачёт исключён.</p>:<>
  <button className="button primary" onClick={begin}>{current?"Заменить код":"Получить код попытки"}</button>
  {current&&<>
  <p>Код для этого браузера действует сутки. Смена кода отменит предыдущую попытку.</p><code id="challenge">{current}</code>
+ {junior?<p>Выполни выбранную часть по локальному условию. После успешной проверки из той же папки на Маке запусти команду ниже. Когда программа попросит код, вставь код попытки из этой вкладки.</p>:<>
  <p>1. На Маке запусти Docker Desktop. В каталоге обновлённой локальной академии выполни в отдельных терминалах:</p>
- <pre>bash scripts/learn.sh{"\n"}PATH="$PWD/.git/local/bin:$PATH" npm run agent</pre>
- {task==="portfolio"?<p>2. В локальном практикуме открой «Финал и портфель». Собери свой проект. Для проверки запусти из корня проекта следующую команду с runId своей сборки. Здесь используй код Pages вместо локальной попытки.</p>:<p>2. Вручную открой http://127.0.0.1:4173/labs на Маке. Нажми «Открыть терминал и задание». Выбери «{labName(task)}», введи код сопряжения из терминала только в окне агента. Запусти стенд, выполни задание и нажми проверку. {task==="compose-release"&&"Восстанови ответ приложения через Nginx после ошибки 502."}</p>}
- {task==="portfolio"&&<pre>python3 labs/service-route/portfolio.py {current.split(".")[1]} RUN_ID</pre>}
+ <pre>{"cd ~/Projects/devops-academy-junior\nbash scripts/junior.sh web"}</pre>
+ <p>Во втором терминале запусти агент.</p>
+ <pre>{"cd ~/Projects/devops-academy-junior\nbash scripts/junior.sh agent"}</pre>
+ {task==="portfolio"?<p>2. В локальном практикуме открой «Финал и портфель». Собери свой проект. Для проверки запусти из корня полной Academy следующую команду с runId своей сборки. Здесь используй код Pages вместо локальной попытки.</p>:<p>2. Вручную открой http://127.0.0.1:4173/labs на Маке. Нажми «Открыть терминал и задание». Выбери «{labName(task)}», введи код сопряжения из терминала только в окне агента. Запусти стенд, выполни задание и нажми проверку. {task==="compose-release"&&"Восстанови ответ приложения через Nginx после ошибки 502."}</p>}
+ {task==="portfolio"&&<><p>Если в новом терминале недоступна команда node, перед работой с портфелем подключи локальные инструменты в этой вкладке.</p>
+ <pre>export PATH="$(git rev-parse --path-format=absolute --git-common-dir)/local/bin:$HOME/.docker/bin:$PATH"</pre>
+ <pre>python3 labs/service-route/portfolio.py {current.split(".")[1]} RUN_ID</pre></>}
  <p>3. После успеха в новом терминале из корня академии запусти проверку. Вставь код попытки выше только в запрос программы.</p>
- <pre>PATH="$PWD/.git/local/bin:$PATH" node scripts/academy-proof.mjs</pre>
- <p>4. Перенеси только созданный JSON из .local. На Mac открой выбор файла и нажми ⇧⌘G. Отпечаток из терминала введи отдельно. Не передавай код сопряжения или журналы.</p>
+ </>}
+ <pre>bash scripts/junior.sh proof</pre>
+ <p>Вернись на Pages в этот профиль. Перенеси только созданный JSON по пути из терминала. На Mac открой выбор файла и нажми ⇧⌘G. Сначала введи отпечаток из терминала, затем выбери файл. Не передавай код сопряжения или журналы.</p>
  <label>Отпечаток из терминала <input autoComplete="off" value={pin} onChange={e=>setPin(e.target.value)}/></label>
  <label>Импорт квитанции <input type="file" accept=".json" onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void accept(f)}}/></label>
  </>}</>}

@@ -1,3 +1,4 @@
+import { JuniorLinks } from "./Junior";
 import { trainingFiles, hasEvidence } from "./TrainingFiles";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
@@ -148,6 +149,7 @@ export function TopicList() {
       )}
       <p>Материалы каталога доступны из каждого разбора. После блока открой нужное задание по названию. Рядом есть ссылка на урок для подготовки. Без Docker можно продолжить разборы, практический зачёт останется открытым.</p>
       <p><Link to="/labs">Как перейти к локальной практике Linux</Link></p>
+      <p>В браузере — 42 мини-темы. В полной Academy на Маке — 20 лабораторий и 9 заданий Junior в соответствующих блоках. Номера заданий совпадают с локальной версией. Для каждого указаны среда и способ проверки. Квитанции Junior учитываются отдельно. Прогресс хранится раздельно, возвращайся на Pages в этот же профиль.</p>
       <BlockProgress />
     </section>
   );
@@ -169,6 +171,10 @@ export function BlockProgress({ interview = false }: { interview?: boolean }) {
   const { data } = useSteps();
   const events = useQuery({ queryKey: ["events"], queryFn: () => db.events.toArray() });
   const proofs = useProofs();
+  useEffect(() => {
+    if (data && events.data && location.hash.startsWith("#block-"))
+      document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }, [data, events.data]);
   const passed = new Set(proofs.data?.filter(r=>String(r.value).startsWith("ok:")).map(r=>r.id.slice(6)));
   if (events.error || proofs.error) return <p role="alert">Не удалось загрузить результаты практики.</p>;
   if (!data || !events.data) return null;
@@ -180,7 +186,7 @@ export function BlockProgress({ interview = false }: { interview?: boolean }) {
         .filter(({topic}) => block.topics.includes(topic.id));
       const missing = items.filter(({index}) => data.steps[index] !== 4);
       const lesson = lessons.find(l => l.id === block.question)!;
-      return <section key={block.question}>
+      return <section id={"block-" + block.topics.at(-1)} key={block.question}>
         <h3>{number + 1}. {block.title}</h3>
         <p>{block.outcome}</p>
         <strong>Разборы · {items.length - missing.length} из {items.length}</strong>
@@ -189,6 +195,7 @@ export function BlockProgress({ interview = false }: { interview?: boolean }) {
             <Link to={"/workshop/" + topic.id}>{topic.title}</Link> · {topic.minutes} мин · {labels[data.steps[index]] ?? "экзамен сдан"}<TopicPractice lesson={topic.lesson}/>
           </li>)}
         </ol>
+        <JuniorLinks after={block.topics.at(-1)!} />
         {block.labs.length > 0 && <>
           <Link to="/labs">О локальной практике</Link>
           {block.labs.includes("first-day-files") && <FilePreparation />}
@@ -432,6 +439,7 @@ export function MiniTopic({ topic }: { topic: Topic }) {
             Ответ совпал с учебными данными. Работа в реальной среде
             проверяется отдельно.
           </p>
+          {block && <JuniorLinks after={topic.id} />}
           {block && block.labs.length > 0 && (
             <>
               <h3>Практика блока · {block.title}</h3>

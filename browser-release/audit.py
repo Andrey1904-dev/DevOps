@@ -22,3 +22,17 @@ for p in [root/'index.html',*assets,root/'licenses.txt']:
  hits=re.findall(r'(?i)gh[pousr]_[0-9a-z]{12}|github_pat_|\.env\b|/Users/|\.local/|supabase|token=|password=|VITE_|127\.0\.0\.1:4318|secret[_-]key|BEGIN [A-Z ]*KEY|/workspace/|incident-report|\.jsonl|devops-academy-v1|__academy/receipt|publish-release\.py|sourceMappingURL',s)
  print("sensitive matches",set(hits))
 print("public files",sum(f.is_file() for f in root.rglob('*')))
+
+# Audit the public handoff without importing any private local checkers.
+guides=json.load(open("content/junior.json"))
+blocks=json.load(open("content/first-job.json"))
+assert len(blocks)==7 and len(top)==42
+assert len([lab for b in blocks for lab in b["labs"]])==20
+assert sorted(g["id"] for g in guides)==list(range(1,10))
+assert all(g["after"] in {b["topics"][-1] for b in blocks} for g in guides)
+assert all(g["title"] in js and g["where"] and g["evidence"] and g["start"] for g in guides)
+assert {g["id"]:g["parts"] for g in guides if g["parts"]}=={
+    4:["compose"],5:["monitor"],6:["bash","python","sql"],7:["network","infra"],8:["exam"]}
+assert not any(item in js for item in ("labs/junior/test_", "labs/junior/inside.py",
+    "labs/junior/ticket.py", "observations.json", "/Users/", "/private/tmp/", "BEGIN PRIVATE KEY"))
+print("Junior route: 9 guides, 8 separate technical checks, 20 original labs")

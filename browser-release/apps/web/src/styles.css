@@ -2611,3 +2611,11 @@ hr {
   overflow-wrap: anywhere;
 }
 .workshop .topic-reference p { margin: 0; padding-bottom: 14px; }
+
+#root .reading h4 { margin: 18px 0 6px; font-weight: 700 }
+#root .junior-guide, #root .proof { overflow-wrap: anywhere }
+#root .junior-guide nav { display: flex; flex-wrap: wrap; gap: 16px; margin-block: 16px }
+.junior-guide [aria-current] { font-weight: bold; text-decoration: underline }
+.proof label { display: block; margin-block: 12px }
+.proof input, .proof select { display: block; max-width: 100%; margin-top: 6px }
+#root .junior-guide pre, #root .proof pre { white-space: pre-wrap; overflow-wrap: anywhere }
