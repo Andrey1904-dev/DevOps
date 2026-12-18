@@ -94,13 +94,14 @@ export function CourseEntry() {
   const topic = topics[pending[0]];
   const started = visits.length || events.data.length || steps.some(Boolean);
   return <>
+    {!started && <p>Первый урок проходит в браузере без Docker и виртуальной машины. Локальная Academy с Docker понадобится для живых лабораторий Linux.</p>}
     <h2>{lesson?.title ?? topic?.title ?? "Практика на сервисе"}</h2>
     <p>{lesson ? "Материал из каталога · продолжи с первого нерешённого задания" :
       topic ? labels[steps[pending[0]]] + " · около " + topic.minutes + " мин · учебные данные" :
       "Разборы завершены. Узнай, как перейти к практике Linux на своём компьютере."}</p>
     <Link className="button primary" to={lesson ? "/lesson/" + lesson.id + resume :
       topic ? "/workshop/" + topic.id : "/labs"}>{started ? "Продолжить" : "Начать"}</Link>
-    <div className="button-row"><Link className="text-button" to="/workshop">Все этапы и лаборатории</Link></div>
+    <div className="button-row"><Link className="text-button" to="/workshop">Все этапы и лаборатории</Link> · {topics.length} мини-тем</div>
   </>;
 }
 
@@ -152,6 +153,14 @@ export function TopicList() {
   );
 }
 
+export function FilePreparation() {
+  return <p>Перед первой файловой лабораторией «{labName("first-day-files")}» пройди по порядку{" "}
+    <Link to="/lesson/files-create">создание файлов и каталогов</Link>,{" "}
+    <Link to="/lesson/files-copy-move">копирование и перемещение</Link>, затем{" "}
+    <Link to="/lesson/files-read-delete">чтение и безопасное удаление</Link>.
+  </p>;
+}
+
 export function BlockProgress({ interview = false }: { interview?: boolean }) {
   const { data } = useSteps();
   const events = useQuery({ queryKey: ["events"], queryFn: () => db.events.toArray() });
@@ -178,6 +187,7 @@ export function BlockProgress({ interview = false }: { interview?: boolean }) {
         </ol>
         {block.labs.length > 0 && <>
           <Link to="/labs">О локальной практике</Link>
+          {block.labs.includes("first-day-files") && <FilePreparation />}
           <ul>{block.labs.map(id => {
             const source = lessons.find(l => l.labIds.includes(id))!;
             return <li key={id}><Link to={"/lesson/" + source.id}>{labName(id)}</Link> · {passed.has(id) ? "Практика зачтена" : "нужна практика"}</li>;
@@ -189,6 +199,37 @@ export function BlockProgress({ interview = false }: { interview?: boolean }) {
     <p>Kubernetes, Terraform и дальнейшая специализация не входят в этот выпуск.</p>
     <Link to={interview ? "/workshop" : "/career"}>{interview ? "К маршруту" : "Подготовиться к собеседованию"}</Link>
   </>;
+}
+
+function shuffle(choices: string[]) {
+  const order = [...choices];
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
+function QuizChoices({ topic, busy, onCorrect, onMistake }: {
+  topic: Topic;
+  busy: boolean;
+  onCorrect: () => void;
+  onMistake: () => void;
+}) {
+  const [order, setOrder] = useState(() => shuffle(topic.choices));
+  function choose(choice: string) {
+    if (choice === topic.choices[topic.right]) return onCorrect();
+    onMistake();
+    const next = shuffle(topic.choices);
+    if (next.every((value, i) => value === order[i])) next.push(next.shift()!);
+    setOrder(next);
+  }
+  return <div className="button-row">
+    {order.map(choice => (
+      <button className="button secondary" disabled={busy} key={choice}
+        onClick={() => choose(choice)}>{choice}</button>
+    ))}
+  </div>;
 }
 
 export function MiniTopic({ topic }: { topic: Topic }) {
@@ -271,20 +312,8 @@ export function MiniTopic({ topic }: { topic: Topic }) {
       {phase === 1 && (
         <>
           <p>{topic.question}</p>
-          <div className="button-row">
-            {topic.choices.map((choice, i) => (
-              <button
-                className="button secondary"
-                disabled={busy}
-                key={choice}
-                onClick={() =>
-                  i === topic.right ? advance() : setFeedback(topic.mistake)
-                }
-              >
-                {choice}
-              </button>
-            ))}
-          </div>
+          <QuizChoices topic={topic} busy={busy} onCorrect={advance}
+            onMistake={() => setFeedback(topic.mistake)} />
         </>
       )}
       {(phase === 2 || phase === 3) && (

@@ -5,7 +5,7 @@ import {useEffect,useState} from "react";
 import {createRoot} from "react-dom/client";
 import {BrowserRouter,Link,NavLink,Route,Routes,useLocation,useParams} from "react-router-dom";
 import {QueryClient,QueryClientProvider,useQuery} from "@tanstack/react-query";
-import {CourseEntry,TopicList,TopicPage,TopicLink,BlockProgress,useVisit} from "./ServiceRoute";
+import {CourseEntry, FilePreparation,TopicList,TopicPage,TopicLink,BlockProgress,useVisit} from "./ServiceRoute";
 import {db} from "./storage";
 import lessons from "../../../content/lessons/index.json";
 import "./styles.css";
@@ -18,7 +18,6 @@ function Home(){
     <p>Разберись, почему сайт не отвечает. Научись читать журналы, проверять права и выпускать изменения. Начни с одного наблюдения, даже если ты впервые слышишь о Linux.</p>
     <p><strong>42 мини-темы · 7 блоков</strong> · теория, мини-тест, практика и экзамен</p>
     <section><CourseEntry/></section>
-    <p>Начни без Docker. Он понадобится для живых лабораторий на компьютере.</p>
     <p><Link to="/career">Первые шаги к первой работе</Link></p>
     <Link to="/labs">Чем тренажёр отличается от практики на Linux?</Link>
   </article>
@@ -34,6 +33,7 @@ function Local(){
   const {search}=useLocation();
   return <article className="reading panel">
     <span className="kicker">ПРАКТИКА · ДВА РЕЖИМА</span><h1>Лаборатории Linux</h1>
+    <FilePreparation />
     <h2>Здесь, в браузере</h2>
     <p>Можно пройти все 42 мини-темы. Учебный терминал работает с подготовленными данными. Он не выполняет команды на твоём компьютере. Сайт не подключается к Docker или локальному агенту.</p>
     <p>Для первого занятия с файлами выбери «Итоговая миссия: передача смены». Если Docker недоступен, запусти Docker Desktop и дождись готовности. Техническая приёмка для занятий не нужна.</p>
