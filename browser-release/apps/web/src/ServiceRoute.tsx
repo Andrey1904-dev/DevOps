@@ -146,7 +146,7 @@ export function TopicList() {
       ) : (
         <p>Все разборы пройдены. Настоящий сервис запускается отдельно на своём компьютере.</p>
       )}
-      <p>Материалы каталога доступны из каждого разбора. После блока открой лаборатории и выбери задание по названию. Без Docker можно продолжить разборы, практический зачёт останется открытым.</p>
+      <p>Материалы каталога доступны из каждого разбора. После блока открой нужное задание по названию. Рядом есть ссылка на урок для подготовки. Без Docker можно продолжить разборы, практический зачёт останется открытым.</p>
       <p><Link to="/labs">Как перейти к локальной практике Linux</Link></p>
       <BlockProgress />
     </section>
@@ -159,6 +159,10 @@ export function FilePreparation() {
     <Link to="/lesson/files-copy-move">копирование и перемещение</Link>, затем{" "}
     <Link to="/lesson/files-read-delete">чтение и безопасное удаление</Link>.
   </p>;
+}
+
+function LabLink({ id }: { id: string }) {
+  return <Link to={"/labs?task=" + id}>{labName(id)}</Link>;
 }
 
 export function BlockProgress({ interview = false }: { interview?: boolean }) {
@@ -190,7 +194,8 @@ export function BlockProgress({ interview = false }: { interview?: boolean }) {
           {block.labs.includes("first-day-files") && <FilePreparation />}
           <ul>{block.labs.map(id => {
             const source = lessons.find(l => l.labIds.includes(id))!;
-            return <li key={id}><Link to={"/lesson/" + source.id}>{labName(id)}</Link> · {passed.has(id) ? "Практика зачтена" : "нужна практика"}</li>;
+            return <li key={id}><LabLink id={id} /> · {passed.has(id) ? "Практика зачтена" : "нужна практика"} ·{" "}
+              <Link to={"/lesson/" + source.id} aria-label={"Урок к заданию «" + labName(id) + "»"}>Урок</Link></li>;
           })}</ul>
         </>}
         {interview && <p><strong>Объясни вслух. </strong>{lesson.interviewQuestions[0]} Приведи пример из своего задания, опиши ошибку и способ повторной проверки.</p>}
@@ -297,6 +302,12 @@ export function MiniTopic({ topic }: { topic: Topic }) {
         ))}
       </ol>
       <h2 aria-live="polite">{labels[phase] ?? "Разбор пройден"}</h2>
+      {(phase === 0 || phase === 2) && topic.reference && (
+        <details className="topic-reference">
+          <summary>Справка · {topic.reference.title}</summary>
+          <p>{topic.reference.body}</p>
+        </details>
+      )}
       {phase === 0 && (
         <>
           <p>{topic.why}</p>
@@ -333,17 +344,22 @@ export function MiniTopic({ topic }: { topic: Topic }) {
             const word = topic.caseInsensitiveWord;
             if (word && words[1]?.toLowerCase() === word) words[1] = word;
             if (topic.files && !hasEvidence(topic.id, output, example[1], phase === 3)) {
-              setFeedback("Сначала получи вывод для задания в учебном терминале.");
+              setFeedback(phase === 2 && output
+                ? "Вывод пока не подходит для проверки. Сверь команду и путь с заданием. Если нужно, открой подсказку."
+                : "Сначала получи вывод для задания в учебном терминале.");
               return;
             }
-            if (words.join(" ") === example[1]) void advance();
-            else
-              setFeedback(
-                phase === 2
-                  ? "Пока не совпало. " +
-                      (topic.practiceMistake ?? topic.mistake)
-                  : "Результат не подтверждён. Проверь свой разбор или вернись к практике.",
-              );
+            if (words.join(" ") === example[1]) {
+              void advance();
+            } else if (phase === 2) {
+              const fields = example[1].split(" ").length;
+              setFeedback(words.length !== fields
+                ? `Проверь формат ответа. Требуется значений — ${fields}, в ответе — ${words.length}.` +
+                  (fields > 1 ? " Раздели их пробелами." : " Введи только запрошенное значение.")
+                : "Пока не совпало. " + topic.practiceMistake);
+            } else {
+              setFeedback("Результат не подтверждён. Проверь свой разбор или вернись к практике.");
+            }
           }}
         >
           <p>
@@ -413,10 +429,15 @@ export function MiniTopic({ topic }: { topic: Topic }) {
       {phase === 4 && (
         <>
           <p>
-            Самостоятельный ответ совпал с учебными данными. Это не проверка
-            работающей инфраструктуры.
+            Ответ совпал с учебными данными. Работа в реальной среде
+            проверяется отдельно.
           </p>
-          {block && block.labs.length > 0 && <p>Практика блока · {block.labs.map(labName).join(", ")}. <Link to="/labs">О локальной практике</Link></p>}
+          {block && block.labs.length > 0 && (
+            <>
+              <h3>Практика блока · {block.title}</h3>
+              <ul>{block.labs.map(id => <li key={id}><LabLink id={id} /></li>)}</ul>
+            </>
+          )}
           <Link to={next ? "/workshop/" + next.id : "/workshop"}>
             {next
               ? "Следующая мини-тема · " + next.title

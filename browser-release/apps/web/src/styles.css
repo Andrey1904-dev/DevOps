@@ -2597,3 +2597,17 @@ hr {
 #root .reading p{margin:14px 0}
 #root .reading section{border-top:1px solid var(--line);padding-top:12px}
 #root .reading pre{overflow:auto;white-space:pre-wrap}
+
+.workshop .topic-reference {
+  margin-block: 12px;
+  padding-inline: 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--surface2);
+}
+.workshop .topic-reference summary {
+  padding-block: 12px;
+  cursor: pointer;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.workshop .topic-reference p { margin: 0; padding-bottom: 14px; }
