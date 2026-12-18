@@ -348,7 +348,7 @@ export function MiniTopic({ topic }: { topic: Topic }) {
         >
           <p>
             {phase === 2
-              ? "Мини-тест пройден. Попробуй на примере."
+              ? <span role="status">Мини-тест пройден. {topic.mistake} Попробуй на примере.</span>
               : "Новый случай. Реши самостоятельно без подсказок."}
           </p>
           <pre>{example[0]}</pre>
