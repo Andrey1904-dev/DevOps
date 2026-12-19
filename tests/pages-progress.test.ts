@@ -72,3 +72,22 @@ it("exports only learning steps, never private notes, bare acceptances or unpubl
   expect((await snapshot(db)).trail).toEqual(["fact", "resources"]);
   expect((await snapshot(db)).mode).toBeNull();
 });
+
+it("restores v1 plain and scene without losing local proof, quiz or later mission step", async () => {
+  const {bookmarkKey, modeKey, readBookmark} = await import("../packages/nexus-r1/model");
+  const {profileKey,useProfileKeys} = await import("../packages/nexus-r1/profileKeys");
+  const old = schema.parse({version:1,mode:"plain",scene:"4-in",steps:{fact:4,resources:2},trail:["resources"],quizzes:[["it-basics-ticket","2026-12-01T10:00:00.000Z"]],receipts:{}});
+  localStorage.setItem(modeKey,"plain");
+  localStorage.setItem(bookmarkKey,JSON.stringify({version:1,scene:"3-start"}));
+  await db.settings.put({id:"proof:first-day-files",value:"ok:1797664000000"});
+  useProfileKeys("test-account");
+  try {
+    await restore(old,true);
+    await restore({...old,steps:{fact:1}},true);
+    expect(readBookmark(localStorage.getItem(profileKey(bookmarkKey)))?.id).toBe("4-in");
+    expect(readBookmark(localStorage.getItem(bookmarkKey))?.id).toBe("3-start");
+    expect((await db.events.get("it-basics-ticket"))?.correct).toBe(true);
+    for(const [id,value] of Object.entries({"proof:first-day-files":"ok:1797664000000","workshop:v1:fact":4,"workshop:v1:resources":2}))
+      expect((await db.settings.get(id))?.value).toBe(value);
+  } finally {localStorage.clear()}
+});
