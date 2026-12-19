@@ -129,11 +129,10 @@ export function TopicList() {
   const passed = steps.filter((s) => s === 4).length;
   return (
     <section>
-      <h1>Путь сервиса NEXUS</h1>
+      <h1>Миссии и практика по главам</h1>
       <p>
         Начни с жалобы на сайт. Найди рабочую папку, прочитай настройки и проверь запрос по журналу. У каждого навыка есть мини-экзамен. Затем
-        запусти сервис в терминале и передай смену. Учебные ответы не
-        подтверждают запуск Linux и не дают XP.
+        запусти сервис в терминале и передай смену. Для зачёта лаборатории нужен результат проверки на твоём компьютере.
       </p>
       <p>
         <strong>
@@ -425,6 +424,7 @@ export function MiniTopic({ topic }: { topic: Topic }) {
               }}
             />
           </label>
+          {phase===2&&topic.reference&&<details><summary>Справка · {topic.reference.title}</summary><p>{topic.reference.body}</p></details>}
           {phase===2&&<button type="button" onClick={()=>setHint(true)}>Подсказка</button>}
           {hint&&phase===2&&<p>{topic.hint}</p>}
           {feedback&&<p ref={alert} tabIndex={-1} role="alert" className="error-box">{feedback}</p>}

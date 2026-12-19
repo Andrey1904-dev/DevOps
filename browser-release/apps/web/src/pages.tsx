@@ -10,7 +10,6 @@ import {createRoot} from "react-dom/client";
 import {BrowserRouter,Link,Route,Routes,useLocation,useParams} from "react-router-dom";
 import {QueryClient,QueryClientProvider,useQuery} from "@tanstack/react-query";
 import {TopicList,TopicPage,TopicLink,BlockProgress,useVisit} from "./ServiceRoute";
-import {Account} from "./Account";
 import {db,openProfile} from "./storage";
 import lessons from "../../../content/lessons/index.json";
 import "./styles.css";
@@ -120,7 +119,7 @@ function App(){
     <Route path="/labs" element={<Local/>}/>
     <Route path="*" element={<Link to="/">К началу</Link>}/>
    </Routes></main>
-   <footer>DevOps Academy · NEXUS 42 · NEXUS P0<br/>Прогресс хранится на устройстве. Для переноса выбери «Профиль» и сохрани копию.</footer>
+   <footer>NEXUS · From Zero<br/>Прогресс хранится на устройстве. Для переноса выбери «Профиль» и сохрани копию.</footer>
  </div>
 }
 void openProfile().then(()=>createRoot(document.getElementById("root")!).render(<QueryClientProvider client={client}><BrowserRouter basename="/DevOps"><App/></BrowserRouter></QueryClientProvider>));

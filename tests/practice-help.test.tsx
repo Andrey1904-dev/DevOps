@@ -50,12 +50,16 @@ it("resumes practice, distinguishes format and reasoning, hides help on exam", a
   expect(screen.getByRole("alert").textContent).toContain(topic.practiceMistake);
   expect((await db.settings.get(id))?.value).toBe(2);
   submit(topic.practice[1]);
-  await screen.findByText("Проверить экзамен");
+  await screen.findByText(topic.exam[0]);
+  expect(screen.getByText("Проверить результат")).toBeTruthy();
   submit("10");
+  expect(screen.getByRole("alert").textContent).toContain("формат");
+  submit("10 10");
   expect((await screen.findByRole("alert")).textContent).toContain("не подтверждён");
   expect(screen.queryByText(topic.reference!.body)).toBeNull();
   expect(screen.queryByText(topic.hint)).toBeNull();
-  expect(screen.queryByText(/формат ответа/)).toBeNull();
+  expect(screen.getByText(topic.format)).toBeTruthy();
+  expect(topic.format).not.toBe(topic.exam[1]);
   expect((await db.settings.get(id))?.value).toBe(3);
   expect(await db.events.count()).toBe(0);
 });
