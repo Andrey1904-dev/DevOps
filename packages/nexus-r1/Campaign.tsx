@@ -104,7 +104,7 @@ function Journal({ p }: { p: Progress }) {
     <section className="port-log" role="status" id="journal">
       <h2>Журнал Джейсона</h2>
       <p>
-        Мини-экзамены · {p.done.size}/42　 Лаборатории · {p.labs.size}/20
+        Мини-экзамены · {p.done.size}/42 ·  Лаборатории · {p.labs.size}/20
       </p>
       {p.job ? (
         <p>

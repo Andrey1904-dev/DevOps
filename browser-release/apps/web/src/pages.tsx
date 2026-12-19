@@ -114,14 +114,14 @@ function RouteLesson(){
   const {id}=useParams(); const l=lessons.find(x=>x.id===id);
   return l?<Lesson key={l.id} lesson={l}/>:<Catalog/>
 }
-function Topic(){const {id}=useParams();return <><PortContext topic={id}/><TopicPage id={id}/></>}
+function Topic(){const {id}=useParams();return <TopicPage id={id}/>}
 function App(){
  const {pathname,hash,search}=useLocation();
  useEffect(()=>{
    const task = new URLSearchParams(search).get("task");
    const section = pathname.startsWith("/lesson/") && task ? document.getElementById("task-"+task) : null;
    if(section) section.scrollIntoView();
-   else if(["#practice","#final-proof","#junior-final"].includes(hash))document.getElementById(hash.slice(1))?.scrollIntoView();
+   else if(["#map","#journal","#chapter","#final-proof","#junior-final"].includes(hash))document.getElementById(hash.slice(1))?.scrollIntoView();
    else window.scrollTo(0,0);
  },[pathname,hash,search]);
  if ((pathname === "/" || pathname.replace(/\/$/,"") === "/port-shift") && storyEnabled(false))
@@ -133,7 +133,7 @@ function App(){
    </nav>
    <main><Routes>
     <Route path="/" element={<Home/>}/>
-    <Route path="/port-shift" element={<PortShift plain/>}/>
+    <Route path="/port-shift" element={<Home/>}/>
     <Route path="/workshop" element={<article className="reading panel"><p><Link to="/port-shift">NEXUS: From Zero · Первая смена у порта</Link></p><Link to="/workshop#junior-final">Выпускные работы Junior</Link><TopicList/><FinalAssignments pages/></article>}/>
     <Route path="/workshop/:id" element={<Topic/>}/>
     <Route path="/lesson/:id" element={<RouteLesson/>}/>

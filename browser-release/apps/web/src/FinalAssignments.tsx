@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import work from "../../../content/junior-final.json";
 
@@ -70,6 +70,16 @@ function TaskCard({ task, pages }: { task: Task; pages: boolean }) {
 }
 
 export function FinalAssignments({ pages = false }: { pages?: boolean }) {
+  useEffect(()=>{
+    const target=new URLSearchParams(location.search).get("work");
+    if(!target||!work.some(t=>t.id===target))return;
+    const element=document.querySelector<HTMLDetailsElement>('[data-task="'+target+'"]');
+    if(element){
+      element.open=true;
+      const frame=requestAnimationFrame(()=>element.scrollIntoView());
+      return ()=>cancelAnimationFrame(frame);
+    }
+  },[]);
   return <section id="junior-final" style={{overflowWrap:"anywhere"}}>
     <h2>После коротких заданий · выпускные работы Junior</h2>
     <p>Для Linux покажи вход по SSH, права пользователей, службу и журнал, сеть и восстановление глазами клиента. Для DevOps покажи чужой репозиторий с ревью и CI, диагностику, сборку Docker, выпуск через Compose, откат и защиту NEXUS.</p>

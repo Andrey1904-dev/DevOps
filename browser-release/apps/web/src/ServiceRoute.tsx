@@ -1,3 +1,4 @@
+import { PortContext } from "./PortShift";
 import { JuniorLinks } from "./Junior";
 import { trainingFiles, hasEvidence } from "./TrainingFiles";
 import { useState, useEffect } from "react";
@@ -96,7 +97,7 @@ export function CourseEntry({ cover = false }: { cover?: boolean } = {}) {
   const started = visits.length || events.data.length || steps.some(Boolean);
   const to = lesson ? "/lesson/" + lesson.id + resume :
     topic ? "/workshop/" + topic.id : "/labs";
-  if (cover) return <Link className="port-start" to={to}>{started ? "Продолжить" : "Начать обучение"}</Link>;
+  if (cover) return <Link className="port-start" to={started ? to : "/port-shift?scene=3-start"}>{started ? "Продолжить" : "Начать обучение"}</Link>;
   return <>
     {!started && <p>Первый урок проходит в браузере без Docker и виртуальной машины. Локальная Academy с Docker понадобится для живых лабораторий Linux.</p>}
     <h2>{lesson?.title ?? topic?.title ?? "Практика на сервисе"}</h2>
@@ -298,6 +299,7 @@ export function MiniTopic({ topic }: { topic: Topic }) {
   const next = topics[pending.find((i) => i !== pos) ?? -1];
   return (
     <article className="reading panel workshop">
+      <PortContext topic={topic.id} phase={phase}/>
       <Link to="/workshop">Все мини-темы</Link>
       <h1>{topic.title}</h1><TopicPractice lesson={topic.lesson}/>
       {visitFailed && <p role="alert">Не удалось запомнить место в маршруте.</p>}

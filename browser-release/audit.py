@@ -10,12 +10,13 @@ for route in routes:
  p=root/route/"index.html";p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(html)
 (root/'.nojekyll').touch()
 assets=list((root/'assets').iterdir())
-assert {a.suffix for a in assets}=={'.css','.js','.svg'} and len(assets)==3
-assert next(a for a in assets if a.suffix=='.svg').read_bytes()==Path('apps/web/src/harbor.svg').read_bytes()
+assert {a.suffix for a in assets}=={'.css','.js','.png'} and len(assets)==4
+assert {a.read_bytes() for a in assets if a.suffix=='.png'}=={Path('../packages/nexus-r1/art',n+'.png').read_bytes() for n in ('cover','lucia')}
 assert set(p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file())=={r+'/index.html' for r in routes}|{'index.html','licenses.txt','.nojekyll'}|{'assets/'+a.name for a in assets}
 js=next(a for a in assets if a.suffix=='.js').read_text()
 assert all(t['title'] in js for t in top)
 for p in [root/'index.html',*assets,root/'licenses.txt']:
+ if p.suffix=='.png': continue
  s=p.read_text()
  print(p,hashlib.sha256(p.read_bytes()).hexdigest())
  print('email patterns',list(set(re.findall(r'[\w.+-]+@[\w.-]+\.[a-z]+',s)))[:8])
@@ -54,3 +55,5 @@ for t in top:
     assert digest in js, t['id']
     assert json.dumps(t['exam'],ensure_ascii=False,separators=(',',':')) not in js
 assert 'Первая смена у порта' in js
+
+assert 'Первое собеседование' in js and 'Чек №017' in js

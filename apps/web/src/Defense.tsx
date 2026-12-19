@@ -29,6 +29,14 @@ function valid(r: Review) {
       (r.decision === "Зачёт" && r.safe && r.marks.every(Boolean)))
   );
 }
+export function hasDefense(value: unknown) {
+  try {
+    const record = JSON.parse(String(value)) as Review;
+    return record?.decision === "Зачёт" && valid(record);
+  } catch {
+    return false;
+  }
+}
 export function Defense({
   notes,
   pages = false,
