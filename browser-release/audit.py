@@ -62,3 +62,35 @@ assert 'Первое собеседование' in js and 'Чек №017' in js
 assert not re.search(r'sb_secret_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]{20,}\.|/Users/macbook|127\.0\.0\.1:4567|PRIVATE KEY', js)
 assert len(set(re.findall(r'sb_publishable_[A-Za-z0-9_-]{20,}',js)))==1
 assert "connect-src https://diepjfzehaxqrklormgw.supabase.co;" in html.decode()
+
+# The catalogue and mission route share IDs but have independent checks.
+lessons = json.load(open("content/lessons/index.json"))
+story = json.load(open("../packages/nexus-r1/story.json"))
+missions = [m for chapter in story["chapters"] for m in chapter["missions"]]
+assert len(lessons) == len({lesson["id"] for lesson in lessons}) == 65
+assert len(missions) == len(top) == len({t["id"] for t in top}) == 42
+seen, prompts = set(), set()
+for lesson in lessons:
+    tasks = lesson["practiceTasks"]
+    assert tasks and [t["id"] for t in tasks] == lesson["assessmentIds"], lesson["id"]
+    for task in tasks:
+        options = task["options"]
+        ids = {o["id"] for o in options}
+        labels = {o["text"].strip().casefold() for o in options}
+        correct = task["correctOptionIds"]
+        assert len(ids) == len(labels) == len(options) >= 4 and "" not in labels, task["id"]
+        assert 0 < len(correct) == len(set(correct)) < len(ids) and set(correct) <= ids, task["id"]
+        assert task["id"] not in seen and task["prompt"] not in prompts, task["id"]
+        seen.add(task["id"])
+        prompts.add(task["prompt"])
+assert len(seen) == 132
+for number,(t,m) in enumerate(zip(top,missions),1):
+    assert (t["id"],t["lesson"],number)==(m["topic"],m["lesson"],m["number"])
+    assert t["lesson"] in {l["id"] for l in lessons}
+    assert all(t[field].strip() for field in ("why","example","question","task","format"))
+    assert len(set(t["choices"])) == len(t["choices"]) == len(t["feedback"]) >= 4
+    assert 0 <= t["right"] < len(t["choices"]) and all(t["feedback"])
+    a,b=t["practice"],t["exam"]
+    assert a[0]!=b[0] and a[1]!=b[1] and all(a+b) and len(a[1].split())==len(b[1].split())==len(t["format"].split()),t["id"]
+    assert t["format"] not in [a[1],b[1]],t["id"]
+print("NEXUS: 42 mission chains and 132 unique catalogue questions verified")
