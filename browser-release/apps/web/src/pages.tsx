@@ -1,3 +1,4 @@
+import { FinalAssignments } from "./FinalAssignments";
 import {JuniorGuide} from "./Junior";
 import guides from "../../../content/junior.json";
 import {JuniorPath} from "../../../../apps/web/src/JuniorPath";
@@ -43,6 +44,7 @@ function Local(){
     <p>Можно пройти все 42 мини-темы. Учебный терминал работает с подготовленными данными. Он не выполняет команды на твоём компьютере. Сайт не подключается к Docker или локальному агенту.</p>
     <p>Для первого занятия с файлами выбери «Итоговая миссия: передача смены». Если Docker недоступен, запусти Docker Desktop и дождись готовности. Техническая приёмка для занятий не нужна.</p>
     <p><Link to="/workshop">К девяти заданиям Junior в блоках маршрута</Link></p>
+    <p><Link to="/workshop#junior-final">Выпускные работы Junior</Link></p>
     <a href="#final-proof">К финалу и портфелю</a>
     <Proof key={search}/>
     <section id="final-proof">
@@ -115,7 +117,7 @@ function Topic(){return <TopicPage id={useParams().id}/>}
 function App(){
  const {pathname,hash,search}=useLocation();
  useEffect(()=>{
-   if(hash==="#final-proof")document.getElementById("final-proof")?.scrollIntoView();
+   if(["#final-proof","#junior-final"].includes(hash))document.getElementById(hash.slice(1))?.scrollIntoView();
    else window.scrollTo(0,0);
  },[pathname,hash,search]);
  return <>
@@ -125,7 +127,7 @@ function App(){
    </nav>
    <main><Routes>
     <Route path="/" element={<Home/>}/>
-    <Route path="/workshop" element={<article className="reading panel"><TopicList/></article>}/>
+    <Route path="/workshop" element={<article className="reading panel"><Link to="/workshop#junior-final">Выпускные работы Junior</Link><TopicList/><FinalAssignments pages/></article>}/>
     <Route path="/workshop/:id" element={<Topic/>}/>
     <Route path="/lesson/:id" element={<RouteLesson/>}/>
     <Route path="/academy" element={<Catalog/>}/>

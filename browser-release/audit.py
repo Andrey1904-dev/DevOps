@@ -36,3 +36,13 @@ assert {g["id"]:g["parts"] for g in guides if g["parts"]}=={
 assert not any(item in js for item in ("labs/junior/test_", "labs/junior/inside.py",
     "labs/junior/ticket.py", "observations.json", "/Users/", "/private/tmp/", "BEGIN PRIVATE KEY"))
 print("Junior route: 9 guides, 8 separate technical checks, 20 original labs")
+
+final=json.load(open("content/junior-final.json"))
+assert len(final)==9 and {t["id"] for t in final}=={
+    "ubuntu","repository","release","incident","ansible","plan","kube","signals","storage"}
+for t in final:
+    assert t["guide"] in range(1,10) and "lesson/"+t["lesson"] in routes
+    assert len(set(t["answers"]))==len(t["answers"])==4
+    assert len(set(t["cases"]))==len(t["cases"])==2
+    assert t["title"] in js and all(t.values())
+print("Junior final: four integrated, four extended, one optional")
