@@ -57,3 +57,8 @@ for t in top:
 assert 'Первая смена у порта' in js
 
 assert 'Первое собеседование' in js and 'Чек №017' in js
+
+# SDK source checks a literal key prefix. Reject actual private credentials.
+assert not re.search(r'sb_secret_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]{20,}\.|/Users/macbook|127\.0\.0\.1:4567|PRIVATE KEY', js)
+assert len(set(re.findall(r'sb_publishable_[A-Za-z0-9_-]{20,}',js)))==1
+assert "connect-src https://diepjfzehaxqrklormgw.supabase.co;" in html.decode()

@@ -1,6 +1,6 @@
 -- Pages has no compatible representation in the full Academy backup.
 begin;
-create schema if not exists academy_private;
+create schema academy_private;
 revoke all on schema academy_private from public, anon, authenticated;
 
 -- GoTrue lowercases email. Keep legacy addresses outside the new namespace intact.
@@ -42,6 +42,14 @@ for each row execute function academy_private.pages_revision();
 alter table public.academy_pages_progress enable row level security;
 revoke all on public.academy_pages_progress from public, anon, authenticated;
 grant select, insert(snapshot), update(snapshot) on public.academy_pages_progress to authenticated;
+-- Supabase anonymous sign-ins also run as authenticated. Require an
+-- Academy email claim issued by Auth, never client-supplied user_metadata.
+create policy pages_account on public.academy_pages_progress as restrictive
+for all to authenticated
+using (((select auth.jwt()) ->> 'email') collate "C" ~ '^[a-z0-9][a-z0-9_]{2,31}@nexus-academy[.]invalid$'
+       and coalesce((select auth.jwt()) ->> 'is_anonymous', 'false') = 'false')
+with check (((select auth.jwt()) ->> 'email') collate "C" ~ '^[a-z0-9][a-z0-9_]{2,31}@nexus-academy[.]invalid$'
+       and coalesce((select auth.jwt()) ->> 'is_anonymous', 'false') = 'false');
 create policy pages_select on public.academy_pages_progress for select to authenticated
 using ((select auth.uid()) = user_id);
 create policy pages_insert on public.academy_pages_progress for insert to authenticated
