@@ -1,0 +1,44 @@
+#root:has(>.sunset){max-width:none;padding:0}
+body:has(.sunset){background:#0d121e}
+#root .nexus-study{--surface:#141d2e;--surface2:#1d2940;--input:#0d1421;--bg:#0d121e;--accent-bg:#352329;min-height:100vh;background:radial-gradient(ellipse at 82% 0,#20283e,transparent 58%),var(--bg)}
+#root .nexus-study .port-nav{position:relative}
+#root .nexus-study main{max-width:920px;margin:auto;padding:clamp(12px,3vw,34px) 12px}
+#root .nexus-study .reading{margin:auto;max-width:100%;background:#141c2c;border:1px solid #293449;border-radius:20px;line-height:1.55}
+#root .nexus-study .reading :is(pre,code,output,select){max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap;word-break:break-word}
+#root .nexus-study pre{padding:16px;background:#0a101d;color:#eef3ff;font:15px/1.6 ui-monospace,monospace;border-radius:10px}
+#root .nexus-study .reading a:not(.button),.nexus-study .kicker{color:#ffa18f}
+#root .nexus-study .reading .button.primary{background:#ff8878;color:#15151c;border-color:transparent;font-weight:720}
+#root .nexus-study .reading :is(button,.button){min-height:44px;white-space:normal;height:auto}
+#root .nexus-study .reading .button{border-radius:11px;padding:12px 20px}
+#root .mission :is(.brief,.worked),.nexus-study .proof .brief{background:#1b273c;border-left:3px solid #ff8979;padding:14px 20px;border-radius:4px 14px 14px 4px;margin-block:18px}
+#root .mission .brief p{margin:4px 0}
+#root .mission .worked h3{margin:0;color:#ffad98;font-size:17px}
+#root .mission .stages{display:flex;list-style:none;padding:0;margin:20px 0;gap:6px;flex-wrap:wrap}
+#root .mission .stages li{margin:0;flex:auto;border-top:3px solid #4d5970}
+#root .mission .stages [aria-current]{border-color:#ff8878}
+#root .mission .stages button{background:none;border:none;color:inherit;width:100%;font-size:14px;padding:4px}
+#root .mission fieldset{min-width:0;padding:0;border:none}
+#root .mission .answer{display:flex;align-items:center;gap:12px;padding:14px;background:#1a2539;border:1px solid #354057;border-radius:10px;cursor:pointer;margin:8px 0}
+#root .mission .answer:has(:checked){border-color:#ff8878;background:#38282e}
+#root .mission .answer input{margin:0;flex:0 0 18px;width:18px;height:18px;padding:0;accent-color:#ff8878}
+.mission-actions,.r1-reader nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin:20px 0}
+#root .mission-actions>:first-child{color:#c7d1e8;background:none;padding:0}
+#root .mission :is(.format,output){display:block;margin:10px 0}
+#root .mission [role=alert]{background:#392229;color:#ffe0dc;padding:14px;border:1px solid #ea8174;outline-offset:3px}
+#root .nexus-study footer{text-align:center;padding:18px;color:#bfcbdf}
+#root .r1 .port-nav nav{flex-wrap:wrap}
+#root .r1 .port-logo{flex-shrink:0}
+#root .r1 .port-nav{column-gap:max(4vw,36px)}
+#root .r1 .port-nav nav>a{font-weight:550;color:white}
+@media(max-width:780px){
+ #root .r1 .port-nav nav{gap:4px 12px;font-size:14px}
+ #root .nexus-study .reading{padding:16px}
+ #root .nexus-study .reading .mission-actions>*{font-size:14px}
+ #root .mission .stages button{font-size:12px}
+ #root .mission .stages{gap:4px}
+ #root .mission :is(.brief,.worked){padding:12px}
+}
+#root .mission .stages button:disabled{opacity:1;color:#afb9ce}
+#root .mission .stages li[aria-current] button{color:#ffa18f;font-weight:700}
+#root .mission .stages li[aria-current]{border-color:#ff8878}
+#root .mission :is(.answer,fieldset,legend){min-width:0;max-width:100%;overflow-wrap:anywhere}

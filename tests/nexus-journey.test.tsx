@@ -61,7 +61,9 @@ it.each([true, false])(
     for (const c of story.chapters) {
       for (const [i, s] of c.scenes.entries()) {
         if (i === 2 || i === 3) {
-          fireEvent.click(screen.getByText("К заданиям главы"));
+          if(pages&&i===2){
+            click('a[href*="chapter='+c.number+'#map"]');
+          }else fireEvent.click(screen.getByText("К заданиям главы"));
           expect(container.querySelectorAll(".r1-missions li")).toHaveLength(
             c.missions.length,
           );

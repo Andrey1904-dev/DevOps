@@ -94,13 +94,14 @@ try {
 
   const t = topics[0];
   await p.goto(base + "workshop/fact/");
-  await button(p, "Дальше · Мини-тест").click();
-  await button(p, t.choices[t.right]).click();
+  await button(p, "Далее").click();
+  await p.getByLabel(t.choices[t.right]).check();
+  await button(p,"Проверить ответ").click();
   await p.getByRole("textbox").fill(t.practice[1]);
-  await button(p, "Проверить и перейти к экзамену").click();
+  await button(p, "Проверить результат").click();
   await p.getByRole("textbox").fill(t.exam[1]);
-  await button(p, "Проверить экзамен").click();
-  await p.getByRole("heading", { name: "Разбор пройден" }).waitFor();
+  await button(p, "Проверить результат").click();
+  await p.getByRole("heading", { name: "Зачёт за мини-экзамен" }).waitFor();
   await p.goto(base);
   await assertJournal(p, 1);
   await auth(p, "  " + a.toUpperCase() + " ", true);
@@ -139,8 +140,8 @@ try {
   await q.reload();
   await assertJournal(q, 1);
   await q.goto(base + "workshop/resources/");
-  await button(q, "Обычный").click();
-  await button(q, "Дальше · Мини-тест").click();
+
+  await button(q, "Далее").click();
   await q.getByText(topics[1].question, { exact: true }).waitFor();
   d = await profile(q);
   await button(d, "Сохранить в аккаунт").click();
@@ -149,11 +150,12 @@ try {
   await button(d, "Из аккаунта").click();
   await d.getByRole("checkbox").check();
   await button(d, "Объединить учебные шаги").click();
-  await p.getByRole("link", { name: /Сюжетный режим/ }).waitFor();
+  await p.locator("dialog[open]").waitFor({state:"hidden"});
+  await expect(p.getByText("Без сюжета")).toHaveCount(0);
   await p.getByRole("link", { name: "Продолжить", exact: true }).click();
   await p.getByText(topics[1].question, { exact: true }).waitFor();
   console.log(
-    "Duplicate, six-character password, login again, device 2, journal, mode and step OK",
+    "Duplicate, six-character password, login again, device 2, journal and step OK",
   );
   const ca = client(),
     cb = client(),
@@ -202,6 +204,22 @@ try {
         .eq("user_id", ida)
     ).error,
   ).toBeTruthy();
+  // Restore an older cloud copy in a third, clean profile.
+  const legacy={...snapshot, mode:"plain",scene:"4-in",steps:{fact:4,resources:2},trail:["resources"],quizzes:[["it-basics-ticket","2026-12-01T10:00:00.000Z"]]};
+  expect((await table(ca).update({snapshot:legacy}).eq("user_id",ida)).error).toBeNull();
+  const old=await tab();
+  await auth(old,a,false);
+  const panel=await profile(old);
+  await button(panel,"Из аккаунта").click();
+  await panel.getByRole("checkbox").check();
+  await button(panel,"Объединить учебные шаги").click();
+  await assertJournal(old,1);
+  await expect(old.locator('a[href$="scene=4-in"]',{hasText:/Вернуться к сцене/})).toBeVisible();
+  await old.getByRole("link",{name:"Продолжить",exact:true}).click();
+  await expect(button(old,"Проверить результат")).toBeVisible();
+  await expect(button(old,"Обычный")).toHaveCount(0);
+  await old.goto(base+"lesson/it-basics/");
+  await old.getByText("Проверка понимания пройдена.",{exact:true}).waitFor();
   expect(errors).toEqual([]);
   const bad = await guest.auth.signUp({
     email: "ab@nexus-academy.invalid",

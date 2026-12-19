@@ -252,8 +252,7 @@ function ChapterCard({
         <section>
           <h3>Лаборатории · Mac и Docker</h3>
           <p>
-            Связи с сюжетом не меняют порядок допуска. Сначала пройди подготовку
-            в <Link to="/workshop">основном маршруте</Link>.
+            Для зачёта главы нужны квитанции. Посмотри <Link to="/workshop">подготовку к работе</Link>.
           </p>
           {required.map((l) => (
             <div key={l.id} className="r1-request">
@@ -312,7 +311,7 @@ function ChapterCard({
   );
 }
 
-function Reader({ s, c, p }: { s: Scene; c: Chapter; p: Progress }) {
+function Reader({ s, c, p, pages }: { s: Scene; c: Chapter; p: Progress; pages:boolean }) {
   const sequence = [
     ...c.scenes.filter((x) => x.kind !== "side"),
     ...(c.number === 7 ? story.epilogue : []),
@@ -320,32 +319,34 @@ function Reader({ s, c, p }: { s: Scene; c: Chapter; p: Progress }) {
   const i = sequence.indexOf(s),
     next = sequence[i + 1];
   useEffect(() => {
+    if(pages)write("nexus:reading",s.id);
     write(bookmarkKey, JSON.stringify({ version: 1, scene: s.id }));
     window.scrollTo(0, 0);
-  }, [s.id]);
+  }, [s.id,pages]);
   return (
     <section className="r1-reader" key={s.id}>
-      <Link to={chapterUrl(c)}>← Карта глав</Link>
+      {!pages && <Link to={chapterUrl(c)}>← Карта глав</Link>}
       <div className="r1-kicker">
         {s.kind === "end"
           ? "Эпилог"
           : s.kind === "side"
             ? "Дополнительная сцена"
             : "Глава " + num(c.number)}{" "}
-        · {c.title}
+        · {pages?<Link to={chapterUrl(c)}>{c.title}</Link>:c.title}
       </div>
       <h1>{s.title}</h1>
       <p>{s.place}</p>
       <Script lines={s.lines} />
       <nav aria-label="Дальше по сюжету">
-        {s.kind === "in" || s.kind === "start" ? (
+        {pages && s.kind!=="side" && <Link to={i>0?sceneUrl(sequence[i-1]):s.kind==="start" && c.number===1?"/":chapterUrl(c)}>← Вернуться назад</Link>}
+        {s.kind === "in" || (!pages && s.kind === "start") ? (
           <Link className="r1-next" to={missionUrl(c.missions[0].topic)}>
-            К миссии · {c.missions[0].title}
+            {pages?"Далее":"К миссии · "+c.missions[0].title}
           </Link>
         ) : null}
         {i >= 0 && next && p.open(next) && s.kind !== "in" && (
           <Link className="r1-next" to={sceneUrl(next)}>
-            {next.title} →
+            {pages && s.kind==="start"?"Далее":next.title+" →"}
           </Link>
         )}
         {s.kind === "last" && c.number < 7 && (
@@ -361,21 +362,21 @@ function Reader({ s, c, p }: { s: Scene; c: Chapter; p: Progress }) {
             Карьерный маршрут · подготовить первый отклик
           </Link>
         )}
-        <Link to={chapterUrl(c)}>К заданиям главы</Link>
+        {(!pages||s.kind==="side") && <Link to={chapterUrl(c)}>К заданиям главы</Link>}
       </nav>
     </section>
   );
 }
 
 export function Campaign({
-  account,
+  header,
   p,
   pages,
   entry,
 }: {
   p: Progress;
   pages: boolean;
-  account?: ReactNode;
+  header?: ReactNode;
   entry: ReactNode;
 }) {
   const { search, hash } = useLocation(),
@@ -394,7 +395,7 @@ export function Campaign({
   }, [search, hash]);
   return (
     <div className="sunset r1">
-      <header className="port-nav">
+      {header ?? <header className="port-nav">
         <Link className="port-logo" to="/" aria-label="NEXUS · главная">
           NEXUS
         </Link>
@@ -402,7 +403,6 @@ export function Campaign({
           <Link to="/workshop">Маршрут</Link>
           <Link to="/labs">Практика</Link>
           <Link to={pages ? route + "#journal" : "/overview"}>Прогресс</Link>
-          {account}
         </nav>
         <Link
           className="port-switch"
@@ -412,10 +412,10 @@ export function Campaign({
         >
           <b>Сюжет</b> / Обычный
         </Link>
-      </header>
+      </header>}
       <main id="main">
         {scene ? (
-          <Reader c={ch} s={scene} p={p} />
+          <Reader pages={pages} c={ch} s={scene} p={p} />
         ) : (
           <>
             <section className="port-hero">
@@ -434,9 +434,7 @@ export function Campaign({
                 <p>Первая смена у порта</p>
                 <div className="port-actions">
                   {entry}
-                  <Link to="/" onClick={() => setMode(false)}>
-                    Без сюжета
-                  </Link>
+                  {!pages && <Link to="/" onClick={() => setMode(false)}>Без сюжета</Link>}
                 </div>
               </div>
             </section>

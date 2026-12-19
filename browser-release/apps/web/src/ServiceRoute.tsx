@@ -1,7 +1,9 @@
-import { PortContext } from "./PortShift";
+import {useProgress} from "./PortShift";
+import {story,missions,readBookmark,bookmarkKey,type Progress} from "../../../../packages/nexus-r1/model";
+import {profileKey} from "../../../../packages/nexus-r1/profileKeys";
 import { JuniorLinks } from "./Junior";
 import { trainingFiles, hasEvidence } from "./TrainingFiles";
-import { useState, useEffect } from "react";
+import { useState, useEffect,useRef } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import topics from "../../../content/service-route.json";
@@ -52,7 +54,7 @@ function useSteps() {
         .map((step, i) => (step < 4 ? i : -1))
         .filter((i) => i >= 0);
       const pending = [
-        ...new Set([...history.filter((i) => i >= 0 && steps[i] < 4), ...open]),
+        ...new Set([...history.filter((i) => i >= 0 && steps[i] < 4 && (steps[i]>0||i===open[0])), ...open]),
       ];
       return { steps, pending, visits };
     },
@@ -63,6 +65,7 @@ export function useVisit(id: string) {
   const client = useQueryClient();
   const [failed, setFailed] = useState(false);
   useEffect(() => {
+    try{localStorage.removeItem(profileKey("nexus:reading"))}catch{/* optional */}
     db.transaction("rw", db.settings, async () => {
       const previous = trailOf((await db.settings.get(trailKey))?.value);
       const ordered = [id, ...previous.filter(item => item !== id)];
@@ -73,7 +76,7 @@ export function useVisit(id: string) {
   return failed;
 }
 
-export function CourseEntry({ cover = false }: { cover?: boolean } = {}) {
+export function CourseEntry({ cover = false,progress }: { cover?: boolean; progress?: Progress } = {}) {
   const { data, error } = useSteps();
   const events = useQuery({ queryKey: ["events"], queryFn: () => db.events.toArray() });
   if (error || events.error) return <Link to="/workshop">Открыть маршрут без рекомендации</Link>;
@@ -97,7 +100,15 @@ export function CourseEntry({ cover = false }: { cover?: boolean } = {}) {
   const started = visits.length || events.data.length || steps.some(Boolean);
   const to = lesson ? "/lesson/" + lesson.id + resume :
     topic ? "/workshop/" + topic.id : "/labs";
-  if (cover) return <Link className="port-start" to={started ? to : "/port-shift?scene=3-start"}>{started ? "Продолжить" : "Начать обучение"}</Link>;
+  if (cover) {
+    let saved;
+    try{saved=readBookmark(localStorage.getItem(profileKey(bookmarkKey)))}catch{/* optional */}
+    let reading=false;
+    try{reading=localStorage.getItem(profileKey("nexus:reading"))===saved?.id}catch{/* optional */}
+    const resumeScene=saved&&progress?.open(saved)&&(!started||reading||saved.kind==="end");
+    const resumeTo=saved&&resumeScene?"/port-shift?scene="+saved.id:!topic&&!lesson?"/port-shift?chapter="+(progress?.current.number??7)+"#chapter":to;
+    return <Link className="port-start" to={started||resumeScene ? resumeTo : "/port-shift?scene=3-start"}>{started||resumeScene ? "Продолжить" : "Начать обучение"}</Link>
+  }
   return <>
     {!started && <p>Первый урок проходит в браузере без Docker и виртуальной машины. Локальная Academy с Docker понадобится для живых лабораторий Linux.</p>}
     <h2>{lesson?.title ?? topic?.title ?? "Практика на сервисе"}</h2>
@@ -211,7 +222,7 @@ export function BlockProgress({ interview = false }: { interview?: boolean }) {
         {interview && <p><strong>Объясни вслух. </strong>{lesson.interviewQuestions[0]} Приведи пример из своего задания, опиши ошибку и способ повторной проверки.</p>}
       </section>;
     })}
-    <p>Kubernetes, Terraform и дальнейшая специализация не входят в этот выпуск.</p>
+    <p>Короткие работы по Kubernetes и планированию инфраструктуры доступны в выпускных заданиях.</p>
     <Link to={interview ? "/workshop" : "/career"}>{interview ? "К маршруту" : "Подготовиться к собеседованию"}</Link>
   </>;
 }
@@ -225,26 +236,31 @@ function shuffle(choices: string[]) {
   return order;
 }
 
-function QuizChoices({ topic, busy, onCorrect, onMistake }: {
-  topic: Topic;
-  busy: boolean;
-  onCorrect: () => void;
-  onMistake: () => void;
-}) {
-  const [order, setOrder] = useState(() => shuffle(topic.choices));
-  function choose(choice: string) {
-    if (choice === topic.choices[topic.right]) return onCorrect();
-    onMistake();
-    const next = shuffle(topic.choices);
-    if (next.every((value, i) => value === order[i])) next.push(next.shift()!);
-    setOrder(next);
-  }
-  return <div className="button-row">
-    {order.map(choice => (
-      <button className="button secondary" disabled={busy} key={choice}
-        onClick={() => choose(choice)}>{choice}</button>
-    ))}
-  </div>;
+function QuizChoices({topic,busy,onCorrect,back}:{topic:Topic;busy:boolean;onCorrect:()=>void;back:()=>void}){
+ const [order,reorder]=useState(()=>shuffle(topic.choices));
+ const [selected,select]=useState("");
+ const [error,setError]=useState("");
+ const ref=useRef<HTMLParagraphElement>(null);
+ const group=useRef<HTMLFieldSetElement>(null);
+ function check(){
+  const index=topic.choices.indexOf(selected);
+  if(index===topic.right)return onCorrect();
+  setError(topic.feedback[index]);
+  requestAnimationFrame(()=>ref.current?.focus());
+ }
+ function retry(){
+  const next=shuffle(topic.choices);
+  if(next.every((v,i)=>v===order[i]))next.push(next.shift()!);
+  reorder(next);setError("");select("");
+  requestAnimationFrame(()=>group.current?.querySelector("input")?.focus());
+ }
+ return <>
+ <fieldset ref={group} disabled={busy||!!error}><legend>{topic.question}</legend>
+ {order.map(choice=><label key={choice} className="answer"><input name={topic.id} type="radio" checked={selected===choice} onChange={()=>select(choice)}/>{choice}</label>)}</fieldset>
+ {error&&<p ref={ref} tabIndex={-1} role="alert" className="error-box">«{selected}». {error}</p>}
+ <div className="mission-actions"><button type="button" onClick={back}>← Вернуться назад</button>
+ <button className="button primary" disabled={!selected||busy} onClick={error?retry:check}>{error?"Попробовать снова":"Проверить ответ"}</button></div>
+ </>
 }
 
 export function MiniTopic({ topic }: { topic: Topic }) {
@@ -260,7 +276,11 @@ export function MiniTopic({ topic }: { topic: Topic }) {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [step]);
+  const heading=useRef<HTMLHeadingElement>(null);
+  const alert=useRef<HTMLParagraphElement>(null);
+  useEffect(()=>{if(feedback)alert.current?.focus()},[feedback]);
   const visitFailed = useVisit(topic.id);
+  const {p:progress}=useProgress(step);
   if (error) return <p role="alert">Не удалось прочитать сохранённый этап.</p>;
   if (!data) return <p>Открываем мини-тему…</p>;
   const { steps, pending } = data;
@@ -273,6 +293,7 @@ export function MiniTopic({ topic }: { topic: Topic }) {
     setHint(false);
     setFeedback("");
     setStep(n);
+    requestAnimationFrame(()=>heading.current?.focus({preventScroll:true}));
   }
   async function advance() {
     if (busy) return;
@@ -296,48 +317,36 @@ export function MiniTopic({ topic }: { topic: Topic }) {
     }
   }
   const block = blocks.find(b => b.topics.at(-1) === topic.id);
-  const next = topics[pending.find((i) => i !== pos) ?? -1];
+  const next = topics[pos+1]??topics[pending.find(i=>i!==pos)??-1];
+  const mission=missions[pos];
+  const chapter=story.chapters.find(c=>c.missions.includes(mission))!;
+  const linked=story.labs.filter(l=>l.topic===topic.id);
+  const missing=story.labs.find(l=>chapter.missions.some(m=>m.topic===l.topic)&&!progress?.labs.has(l.id));
+  const after=chapter.scenes.find(s=>s.kind==="out")!;
+  const previous=pos?"/workshop/"+topics[pos-1].id:"/port-shift?scene=4-in";
   return (
-    <article className="reading panel workshop">
-      <PortContext topic={topic.id} phase={phase}/>
-      <Link to="/workshop">Все мини-темы</Link>
-      <h1>{topic.title}</h1><TopicPractice lesson={topic.lesson}/>
+    <article className="reading panel workshop mission">
+      <Link to={"/port-shift?chapter="+chapter.number+"#chapter"} className="kicker">Глава {chapter.number} · {chapter.title} / Миссия {mission.number} из 42</Link>
+      <h1 ref={heading} tabIndex={-1}>{topic.title}</h1>
+      {phase===0&&<aside className="brief"><b>{mission.title}</b><p>{mission.lines[0].text}</p>
+      <details><summary>Разговор на смене</summary>{mission.lines.slice(1).map((l,i)=><p key={i}><b>{l.who}</b> {l.text}</p>)}</details></aside>}
       {visitFailed && <p role="alert">Не удалось запомнить место в маршруте.</p>}
-      <p>Около {topic.minutes} минут · учебные данные</p>
-      <ol aria-label="Этапы мини-темы">
-        {labels.map((label, i) => (
-          <li key={label} aria-current={i === phase ? "step" : undefined}>
-            {label}
-            {i < phase ? " · пройдено" : i === phase ? " · сейчас" : ""}
-          </li>
-        ))}
+      <ol className="stages" aria-label="Этапы миссии">
+        {[...labels,"Зачёт"].map((label,i)=><li key={label} aria-current={i===phase?"step":undefined}>
+          <button type="button" disabled={busy||i>steps[pos]} onClick={()=>show(i)}>{i+1} · {label}</button></li>)}
       </ol>
-      <h2 aria-live="polite">{labels[phase] ?? "Разбор пройден"}</h2>
-      {(phase === 0 || phase === 2) && topic.reference && (
-        <details className="topic-reference">
-          <summary>Справка · {topic.reference.title}</summary>
-          <p>{topic.reference.body}</p>
-        </details>
-      )}
+      <h2 aria-live="polite">{labels[phase] ?? "Зачёт за мини-экзамен"}</h2>
       {phase === 0 && (
         <>
           <p>{topic.why}</p>
-          <p>
-            <strong>Пример. </strong>
-            {topic.example}
-          </p>
-          <button className="button primary" disabled={busy} onClick={advance}>
-            Дальше · Мини-тест
-          </button>
+          <div className="worked"><h3>Разберём пример</h3>
+          {topic.sample&&<pre>{topic.sample}</pre>}<p>{topic.example}</p></div>
+          {topic.reference&&<details><summary>Справка · {topic.reference.title}</summary><p>{topic.reference.body}</p></details>}
+          <div className="mission-actions"><Link to={previous}>← Вернуться назад</Link>
+          <button className="button primary" disabled={busy} onClick={advance}>Далее</button></div>
         </>
       )}
-      {phase === 1 && (
-        <>
-          <p>{topic.question}</p>
-          <QuizChoices topic={topic} busy={busy} onCorrect={advance}
-            onMistake={() => setFeedback(topic.mistake)} />
-        </>
-      )}
+      {phase===1&&<QuizChoices topic={topic} busy={busy} onCorrect={advance} back={()=>show(0)}/>}
       {(phase === 2 || phase === 3) && (
         <form
           onSubmit={async (event) => {
@@ -353,6 +362,11 @@ export function MiniTopic({ topic }: { topic: Topic }) {
               return;
             }
             const words = answer.trim().split(/\s+/);
+            const fields=topic.format.split(" ").length;
+            if(!answer.trim()){setFeedback("Введи ответ перед проверкой.");return}
+            if(words.length!==fields||/[;,]/.test(answer)||(topic.id==="fact"&&!/^[A-Za-z]\d+\s+\d{3}$/.test(answer.trim()))){
+              setFeedback("Проверь формат. Значений нужно "+fields+". Пример записи — "+topic.format+".");return;
+            }
             const word = topic.caseInsensitiveWord;
             if (word && words[1]?.toLowerCase() === word) words[1] = word;
             const submitted = words.join(" ");
@@ -381,17 +395,13 @@ export function MiniTopic({ topic }: { topic: Topic }) {
             if (phase === 3 || submitted === example[1]) {
               void advance();
             } else {
-              const fields = example[1].split(" ").length;
-              setFeedback(words.length !== fields
-                ? `Проверь формат ответа. Требуется значений — ${fields}, в ответе — ${words.length}.` +
-                  (fields > 1 ? " Раздели их пробелами." : " Введи только запрошенное значение.")
-                : "Пока не совпало. " + topic.practiceMistake);
+              setFeedback("Пока не совпало. "+topic.practiceMistake);
             }
           }}
         >
           <p>
             {phase === 2
-              ? <span role="status">Мини-тест пройден. {topic.mistake} Попробуй на примере.</span>
+              ? <span role="status">Пора применить навык на новых данных.</span>
               : "Новый случай. Реши самостоятельно без подсказок."}
           </p>
           <pre>{example[0]}</pre>
@@ -404,6 +414,7 @@ export function MiniTopic({ topic }: { topic: Topic }) {
           )}
           <label>
             {topic.task}
+            <small className="format">Значений — {topic.format.split(" ").length}. {topic.format.includes(" ")?"Раздели их пробелами. ":""}Формат на других данных · <code>{topic.format}</code></small>
             <input
               value={answer}
               autoComplete="off"
@@ -414,45 +425,16 @@ export function MiniTopic({ topic }: { topic: Topic }) {
               }}
             />
           </label>
-          <div className="button-row">
-            <button
-              className="button primary"
-              disabled={!answer.trim() || busy}
-            >
-              {isCommand
-                ? "Выполнить"
-                : phase === 2
-                ? "Проверить и перейти к экзамену"
-                : "Проверить экзамен"}
-            </button>
-            {phase === 2 ? (
-              <button
-                disabled={busy}
-                className="button secondary"
-                type="button"
-                onClick={() => setHint(true)}
-              >
-                Подсказка
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="button secondary"
-                disabled={busy}
-                onClick={() => show(2)}
-              >
-                Вернуться к практике
-              </button>
-            )}
+          {phase===2&&<button type="button" onClick={()=>setHint(true)}>Подсказка</button>}
+          {hint&&phase===2&&<p>{topic.hint}</p>}
+          {feedback&&<p ref={alert} tabIndex={-1} role="alert" className="error-box">{feedback}</p>}
+          <div className="mission-actions">
+            <button type="button" disabled={busy} onClick={()=>show(phase-1)}>← Вернуться назад</button>
+            <button type="submit" className="button primary" disabled={busy}>{isCommand?"Выполнить":"Проверить результат"}</button>
           </div>
-          {hint && phase === 2 && <p>{topic.hint}</p>}
         </form>
       )}
-      {feedback && (
-        <p role="alert" className="error-box">
-          {feedback}
-        </p>
-      )}
+      {phase<2&&feedback&&<p role="alert">{feedback}</p>}
       {phase === 4 && (
         <>
           <p>
@@ -460,30 +442,18 @@ export function MiniTopic({ topic }: { topic: Topic }) {
             проверяется отдельно.
           </p>
           {block && <JuniorLinks after={topic.id} />}
-          {block && block.labs.length > 0 && (
-            <>
-              <h3>Практика блока · {block.title}</h3>
-              <ul>{block.labs.map(id => <li key={id}><LabLink id={id} /></li>)}</ul>
-            </>
-          )}
-          <Link to={next ? "/workshop/" + next.id : "/workshop"}>
-            {next
-              ? "Следующая мини-тема · " + next.title
-              : "Вернуться к итогам маршрута"}
-          </Link>
+          {progress?.outcome(topic.id)&&<p className="r1-after">{progress.outcome(topic.id)}</p>}
+          {topic.id==="path"&&<FilePreparation/>}
+          {linked.filter(l=>!block||l.id!==missing?.id).map(l=><p key={l.id}><LabLink id={l.id}/><Practice ids={[l.id]}/></p>)}
+          <div className="mission-actions"><button onClick={()=>show(3)}>← Вернуться назад</button>
+          {block&&missing?<Link className="button primary" to={"/labs?task="+missing.id}>К практике · {labName(missing.id)}</Link>:
+           block&&progress?.open(after)?<Link className="button primary" to={"/port-shift?scene="+after.id}>Итоги главы</Link>:
+           block&&progress?.current.number===7?<Link className="button primary" to="/labs#final-proof">Финал и защита</Link>:
+           block?<Link className="button primary" to={"/port-shift?chapter="+(progress?.current.number??1)+"#chapter"}>Что осталось до итогов</Link>:
+           <Link className="button primary" to={next?"/workshop/"+next.id:"/workshop"}>Далее · {next?.title??"Карта"}</Link>}</div>
+          {block&&missing&&next&&<p><Link to={"/workshop/"+next.id}>Продолжить в браузере · {next.title}</Link>. Для завершения главы вернись к практике.</p>}
+
         </>
-      )}
-      {phase > 0 && (
-        <div className="button-row">
-          <button
-            type="button"
-            className="text-button"
-            disabled={busy}
-            onClick={() => show(0)}
-          >
-            Повторить с теории
-          </button>
-        </div>
       )}
       <Link to={"/lesson/" + topic.lesson}>Открыть связанный урок</Link>
     </article>
@@ -492,6 +462,14 @@ export function MiniTopic({ topic }: { topic: Topic }) {
 
 export function TopicPage({ id }: { id?: string }) {
   const topic = topics.find((t) => t.id === id);
+  const {data,error}=useSteps();
+  if(error)return <p role="alert">Не удалось прочитать шаги.</p>;
+  if(!data)return <p>Сверяем прогресс…</p>;
+  const pos=topic?topics.indexOf(topic):-1;
+  const need=data.steps.findIndex((v,i)=>i<pos&&v!==4);
+  if(topic&&need>=0&&!data.steps[pos])return <article className="reading panel mission">
+    <h1>{topic.title}</h1><p>Сначала заверши предыдущие миссии. Ближайшая — «{topics[need].title}». Сохранённый этап — {labels[data.steps[need]]}.</p>
+    <Link className="button primary" to={"/workshop/"+topics[need].id}>Продолжить · {topics[need].title}</Link></article>;
   return topic ? (
     <MiniTopic key={topic.id} topic={topic} />
   ) : (

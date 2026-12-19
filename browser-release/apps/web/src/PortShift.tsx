@@ -1,18 +1,22 @@
 import {Account} from "./Account";
 import { useQuery } from "@tanstack/react-query";
-import { useLocation } from "react-router-dom";
+import { Link,useLocation } from "react-router-dom";
 import { db } from "./storage";
 import { CourseEntry } from "./ServiceRoute";
 import { hasDefense } from "../../../../apps/web/src/Defense";
-import { Campaign, Context } from "../../../../packages/nexus-r1/Campaign";
-import { derive, webEvidence } from "../../../../packages/nexus-r1/model";
+import { Campaign } from "../../../../packages/nexus-r1/Campaign";
+import { derive, webEvidence, story } from "../../../../packages/nexus-r1/model";
 import { useProofs } from "./Proof";
-export {
-  StoryLink,
-  storyEnabled,
-} from "../../../../packages/nexus-r1/Campaign";
+export function NexusHeader(){
+ return <header className="port-nav">
+ <Link to="/" className="port-logo" aria-label="NEXUS · главная">NEXUS</Link>
+ <nav aria-label="Разделы NEXUS">
+ <Link to="/port-shift#map">Главы</Link><Link to="/academy">Уроки</Link>
+ <Link to="/labs">Практика</Link><Link to="/port-shift#journal">Журнал</Link>
+ <Account/></nav></header>
+}
 
-function useProgress(phase?: number) {
+export function useProgress(phase?: number) {
   const location = useLocation();
   const history = useProofs();
   const saved = useQuery({
@@ -27,7 +31,7 @@ function useProgress(phase?: number) {
   const evidence = webEvidence(history.data ?? [], defense);
   return {
     error: saved.error || history.error,
-    plain: false,
+
     p: saved.data && history.data ? derive(settings, evidence) : undefined,
   };
 }
@@ -40,28 +44,20 @@ export function PortShift() {
       </p>
     );
   return p ? (
-    <Campaign account={<Account/>} pages={true} p={p} entry={<CourseEntry cover />} />
+    <Campaign header={<NexusHeader/>} pages={true} p={p} entry={<CourseEntry cover progress={p} />} />
   ) : (
     <p role="status">Читаем историю…</p>
   );
 }
-export function PortContext({
-  topic,
-  task,
-  phase,
-}: {
-  topic?: string;
-  task?: string | null;
-  phase?: number;
-}) {
-  const { p, plain } = useProgress(phase);
-  return p ? (
-    <Context
-      topic={topic}
-      task={task}
-      phase={phase}
-      plain={plain}
-      progress={p}
-    />
-  ) : null;
+export function PortContext({task}:{task:string}){
+ const {p}=useProgress();
+ const lab=story.labs.find(l=>l.id===task);
+ if(!lab)return null;
+ const mission=story.chapters.flatMap(c=>c.missions).find(m=>m.topic===lab.topic)!;
+ const date=p?.labs.get(task);
+ return <section className="brief">
+ <h2>{lab.title}</h2><p>{lab.brief}</p>
+ <p className="port-log" role="status">{!p?"Сверяем журнал…":date?"Зачтено · "+new Date(date).toLocaleString("ru-RU"):"Пока нет зачёта"}</p>
+ <Link to={"/workshop/"+lab.topic}>← Вернуться в миссию «{mission.title}»</Link>
+ </section>
 }
