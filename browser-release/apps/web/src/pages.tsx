@@ -10,7 +10,8 @@ import {createRoot} from "react-dom/client";
 import {BrowserRouter,Link,NavLink,Route,Routes,useLocation,useParams} from "react-router-dom";
 import {QueryClient,QueryClientProvider,useQuery} from "@tanstack/react-query";
 import {CourseEntry, FilePreparation,TopicList,TopicPage,TopicLink,BlockProgress,useVisit} from "./ServiceRoute";
-import {db} from "./storage";
+import {Account} from "./Account";
+import {db,openProfile} from "./storage";
 import lessons from "../../../content/lessons/index.json";
 import "./styles.css";
 
@@ -130,6 +131,7 @@ function App(){
    <nav className="public" aria-label="Разделы"><NavLink to="/" end>DevOps <b>Academy</b></NavLink>
      <NavLink to="/workshop">Маршрут</NavLink><NavLink to="/academy">Уроки</NavLink>
      <NavLink to="/labs">Лаборатории</NavLink><NavLink to="/career">Карьера</NavLink>
+     <Account/>
    </nav>
    <main><Routes>
     <Route path="/" element={<Home/>}/>
@@ -145,4 +147,4 @@ function App(){
    <footer>DevOps Academy · NEXUS 42 · NEXUS P0<br/>Прогресс сохраняется в этом браузере. Очистка данных сайта удалит его.</footer>
  </>
 }
-createRoot(document.getElementById("root")!).render(<QueryClientProvider client={client}><BrowserRouter basename="/DevOps"><App/></BrowserRouter></QueryClientProvider>);
+void openProfile().then(()=>createRoot(document.getElementById("root")!).render(<QueryClientProvider client={client}><BrowserRouter basename="/DevOps"><App/></BrowserRouter></QueryClientProvider>));

@@ -1,3 +1,4 @@
+import {profileKey} from "../../../../packages/nexus-r1/profileKeys";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import work from "../../../content/junior-final.json";
@@ -15,7 +16,7 @@ function shuffled(answers: string[]) {
 
 // Temporary navigation only. No contact with either progress store.
 function TaskCard({ task, pages }: { task: Task; pages: boolean }) {
-  const key = "junior-session-v1-" + task.id;
+  const key = profileKey("junior-session-v1-" + task.id);
   const [step, setStep] = useState(() => {
     try {
       const value = sessionStorage.getItem(key);

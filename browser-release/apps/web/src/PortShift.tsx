@@ -1,3 +1,4 @@
+import {Account} from "./Account";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "react-router-dom";
 import { db } from "./storage";
@@ -39,7 +40,7 @@ export function PortShift() {
       </p>
     );
   return p ? (
-    <Campaign pages={true} p={p} entry={<CourseEntry cover />} />
+    <Campaign account={<Account/>} pages={true} p={p} entry={<CourseEntry cover />} />
   ) : (
     <p role="status">Читаем историю…</p>
   );

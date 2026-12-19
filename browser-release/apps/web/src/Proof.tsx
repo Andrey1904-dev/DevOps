@@ -6,7 +6,7 @@ export const labName = (id:string) => (names as Record<string,string>)[id] ?? id
 import {db} from "./storage";
 const tasks=[...blocks.flatMap(b=>b.labs),"portfolio"];
 const hex=(bytes:Uint8Array)=>Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
-const decode=(s:string)=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
+import {accept as verifyReceipt} from "./receipts";
 export function useProofs(){
  return useQuery({queryKey:["proofs"],queryFn:()=>db.settings.where('id').startsWith('proof:').toArray()});
 }
@@ -43,20 +43,8 @@ export function Proof({junior,context}:{context?:(task:string)=>React.ReactNode;
  async function accept(file:File){
   try{
    if(file.size>2048||!current||current.startsWith("ok:"))throw Error();
-   const {body,key,signature}=JSON.parse(await file.text());
-   const [code,issued,digest]=JSON.parse(body);
-   const started=Number(current.split(".")[2]);
-   const pub=decode(key);
-   if(code!==current||!code.startsWith(task+".")||!Number.isSafeInteger(issued)||issued<started||issued>Date.now()||Date.now()-started>86400000||!(/^[a-f0-9]{64}$/).test(digest))throw Error();
-   const fp=hex(new Uint8Array(await crypto.subtle.digest("SHA-256",pub))).slice(0,20);
-   if(fp!==pin.trim())throw Error();
-   const k=await crypto.subtle.importKey("spki",pub,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
-   if(!await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},k,decode(signature),new TextEncoder().encode(body)))throw Error();
-   await db.transaction("rw",db.settings,async()=>{
-    if((await db.settings.get(id))?.value!==current || await db.settings.get("used:"+digest))throw Error();
-    await db.settings.bulkPut([{id,value:"ok:"+issued},{id:"used:"+digest,value:true}]);
-   });
-   await reload();setPin("");setMsg("Проверка зачтена.");
+   await verifyReceipt(task,JSON.parse(await file.text()),pin,current);
+   await reload();setPin("");setMsg("Проверка зачтена. Для переноса на другое устройство сохрани отпечаток отдельно от квитанции.");
   }catch{setMsg("Квитанция отклонена. Проверь задание, код, срок, отпечаток и повторное использование.")}
  }
  return <section className="proof">{junior?<><h2>Проверка · {junior.label}</h2>

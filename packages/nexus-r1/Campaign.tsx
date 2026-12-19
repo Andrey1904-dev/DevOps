@@ -1,3 +1,4 @@
+import {profileKey} from "./profileKeys";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
@@ -44,7 +45,7 @@ const icons = [
 const num = (n: number) => String(n).padStart(2, "0");
 const read = (key: string) => {
   try {
-    return localStorage.getItem(key);
+    return localStorage.getItem(profileKey(key));
   } catch {
     return null;
   }
@@ -52,7 +53,7 @@ const read = (key: string) => {
 let temporaryMode: string | undefined;
 function write(key: string, value: string) {
   try {
-    localStorage.setItem(key, value);
+    localStorage.setItem(profileKey(key), value);
   } catch {
     if (key === modeKey) temporaryMode = value;
   }
@@ -367,12 +368,14 @@ function Reader({ s, c, p }: { s: Scene; c: Chapter; p: Progress }) {
 }
 
 export function Campaign({
+  account,
   p,
   pages,
   entry,
 }: {
   p: Progress;
   pages: boolean;
+  account?: ReactNode;
   entry: ReactNode;
 }) {
   const { search, hash } = useLocation(),
@@ -399,6 +402,7 @@ export function Campaign({
           <Link to="/workshop">Маршрут</Link>
           <Link to="/labs">Практика</Link>
           <Link to={pages ? route + "#journal" : "/overview"}>Прогресс</Link>
+          {account}
         </nav>
         <Link
           className="port-switch"
