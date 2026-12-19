@@ -27,7 +27,7 @@
     linear-gradient(90deg, transparent 39%, black 45%),
     linear-gradient(transparent 57.15%, black 67%),
     linear-gradient(to top,transparent 82.4%, black 93%),
-    radial-gradient(ellipse 32% 4.2% at 50% 44%, black, transparent);
+    radial-gradient(ellipse 24% 4.2% at 53% 44%, black, transparent);
 }
 .r1 .port-card {
   isolation: isolate;
