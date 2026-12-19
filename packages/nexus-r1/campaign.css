@@ -1,0 +1,340 @@
+/* The two approved PNGs stay byte-identical. Clip the printed controls out of the art. */
+#root:has(> .r1) {
+  padding: 0;
+  max-width: none;
+}
+#root .r1 main {
+  margin: 0;
+}
+.r1 .port-hero {
+  background: #0b1017;
+}
+.r1-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+.r1-art img {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  clip-path: polygon(
+    0 6.6%,
+    100% 6.6%,
+    100% 72.9%,
+    0 72.9%,
+    0 57.1%,
+    37% 57.1%,
+    37% 48.4%,
+    0 48.4%,
+    0 44.6%,
+    27% 44.6%,
+    27% 39.4%,
+    39% 39.4%,
+    39% 28.6%,
+    26% 28.6%,
+    26% 17.6%,
+    0 17.6%
+  );
+  mask-image:
+    linear-gradient(90deg, transparent 11%, #0001 26%, #0003 38%, black 46%),
+    linear-gradient(transparent 48%, black 69%);
+}
+.r1 .port-card {
+  isolation: isolate;
+  overflow: hidden;
+}
+.r1 .port-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("./art/cover.png") var(--x) 97.25% / var(--w) 667% no-repeat;
+  mask-image: linear-gradient(
+    90deg,
+    transparent var(--cut),
+    black calc(var(--cut) + 10%)
+  );
+}
+.r1 .port-fact {
+  --x: 5%;
+  --w: 327%;
+  --cut: 49%;
+  background: #343246;
+}
+.r1 .port-process {
+  --x: 50.2%;
+  --w: 342%;
+  --cut: 60%;
+  background: linear-gradient(#1b293e, #294356);
+}
+.r1 .port-read-log {
+  --x: 95%;
+  --w: 330%;
+  --cut: 45%;
+  background: linear-gradient(#132537, #1c3b4e);
+}
+.r1-guide {
+  margin: 26px 0 42px;
+}
+.r1-kicker {
+  margin: 24px 0 12px;
+  color: #ffab97;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.r1-map {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 12px;
+}
+.r1-map .r1-cover {
+  padding: 18px;
+  border: 1px solid #fff3;
+  border-radius: 12px;
+  font-weight: 750;
+  background:
+    linear-gradient(120deg, #0d1017ed, #0d1017aa),
+    url("./art/cover.png") var(--x) var(--y) / 800% auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.r1-cover div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 23px;
+  color: #ffac9d;
+}
+.r1-cover small {
+  margin-top: auto;
+  color: #fff;
+  font-weight: 500;
+}
+.r1-cover:is(:hover, [aria-current="page"]) {
+  border-color: var(--accent);
+}
+.cover-0 {
+  --x: 59%;
+  --y: 20%;
+}
+.cover-1 {
+  --x: 88%;
+  --y: 34%;
+}
+.cover-2 {
+  --x: 100%;
+  --y: 24%;
+}
+.cover-3 {
+  --x: 74%;
+  --y: 18%;
+}
+.cover-4 {
+  --x: 51%;
+  --y: 22%;
+}
+.cover-5 {
+  --x: 85%;
+  --y: 39%;
+}
+.cover-6 {
+  --x: 68%;
+  --y: 43%;
+}
+.r1-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(270px, 1fr);
+  gap: 5vw;
+  padding: 26px 0 54px;
+}
+.r1-grid aside {
+  align-self: start;
+  background: #191c25;
+  padding: 24px;
+  border-radius: 16px;
+}
+.r1-grid h2 {
+  font-size: clamp(23px, 2.4vw, 36px);
+}
+.r1-grid :is(p, small),
+.r1-reader p {
+  margin: 8px 0 14px;
+  line-height: 1.55;
+}
+.r1-grid :is(h3, summary) {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 18px 0 10px;
+}
+.r1-grid summary {
+  cursor: pointer;
+}
+.r1-grid :is(section, details) {
+  border-top: 1px solid #fff2;
+  margin-top: 22px;
+  padding-top: 12px;
+}
+.r1-grid a:not(.r1-missions a),
+.r1-reader a {
+  color: #ffb6a8;
+  text-decoration: underline;
+  text-underline-offset: 0.21em;
+}
+.r1-missions li {
+  border-left: 3px solid #f89483;
+  background: #1a1e28;
+  border-radius: 0 12px 12px 0;
+  margin-top: 14px;
+}
+.r1-missions li:hover {
+  background: #232838;
+}
+.r1-missions li a {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 18px;
+}
+.r1-missions li span {
+  color: var(--accent);
+  font-weight: 850;
+}
+.r1-missions li small {
+  font-size: 15px;
+  margin-bottom: 0;
+}
+.r1-scenes,
+.r1-reader nav {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+  align-items: center;
+}
+.r1-scenes a,
+.r1 .r1-next {
+  display: inline-block;
+  padding: 10px 15px;
+  border: 1px solid #ffac9d88;
+  border-radius: 9px;
+}
+.r1 .r1-next {
+  margin: 10px 8px 10px 0;
+}
+.r1-scenes a:hover,
+.r1 .r1-next:hover {
+  background: #462e38;
+}
+.r1-request,
+.r1-after {
+  padding: 10px 16px;
+}
+.port-context .r1-after,
+.r1 .r1-after {
+  color: var(--accent);
+}
+.r1 .port-nav:has(+ main .r1-reader) {
+  position: relative;
+}
+.r1-reader {
+  max-width: 780px;
+  padding: 36px 22px 68px;
+  margin: auto;
+  font-size: 18px;
+}
+#root .r1-reader h1 {
+  font-size: clamp(32px, 4vw, 52px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+.r1-speech {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin: 18px 0;
+}
+.r1-speech strong {
+  color: var(--text);
+  font-weight: 700;
+}
+.r1-speech span {
+  flex: none;
+  border-radius: 50%;
+  width: 54px;
+  height: 54px;
+  background: #643c48 center / cover;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 750;
+}
+.r1-speech.lucia span {
+  background-image: url("./art/lucia.png");
+  background-size: 230%;
+  background-position: 46% 12%;
+}
+.r1-speech.raul span,
+.r1-speech.jason span {
+  background-image: url("./art/cover.png");
+  background-size: 695%;
+  background-position: 52% 17%;
+}
+.r1-speech.jason span {
+  background-position: 74% 14%;
+}
+.port-context h2 {
+  margin-top: 16px;
+}
+.port-context .r1-speech p,
+.port-context .r1-speech,
+.r1-reader .r1-speech p {
+  margin-bottom: 0;
+}
+@media (min-width: 801px) and (max-width: 1080px) {
+  .r1-art img {
+    top: calc(54px - 3.7vw);
+  }
+}
+@media (max-width: 800px) {
+  .r1-art {
+    position: relative;
+    height: 56vw;
+  }
+  .r1-art img {
+    width: 155%;
+    top: -5.76vw;
+    clip-path: inset(6.6% 0 27.1% 39%);
+    mask-image: none;
+  }
+  .r1-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .r1-map {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .r1-map .r1-cover {
+    font-size: 15px;
+    padding: 12px;
+    background-size: auto, cover;
+  }
+  .r1 .r1-map .r1-cover {
+    background-size:
+      auto,
+      950% auto;
+  }
+  .r1-guide {
+    margin: 20px 0 30px;
+  }
+  .r1-speech span {
+    width: 44px;
+    height: 44px;
+  }
+}
