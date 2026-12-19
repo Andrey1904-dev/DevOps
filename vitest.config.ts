@@ -1,5 +1,7 @@
+import { examRegistry } from "./browser-release/examRegistry.ts";
 import { defineConfig } from "vitest/config";
 export default defineConfig({
+  plugins: [examRegistry],
   test: {
     include: [
       "packages/**/*.test.ts",

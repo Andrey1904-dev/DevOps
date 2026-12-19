@@ -89,7 +89,7 @@ export function hasEvidence(id: string, output: string, expected: string, exam: 
     case "config-read":
       return expected === "группа да"
         ? /^-rw-r----- 1 deploy till .* access\/register\.conf$/.test(output)
-        : expected === "остальные нет" &&
+        : exam &&
           /^-rw-r----- 1 deploy oncall .* access\/monitor\.conf$/.test(output);
     case "latest":
       return rows.length === 1 && output.startsWith(first + " GET " + last + " ");

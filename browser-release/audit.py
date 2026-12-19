@@ -3,14 +3,15 @@ import re, json,hashlib
 root=Path("static/DevOps")
 html=(root/"index.html").read_bytes()
 top=json.load(open("content/service-route.json"))
-routes=['workshop','academy','career','labs']+['workshop/'+t['id'] for t in top]+['lesson/'+l['id'] for l in json.load(open("content/lessons/index.json"))]
-assert len(routes)==111==len(set(routes))
+routes=['port-shift','workshop','academy','career','labs']+['workshop/'+t['id'] for t in top]+['lesson/'+l['id'] for l in json.load(open("content/lessons/index.json"))]
+assert len(routes)==112==len(set(routes))
 for route in routes:
  assert re.fullmatch('[a-z0-9/-]+',route)
  p=root/route/"index.html";p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(html)
 (root/'.nojekyll').touch()
 assets=list((root/'assets').iterdir())
-assert {a.suffix for a in assets}=={'.css','.js'} and len(assets)==2
+assert {a.suffix for a in assets}=={'.css','.js','.svg'} and len(assets)==3
+assert next(a for a in assets if a.suffix=='.svg').read_bytes()==Path('apps/web/src/harbor.svg').read_bytes()
 assert set(p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file())=={r+'/index.html' for r in routes}|{'index.html','licenses.txt','.nojekyll'}|{'assets/'+a.name for a in assets}
 js=next(a for a in assets if a.suffix=='.js').read_text()
 assert all(t['title'] in js for t in top)
@@ -46,3 +47,10 @@ for t in final:
     assert len(set(t["cases"]))==len(t["cases"])==2
     assert t["title"] in js and all(t.values())
 print("Junior final: four integrated, four extended, one optional")
+
+# Check the build, without printing any answers.
+for t in top:
+    digest = hashlib.sha256((t['id']+'\n'+t['exam'][1]).encode()).hexdigest()
+    assert digest in js, t['id']
+    assert json.dumps(t['exam'],ensure_ascii=False,separators=(',',':')) not in js
+assert 'Первая смена у порта' in js

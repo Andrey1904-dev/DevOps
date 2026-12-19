@@ -52,7 +52,7 @@ it("resumes practice, distinguishes format and reasoning, hides help on exam", a
   submit(topic.practice[1]);
   await screen.findByText("Проверить экзамен");
   submit("10");
-  expect(screen.getByRole("alert").textContent).toContain("не подтверждён");
+  expect((await screen.findByRole("alert")).textContent).toContain("не подтверждён");
   expect(screen.queryByText(topic.reference!.body)).toBeNull();
   expect(screen.queryByText(topic.hint)).toBeNull();
   expect(screen.queryByText(/формат ответа/)).toBeNull();

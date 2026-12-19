@@ -16,7 +16,7 @@ export function Practice({ids}:{ids:string[]}){
  return <>{ids.filter(id=>data?.some(r=>r.id==="proof:"+id && String(r.value).startsWith("ok:"))).map(id=>
   <strong key={id}> · Практика зачтена — {labName(id)}</strong>)}</>;
 }
-export function Proof({junior}:{junior?:{task:string;label:string}}){
+export function Proof({junior,context}:{context?:(task:string)=>React.ReactNode;junior?:{task:string;label:string}}){
  const [task,select]=useState(()=>{
    if(junior)return junior.task;
    const requested=new URLSearchParams(location.search).get("task");
@@ -65,7 +65,7 @@ export function Proof({junior}:{junior?:{task:string;label:string}}){
  <p>Личный учёт в этом профиле браузера. Подпись подтверждает локальную проверку, не независимую сертификацию.</p>
 
  <ul>{done.map(r=><li key={r.id}>{labName(r.id.slice(6))} · зачтено</li>)}</ul>
- <label>Задание <select style={{width:"100%"}} value={task} onChange={e=>{select(e.target.value);setMsg("");setPin("")}}>{tasks.map(t=><option key={t} value={t}>{labName(t)}</option>)}</select></label>
+ <label>Задание <select style={{width:"100%"}} value={task} onChange={e=>{select(e.target.value);setMsg("");setPin("")}}>{tasks.map(t=><option key={t} value={t}>{labName(t)}</option>)}</select></label>{context?.(task)}
  <p>Для полной версии на Маке открой в Терминале папку <code>~/Projects/devops-academy-junior</code>. Если она установлена в другом месте, используй её путь. В ней должен быть файл <code>scripts/junior.sh</code>.</p>
  <details><summary>Если установлена прежняя версия без junior.sh</summary>
  <p>Для прежних лабораторий в настроенной папке используй прежние команды. В отдельных терминалах запусти сайт и агент. После проверки выполни последнюю команду в третьем терминале.</p>

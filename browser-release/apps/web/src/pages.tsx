@@ -1,3 +1,4 @@
+import { PortShift, PortContext, storyEnabled, StoryLink } from "./PortShift";
 import { FinalAssignments } from "./FinalAssignments";
 import {JuniorGuide} from "./Junior";
 import guides from "../../../content/junior.json";
@@ -20,7 +21,7 @@ function Home(){
     <h1>От первого запроса до отката сервиса</h1>
     <p>Разберись, почему сайт не отвечает. Научись читать журналы, проверять права и выпускать изменения. Начни с одного наблюдения, даже если ты впервые слышишь о Linux.</p>
     <p><strong>42 мини-темы · 7 блоков</strong> · теория, мини-тест, практика и экзамен</p>
-    <section><CourseEntry/></section>
+    <section><CourseEntry/><p><StoryLink/></p></section>
     <p><Link to="/career">Первые шаги к первой работе</Link></p>
     <Link to="/labs">Чем тренажёр отличается от практики на Linux?</Link>
   </article>
@@ -46,7 +47,7 @@ function Local(){
     <p><Link to="/workshop">К девяти заданиям Junior в блоках маршрута</Link></p>
     <p><Link to="/workshop#junior-final">Выпускные работы Junior</Link></p>
     <a href="#final-proof">К финалу и портфелю</a>
-    <Proof key={search}/>
+    <Proof key={search} context={task => <PortContext task={task}/>}/>
     <section id="final-proof">
       <h2>Финал и портфель</h2>
       <p>Самостоятельный инцидент проходит на Маке. В локальной Academy открой «Практикум NEXUS» и перейди к финалу. Для выпуска и отката выбери соответствующее задание в «Моей практике» выше.</p>
@@ -66,7 +67,7 @@ function Catalog(){
   </article>
 }
 type LessonData=typeof lessons[number];
-function Quiz({lesson,task}:{lesson:LessonData; task:LessonData["practiceTasks"][number]}){
+function Quiz({lesson,task,number}:{number:number;lesson:LessonData; task:LessonData["practiceTasks"][number]}){
   const [picked,setPicked]=useState<string[]>([]);
   const [message,setMessage]=useState("");
   const [hints,setHints]=useState(0);
@@ -82,7 +83,7 @@ function Quiz({lesson,task}:{lesson:LessonData; task:LessonData["practiceTasks"]
       setMessage("");
     }catch{setMessage("Браузер не смог сохранить ответ. Проверь доступ к хранилищу.")}
   }
-  return <section><h2>{task.prompt}</h2>
+  return <section id={"task-"+number}><h2>{task.prompt}</h2>
     {done?<p role="status"><strong>Проверка понимания пройдена. </strong>{task.explanation}</p>:<>
       <p>{task.correctOptionIds.length>1?"Выбери все подходящие ответы.":"Выбери один ответ."}</p>
       {task.options.map(o=><label key={o.id} className="answer">
@@ -103,7 +104,7 @@ function Lesson({lesson}:{lesson:LessonData}){
     {failed&&<p role="alert">Не удалось сохранить позицию.</p>}
     <p>{lesson.description}</p><ul>{lesson.learningObjectives.map(o=><li key={o}>{o}</li>)}</ul>
     <TopicLink lesson={lesson.id}/>
-    {lesson.practiceTasks.map(t=><Quiz key={t.id} task={t} lesson={lesson}/>)}
+    {lesson.practiceTasks.map((t,index)=><Quiz key={t.id} number={index+1} task={t} lesson={lesson}/>)}
     <p>Вопрос для собеседования · {lesson.interviewQuestions[0]}</p>
     <div className="button-row"><Link to="/workshop">Вернуться к маршруту</Link>
     {next&&<Link to={"/lesson/"+next.id}>Следующий урок · {next.title}</Link>}</div>
@@ -113,13 +114,18 @@ function RouteLesson(){
   const {id}=useParams(); const l=lessons.find(x=>x.id===id);
   return l?<Lesson key={l.id} lesson={l}/>:<Catalog/>
 }
-function Topic(){return <TopicPage id={useParams().id}/>}
+function Topic(){const {id}=useParams();return <><PortContext topic={id}/><TopicPage id={id}/></>}
 function App(){
  const {pathname,hash,search}=useLocation();
  useEffect(()=>{
-   if(["#final-proof","#junior-final"].includes(hash))document.getElementById(hash.slice(1))?.scrollIntoView();
+   const task = new URLSearchParams(search).get("task");
+   const section = pathname.startsWith("/lesson/") && task ? document.getElementById("task-"+task) : null;
+   if(section) section.scrollIntoView();
+   else if(["#practice","#final-proof","#junior-final"].includes(hash))document.getElementById(hash.slice(1))?.scrollIntoView();
    else window.scrollTo(0,0);
  },[pathname,hash,search]);
+ if ((pathname === "/" || pathname.replace(/\/$/,"") === "/port-shift") && storyEnabled(false))
+   return <PortShift/>;
  return <>
    <nav className="public" aria-label="Разделы"><NavLink to="/" end>DevOps <b>Academy</b></NavLink>
      <NavLink to="/workshop">Маршрут</NavLink><NavLink to="/academy">Уроки</NavLink>
@@ -127,7 +133,8 @@ function App(){
    </nav>
    <main><Routes>
     <Route path="/" element={<Home/>}/>
-    <Route path="/workshop" element={<article className="reading panel"><Link to="/workshop#junior-final">Выпускные работы Junior</Link><TopicList/><FinalAssignments pages/></article>}/>
+    <Route path="/port-shift" element={<PortShift plain/>}/>
+    <Route path="/workshop" element={<article className="reading panel"><p><Link to="/port-shift">NEXUS: From Zero · Первая смена у порта</Link></p><Link to="/workshop#junior-final">Выпускные работы Junior</Link><TopicList/><FinalAssignments pages/></article>}/>
     <Route path="/workshop/:id" element={<Topic/>}/>
     <Route path="/lesson/:id" element={<RouteLesson/>}/>
     <Route path="/academy" element={<Catalog/>}/>

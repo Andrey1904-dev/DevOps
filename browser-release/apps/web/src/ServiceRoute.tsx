@@ -72,7 +72,7 @@ export function useVisit(id: string) {
   return failed;
 }
 
-export function CourseEntry() {
+export function CourseEntry({ cover = false }: { cover?: boolean } = {}) {
   const { data, error } = useSteps();
   const events = useQuery({ queryKey: ["events"], queryFn: () => db.events.toArray() });
   if (error || events.error) return <Link to="/workshop">Открыть маршрут без рекомендации</Link>;
@@ -94,14 +94,16 @@ export function CourseEntry() {
   const resume = remaining > 0 ? "?task=" + (remaining + 1) : "";
   const topic = topics[pending[0]];
   const started = visits.length || events.data.length || steps.some(Boolean);
+  const to = lesson ? "/lesson/" + lesson.id + resume :
+    topic ? "/workshop/" + topic.id : "/labs";
+  if (cover) return <Link className="port-start" to={to}>{started ? "Продолжить" : "Начать обучение"}</Link>;
   return <>
     {!started && <p>Первый урок проходит в браузере без Docker и виртуальной машины. Локальная Academy с Docker понадобится для живых лабораторий Linux.</p>}
     <h2>{lesson?.title ?? topic?.title ?? "Практика на сервисе"}</h2>
     <p>{lesson ? "Материал из каталога · продолжи с первого нерешённого задания" :
       topic ? labels[steps[pending[0]]] + " · около " + topic.minutes + " мин · учебные данные" :
       "Разборы завершены. Узнай, как перейти к практике Linux на своём компьютере."}</p>
-    <Link className="button primary" to={lesson ? "/lesson/" + lesson.id + resume :
-      topic ? "/workshop/" + topic.id : "/labs"}>{started ? "Продолжить" : "Начать"}</Link>
+    <Link className="button primary" to={to}>{started ? "Продолжить" : "Начать"}</Link>
     <div className="button-row"><Link className="text-button" to="/workshop">Все этапы и лаборатории</Link> · {topics.length} мини-тем</div>
   </>;
 }
@@ -336,8 +338,9 @@ export function MiniTopic({ topic }: { topic: Topic }) {
       )}
       {(phase === 2 || phase === 3) && (
         <form
-          onSubmit={(event) => {
+          onSubmit={async (event) => {
             event.preventDefault();
+            if (busy) return;
             if (isCommand) {
               const result = trainingFiles(phase === 3)(answer);
               setOutput(previous => topic.id === "process-groups" && previous
@@ -350,22 +353,37 @@ export function MiniTopic({ topic }: { topic: Topic }) {
             const words = answer.trim().split(/\s+/);
             const word = topic.caseInsensitiveWord;
             if (word && words[1]?.toLowerCase() === word) words[1] = word;
-            if (topic.files && !hasEvidence(topic.id, output, example[1], phase === 3)) {
+            const submitted = words.join(" ");
+            if (phase === 3) {
+              setBusy(true);
+              try {
+                const bytes = new TextEncoder().encode(topic.id + "\n" + submitted);
+                const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+                if (Array.from(digest, n => n.toString(16).padStart(2, "0")).join("") !== example[1]) {
+                  setFeedback("Результат не подтверждён. Проверь свой разбор или вернись к практике.");
+                  return;
+                }
+              } catch {
+                setFeedback("Проверка недоступна. Открой Academy по HTTPS или на локальном адресе.");
+                return;
+              } finally {
+                setBusy(false);
+              }
+            }
+            if (topic.files && !hasEvidence(topic.id, output, phase === 3 ? submitted : example[1], phase === 3)) {
               setFeedback(phase === 2 && output
                 ? "Вывод пока не подходит для проверки. Сверь команду и путь с заданием. Если нужно, открой подсказку."
                 : "Сначала получи вывод для задания в учебном терминале.");
               return;
             }
-            if (words.join(" ") === example[1]) {
+            if (phase === 3 || submitted === example[1]) {
               void advance();
-            } else if (phase === 2) {
+            } else {
               const fields = example[1].split(" ").length;
               setFeedback(words.length !== fields
                 ? `Проверь формат ответа. Требуется значений — ${fields}, в ответе — ${words.length}.` +
                   (fields > 1 ? " Раздели их пробелами." : " Введи только запрошенное значение.")
                 : "Пока не совпало. " + topic.practiceMistake);
-            } else {
-              setFeedback("Результат не подтверждён. Проверь свой разбор или вернись к практике.");
             }
           }}
         >

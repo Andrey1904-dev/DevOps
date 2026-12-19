@@ -1,0 +1,553 @@
+.port-shift {
+  max-width: 960px;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+.port-tools,
+.port-toggle,
+.port-voice {
+  display: flex;
+  align-items: center;
+}
+.port-tools {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.port-toggle {
+  background: var(--input);
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.port-toggle button {
+  padding: 10px 12px;
+  border-radius: 9px;
+  color: var(--text);
+  font-size: 14px;
+}
+.port-toggle button[aria-pressed="true"] {
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-weight: 700;
+}
+.port-shift h1 {
+  margin: 10px 0;
+}
+.port-shift h2 {
+  font-size: 21px;
+  margin: 28px 0 12px;
+}
+.port-shift li {
+  margin-bottom: 12px;
+}
+.port-context {
+  margin-bottom: 16px;
+  padding: 18px;
+  color: var(--muted);
+}
+.port-context .port-role {
+  margin: 16px 0 0;
+  color: var(--text);
+}
+.port-context a {
+  color: var(--accent);
+}
+.port-voice {
+  gap: 16px;
+  margin: 20px 0 0;
+  align-items: flex-start;
+}
+.port-voice::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 1px solid #ffbcac88;
+  background: #294663;
+  color: #fff;
+  content: "Р";
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+.port-business::before {
+  background: #85414c;
+  content: "Л";
+}
+.port-voice strong,
+.port-log strong {
+  font-size: 15px;
+  color: var(--text);
+}
+.port-voice p,
+.port-log p {
+  margin: 4px 0 0;
+  line-height: 1.55;
+}
+.port-log {
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+  padding-top: 18px;
+}
+.port-practice .button {
+  margin-top: 14px;
+}
+.port-shift small,
+.sunset small {
+  display: block;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* Cover art has its own dark palette, independent of the reading theme. */
+.sunset {
+  --text: #fbfaff;
+  --muted: #bbbcca;
+  --accent: #ff9988;
+  --line: #ffffff26;
+  --gutter: 3.35vw;
+  --heavy: "Arial Black", -apple-system, system-ui, sans-serif;
+  background: #0e1016;
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  overflow-wrap: anywhere;
+  position: relative;
+}
+.sunset main {
+  padding: 0;
+  max-width: none;
+}
+.sunset :is(a, button):focus-visible {
+  outline: 3px solid white;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 6px #10121a;
+}
+.port-nav,
+.port-nav nav,
+.port-actions {
+  display: flex;
+  align-items: center;
+}
+.port-nav {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  background: linear-gradient(95deg, #090d12eb, #17141bb8);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #fff2;
+  min-height: max(54px, 3.72vw);
+  gap: 2.55vw;
+  padding: 0 2vw 0 var(--gutter);
+  font-weight: 550;
+  font-size: max(15px, 1.13vw);
+}
+.port-logo {
+  margin-right: auto;
+  font: 950 max(23px, 2.02vw)/1 var(--heavy);
+  transform: scaleX(1.34);
+  transform-origin: left center;
+  letter-spacing: -0.055em;
+  color: white;
+}
+.port-nav nav {
+  gap: 2.55vw;
+}
+.port-nav nav a {
+  padding-block: 10px;
+}
+.port-nav nav a:hover,
+.port-switch b {
+  color: #ffb6a8;
+}
+.port-switch {
+  border: 1px solid #ffab9d;
+  border-radius: 0.85em;
+  padding: 0.38em 1.34em;
+  font-size: max(14px, 1vw);
+  font-weight: 450;
+}
+.port-hero {
+  isolation: isolate;
+  position: relative;
+  min-height: 41.1vw;
+  border-bottom: 1px solid #ffffff99;
+  display: flex;
+  align-items: center;
+}
+.port-hero img {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 76% top;
+}
+.port-copy {
+  padding: max(74px, 6vw) 0 6vw var(--gutter);
+}
+#root .port-copy h1 {
+  font: 950 6.92vw/0.9 var(--heavy);
+  transform-origin: left center;
+  transform: scaleX(0.85);
+  letter-spacing: -0.055em;
+  margin: 0 0 0.11em -0.05em;
+  color: white;
+  text-shadow: 0 3px 15px #0005;
+}
+.port-copy h1 span {
+  display: block;
+  color: #ff9380;
+}
+.port-copy p {
+  font-weight: 550;
+  font-size: 2.08vw;
+  line-height: 1.3;
+  text-shadow: 0 2px 6px #0009;
+  margin-bottom: 2.52vw;
+}
+.port-actions {
+  gap: 0.95vw;
+}
+.port-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border-radius: 0.62vw;
+  min-height: max(44px, 3.65vw);
+  min-width: 11.6vw;
+  padding: 0.5em 0.8em;
+  border: 1.5px solid #ffc5bb;
+  background: #12131d9c;
+  font-size: max(15px, 1.35vw);
+  font-weight: 550;
+  line-height: 1.18;
+}
+.port-actions .port-start,
+.sunset .port-practice .button {
+  background: linear-gradient(105deg, #ff796f, #ff837a);
+  border-color: transparent;
+  color: #0e1520;
+  font-weight: 800;
+}
+.port-actions .port-start {
+  font-size: max(17px, 1.82vw);
+  min-width: 20.6vw;
+  min-height: max(48px, 4.35vw);
+  letter-spacing: -0.025em;
+}
+.port-actions a:hover,
+.sunset .port-practice .button:hover {
+  filter: brightness(1.13);
+}
+.port-switch:hover,
+.port-actions a:not(.port-start):hover {
+  background: #56343e;
+}
+.port-itinerary {
+  padding: 1.35vw var(--gutter) 2vw;
+  background: radial-gradient(ellipse at 15% 0, #1b1b25, transparent 70%);
+}
+.sunset h2 {
+  margin: 0 0 1.18vw;
+  font-size: max(24px, 2.24vw);
+  font-weight: 800;
+  line-height: 1.23;
+  letter-spacing: -0.027em;
+}
+.port-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.2vw;
+}
+.port-card {
+  position: relative;
+  display: block;
+  padding: 1vw 1.65vw;
+  min-height: 8.75vw;
+  font-size: 1.67vw;
+  font-weight: 760;
+  letter-spacing: -0.02em;
+  border: 1px solid #ffffff26;
+  border-radius: 0.76vw;
+  background:
+    linear-gradient(90deg, #101523f5 10%, #101523c9 52%, transparent 100%),
+    var(--scene) center right / cover no-repeat;
+  box-shadow: 0 6px 21px #0006;
+  text-shadow: 0 2px 8px #000b;
+}
+.port-fact {
+  --scene: url("./harbor.svg?no-inline");
+  background-position: 30% center;
+}
+.port-process {
+  --scene: url("./harbor.svg?no-inline");
+  background-position: 75% center;
+}
+.port-read-log {
+  --scene: url("./harbor.svg?no-inline");
+  background-position: 100% center;
+}
+.port-card span {
+  display: block;
+  font-size: 2.61vw;
+  color: var(--accent);
+  font-weight: 850;
+  line-height: 1.2;
+}
+.port-card svg {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  opacity: 0;
+}
+.port-card:is(:hover, :focus-visible) {
+  border-color: #ffb6a8;
+  background-color: #101620;
+}
+.port-card:is(:hover, :focus-visible) svg {
+  opacity: 1;
+  background: #0b0e19cc;
+  border-radius: 4px;
+}
+.port-requirement {
+  margin: 1.4vw 0 0.8vw;
+  font-weight: 600;
+}
+.port-requirement small {
+  margin-top: 4px;
+  font-weight: 400;
+}
+.sunset :is(p, small) a {
+  color: #ffb6a8;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.sunset p a svg {
+  display: inline;
+}
+.sunset :is(.port-brief, .port-itinerary) p {
+  color: var(--muted);
+}
+.port-brief {
+  padding: 2.4vw var(--gutter) max(40px, 4vw);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5vw;
+  border-top: 1px solid var(--line);
+}
+.port-brief h2 {
+  font-size: clamp(23px, 1.8vw, 32px);
+  margin-bottom: 14px;
+}
+.port-stamp {
+  color: var(--accent);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.port-practice p {
+  margin-top: 10px;
+}
+@media (max-width: 1080px) {
+  .port-hero {
+    min-height: calc(54px + 37.4vw);
+    padding-top: 54px;
+  }
+  .port-copy {
+    padding-block: 6vw;
+  }
+  .port-hero img {
+    top: 54px;
+    height: calc(100% - 54px);
+    object-position: right bottom;
+  }
+  .port-card {
+    font-size: max(16px, 1.67vw);
+    min-height: 96px;
+    padding: 14px;
+    background-size: cover, cover;
+  }
+  .port-card span {
+    font-size: max(25px, 2.61vw);
+  }
+  .port-requirement {
+    font-size: 15px;
+  }
+  .port-itinerary {
+    padding-block: 22px;
+  }
+  .sunset h2 {
+    margin-bottom: 15px;
+  }
+}
+@media (max-width: 800px) {
+  .port-brief {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding-top: 24px;
+  }
+  .port-nav {
+    position: relative;
+    padding-inline: var(--gutter);
+    background: #10121a;
+  }
+  .port-hero {
+    padding: 0;
+    display: block;
+  }
+  .port-hero img {
+    position: relative;
+    top: 0;
+    height: 55vw;
+    clip-path: inset(9% 0 0);
+    margin-top: -5vw;
+    object-position: right bottom;
+  }
+  .port-copy {
+    position: relative;
+    margin-top: -15vw;
+    padding: 8vw var(--gutter) 25px;
+    background: linear-gradient(transparent, #0b0e16 15vw);
+  }
+  #root .port-copy h1 {
+    transform: none;
+    font-size: 10.3vw;
+    line-height: 0.96;
+  }
+  .port-copy p {
+    font-size: max(19px, 4vw);
+    margin-bottom: 20px;
+  }
+  .port-actions {
+    gap: 12px;
+  }
+  .port-actions a {
+    border-radius: 9px;
+    min-height: 50px;
+    min-width: 25%;
+  }
+  .port-actions .port-start {
+    font-size: 18px;
+    min-width: 43%;
+  }
+}
+@media (max-width: 640px) {
+  .sunset {
+    --gutter: 5vw;
+  }
+  .port-nav {
+    flex-wrap: wrap;
+    padding-top: 13px;
+    gap: 4px;
+  }
+  .port-nav nav {
+    order: 2;
+    width: 100%;
+    justify-content: space-between;
+    font-size: 15px;
+  }
+  .port-switch {
+    font-size: 13px;
+    padding: 0.56em 1em;
+  }
+  .port-hero img {
+    height: 58vw;
+    margin-top: -5.3vw;
+  }
+  .port-copy {
+    margin-top: -17vw;
+    padding-top: 9vw;
+  }
+  #root .port-copy h1 {
+    font-size: 13.2vw;
+    letter-spacing: -0.052em;
+  }
+  .port-copy p {
+    margin-top: 8px;
+    font-size: 5.2vw;
+  }
+  .port-actions {
+    gap: 9px;
+  }
+  .port-actions a {
+    padding: 0.63em 0.42em;
+    font-size: 4vw;
+    flex: 2;
+  }
+  .port-actions .port-start {
+    font-size: 4.55vw;
+    flex: 3;
+  }
+  .port-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .port-card {
+    padding: 14px 18px;
+    border-radius: 11px;
+    min-height: 25vw;
+    font-size: 5vw;
+  }
+  .port-card span {
+    font-size: 7.6vw;
+  }
+  .port-requirement {
+    margin: 10px 0 5px;
+  }
+  .port-voice {
+    gap: 12px;
+  }
+  .port-voice::before {
+    width: 44px;
+    height: 44px;
+  }
+  .port-toggle button {
+    padding-inline: 8px;
+  }
+}
+
+#root:has(> .sunset) {
+  padding: 0;
+  max-width: none;
+}
+#root .sunset main {
+  margin: 0;
+}
+.port-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #080e18fa, #0d1020bb 32%, transparent 64%);
+}
+.port-hero img {
+  object-position: 52% center;
+}
+.port-card {
+  background-size:
+    cover,
+    auto 138%;
+}
+.port-process {
+  background-position: 76% 18%;
+}
+.port-read-log {
+  background-position: right 15%;
+}
+@media (max-width: 800px) {
+  .port-hero::before {
+    display: none;
+  }
+  .port-hero img {
+    object-position: 44% center;
+    clip-path: none;
+    margin: 0;
+    height: 48vw;
+  }
+}
