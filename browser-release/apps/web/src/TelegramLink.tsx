@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { z } from "zod";
 import { account, cloud } from "./session";
 
@@ -21,6 +21,9 @@ export function TelegramLink() {
   const [info, set] = useState<z.infer<typeof status>>();
   const [busy, block] = useState(false);
   const [message, tell] = useState("");
+  useEffect(() => {
+    void ask("status");
+  }, []);
   if (!account) return null;
   async function ask(action: "status" | "issue" | "unlink") {
     if (busy || !account || !cloud) return;
@@ -46,64 +49,67 @@ export function TelegramLink() {
     }
   }
   return (
-    <details
-      onToggle={(e) => {
-        if (e.currentTarget.open) void ask("status");
-        else set(undefined);
-      }}
-    >
-      <summary>Telegram · по желанию</summary>
-      <p>
-        Бот в личном чате увидит этапы миссий из сохранённой копии. Для
-        расписания запоминаются время учебного действия и метка сданной миссии.
-        Автоматические сообщения включаются отдельно в боте.
-      </p>
-      {info?.linked ? (
-        <p>
-          Telegram подключён. Уведомления{" "}
-          {info.enabled ? "включены" : "выключены или на паузе"}.
-        </p>
-      ) : info?.bot ? (
-        <>
-          {info.code ? (
-            <p>
-              Код на 5 минут. Открой личный чат с @{info.bot} и отправь только
-              ему эту команду. Никому её не пересылай.
-            </p>
-          ) : (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => void ask("issue")}
-            >
-              {info.pending ? "Заменить код" : "Получить код привязки"}
-            </button>
-          )}
-          {info.code && (
-            <code style={{ overflowWrap: "anywhere", userSelect: "all" }}>
-              /start {info.code}
-            </code>
-          )}
-        </>
-      ) : (
-        info &&
-        !message && (
-          <p>Бот сейчас недоступен. Код можно получить после запуска.</p>
-        )
+    <section className="bot-panel">
+      <strong>Telegram</strong> ·{" "}
+      {info?.linked ? "Подключён" : info ? "Не подключён" : "Статус уточняется"}
+      {info?.bot && (
+        <a href={"https://t.me/" + info.bot} target="_blank" rel="noreferrer">
+          Открыть бота ↗
+        </a>
       )}
-      {info && (info.linked || info.code || info.pending) && (
+      <details open>
+        <summary>Управление привязкой</summary>
+        {info?.linked ? (
+          <p>
+            Telegram подключён. Уведомления{" "}
+            {info.enabled ? "включены" : "выключены или на паузе"}.
+          </p>
+        ) : info?.bot ? (
+          <>
+            {info.code ? (
+              <p>
+                Код на 5 минут. Открой личный чат с @{info.bot} и отправь только
+                ему эту команду. Никому её не пересылай.
+              </p>
+            ) : (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void ask("issue")}
+              >
+                {info.pending ? "Заменить код" : "Получить код привязки"}
+              </button>
+            )}
+            {info.code && (
+              <code style={{ overflowWrap: "anywhere", userSelect: "all" }}>
+                /start {info.code}
+              </code>
+            )}
+          </>
+        ) : (
+          info &&
+          !message && (
+            <p>Бот сейчас недоступен. Код можно получить после запуска.</p>
+          )
+        )}
+        {info && (info.linked || info.code || info.pending) && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void ask("unlink")}
+          >
+            Отвязать Telegram и отменить код
+          </button>
+        )}
         <button
           type="button"
           disabled={busy}
-          onClick={() => void ask("unlink")}
+          onClick={() => void ask("status")}
         >
-          Отвязать Telegram и отменить код
+          Проверить привязку
         </button>
-      )}
-      <button type="button" disabled={busy} onClick={() => void ask("status")}>
-        Проверить привязку
-      </button>
-      <p aria-live="polite">{busy ? "Проверяем…" : message}</p>
-    </details>
+        <p aria-live="polite">{busy ? "Проверяем…" : message}</p>
+      </details>
+    </section>
   );
 }

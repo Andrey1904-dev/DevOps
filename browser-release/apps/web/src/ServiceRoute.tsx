@@ -1,3 +1,5 @@
+import {changed} from "./progress";
+import {useNavigationType} from "react-router-dom";
 import {study} from "./telegram";
 import {account} from "./session";
 import {useProgress} from "./PortShift";
@@ -37,7 +39,7 @@ function trailOf(value: unknown): string[] {
     : [];
 }
 
-function useSteps() {
+export function useSteps() {
   return useQuery({
     queryKey: ["workshop"],
     queryFn: async () => {
@@ -64,15 +66,17 @@ function useSteps() {
 }
 
 export function useVisit(id: string) {
+  const navigation=useNavigationType();
   const client = useQueryClient();
   const [failed, setFailed] = useState(false);
   useEffect(() => {
+    if(account&&navigation!=="PUSH")return;
     try{localStorage.removeItem(profileKey("nexus:reading"))}catch{/* optional */}
     db.transaction("rw", db.settings, async () => {
       const previous = trailOf((await db.settings.get(trailKey))?.value);
       const ordered = [id, ...previous.filter(item => item !== id)];
       await db.settings.put({ id: trailKey, value: ordered.slice(0, 100) });
-    }).then(() => client.invalidateQueries({ queryKey: ["workshop"] }))
+    }).then(() => {changed(id);return client.invalidateQueries({ queryKey: ["workshop"] })})
       .catch(() => setFailed(true));
   }, [id, client]);
   return failed;
@@ -111,7 +115,7 @@ export function CourseEntry({ cover = false,progress }: { cover?: boolean; progr
     const resumeTo=saved&&resumeScene?"/port-shift?scene="+saved.id:!topic&&!lesson?"/port-shift?chapter="+(progress?.current.number??7)+"#chapter":to;
     if(account&&new URLSearchParams(location.search).get("resume")==="1"){
       if(started||resumeScene)return <Navigate replace to={resumeTo}/>;
-      return <><p>На новом устройстве открой «Профиль» → «Из аккаунта» и подтверди перенос шагов. Если ещё не начинал, открой собеседование.</p><Link className="port-start" to="/port-shift?scene=3-start">Начать обучение</Link></>;
+      return <Navigate replace to="/port-shift?scene=3-start"/>;
     }
     return <Link className="port-start" to={started||resumeScene ? resumeTo : "/port-shift?scene=3-start"}>{started||resumeScene ? "Продолжить" : "Начать обучение"}</Link>
   }
@@ -313,6 +317,7 @@ export function MiniTopic({ topic }: { topic: Topic }) {
         await db.settings.put({ id, value: target });
         return true;
       });
+      if(advanced)changed(topic.id);
       if(advanced)void study(owner,target===4?topic.id:undefined);
       await client.invalidateQueries({ queryKey: ["workshop"] });
       show(target);

@@ -45,18 +45,40 @@ export async function initialize() {
       if (
         account &&
         (event === "SIGNED_OUT" || (session && session.user.id !== account.id))
-      )
+      ) {
+        closing = true;
         location.replace("/DevOps/");
+      }
     });
   } catch {
     account = null;
   }
 }
 export async function logout() {
+  closing = true;
   try {
     await cloud?.auth.signOut({ scope: "local" });
   } finally {
     sessionStorage.removeItem(slot);
     location.replace("/DevOps/");
   }
+}
+
+let closing = false;
+export const active = () => !!account && !closing;
+
+// Bind every request, including an INSERT with a server-default user_id,
+// to the verified session instead of resolving a potentially newer login.
+export async function accountClient() {
+  if (!account || !active() || !cloud) throw Error();
+  const token = (await cloud.auth.getSession()).data.session?.access_token;
+  if (
+    !token ||
+    (await cloud.auth.getUser(token)).data.user?.id !== account.id ||
+    !active()
+  )
+    throw Error();
+  return createClient(endpoint, publishable, {
+    accessToken: async () => (active() ? token : null),
+  });
 }

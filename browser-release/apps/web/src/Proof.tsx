@@ -1,3 +1,4 @@
+import {changed} from "./progress";
 import {study} from "./telegram";
 import {account} from "./session";
 import {useState} from "react";
@@ -29,6 +30,7 @@ export function Proof({junior,context}:{context?:(task:string)=>React.ReactNode;
  const [msg,setMsg]=useState("");
  const client=useQueryClient();
  const {data:records=[],error}=useProofs();
+ const pending=useQuery({queryKey:["pending-receipt",task],queryFn:async()=> (await db.settings.get("pending-receipt:"+task))?.value??null});
  const id="proof:"+task;
  const current=String(records.find(r=>r.id===id)?.value??"");
  const done=records.filter(r=>tasks.includes(r.id.slice(6)) && String(r.value).startsWith("ok:"));
@@ -48,7 +50,7 @@ export function Proof({junior,context}:{context?:(task:string)=>React.ReactNode;
    if(file.size>2048||!current||current.startsWith("ok:"))throw Error();
    const owner=account?.id;
    await verifyReceipt(task,JSON.parse(await file.text()),pin,current);
-   void study(owner);
+   changed();void study(owner);
    await reload();setPin("");setMsg("Проверка зачтена. Для переноса на другое устройство сохрани отпечаток отдельно от квитанции.");
   }catch{setMsg("Квитанция отклонена. Проверь задание, код, срок, отпечаток и повторное использование.")}
  }
@@ -67,6 +69,12 @@ export function Proof({junior,context}:{context?:(task:string)=>React.ReactNode;
  </>}
  {error&&<p role="alert">Хранилище недоступно</p>}
  {current.startsWith("ok:")?<p>Результат сохранён. Повторный зачёт исключён.</p>:<>
+ {!current&&!!pending.data&&<form onSubmit={async e=>{
+ e.preventDefault();
+ try{await verifyReceipt(task,pending.data,pin,null);changed();setPin("");await reload();setMsg("Подпись проверена. Практика зачтена.")}
+ catch{setMsg("Не удалось подтвердить подпись. Проверь отпечаток.")}}}>
+ <label>Для проверки квитанции из аккаунта введи отпечаток из Терминала<input value={pin} onChange={e=>setPin(e.target.value)} required pattern="[0-9a-f]{20}"/></label>
+ <button>Проверить подпись</button></form>}
  <button className="button primary" onClick={begin}>{current?"Заменить код":"Получить код попытки"}</button>
  {current&&<>
  <p>Код для этого браузера действует сутки. Смена кода отменит предыдущую попытку.</p><code id="challenge">{current}</code>

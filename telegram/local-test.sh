@@ -63,6 +63,8 @@ proxy_pid=$!
 python3 -m http.server 4191 --bind 127.0.0.1 --directory "$folder/static" >/dev/null 2>&1 &
 site_pid=$!
 sleep 1
+node browser-release/check-account.mjs
+node browser-release/check-account.mjs --webkit
 node telegram/test/flow.ts
 query <telegram/rollback.sql
 echo "Migration rollback OK"

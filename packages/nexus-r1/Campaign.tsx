@@ -1,6 +1,6 @@
 import {profileKey} from "./profileKeys";
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useNavigationType, useLocation } from "react-router-dom";
 import {
   Store,
   KeyRound,
@@ -312,6 +312,7 @@ function ChapterCard({
 }
 
 function Reader({ s, c, p, pages }: { s: Scene; c: Chapter; p: Progress; pages:boolean }) {
+  const navigation=useNavigationType();
   const sequence = [
     ...c.scenes.filter((x) => x.kind !== "side"),
     ...(c.number === 7 ? story.epilogue : []),
@@ -321,6 +322,7 @@ function Reader({ s, c, p, pages }: { s: Scene; c: Chapter; p: Progress; pages:b
   useEffect(() => {
     if(pages)write("nexus:reading",s.id);
     write(bookmarkKey, JSON.stringify({ version: 1, scene: s.id }));
+    if(pages&&navigation==="PUSH")window.dispatchEvent(new CustomEvent("nexus:scene",{detail:s.id}));
     window.scrollTo(0, 0);
   }, [s.id,pages]);
   return (

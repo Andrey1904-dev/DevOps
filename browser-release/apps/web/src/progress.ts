@@ -9,7 +9,7 @@ import {
 } from "../../../../packages/nexus-r1/model";
 import { profileKey } from "../../../../packages/nexus-r1/profileKeys";
 import { type Academy, db, guestDb } from "./storage";
-import { account, cloud } from "./session";
+import { account, accountClient } from "./session";
 import { taskIds, packet, inspect, type Packet } from "./receipts";
 
 const topicIds = new Set(topics.map((t) => t.id));
@@ -105,8 +105,10 @@ export function combine(preferred: Snapshot, other: Snapshot): Snapshot {
     receipts: { ...other.receipts, ...preferred.receipts },
   });
 }
-export async function restore(progress: Snapshot, navigation: boolean) {
+export async function restore(progress: Snapshot, navigation: () => boolean) {
   const s = schema.parse(progress);
+  for (const [task, value] of Object.entries(s.receipts))
+    await db.settings.put({ id: "pending-receipt:" + task, value });
   await db.transaction("rw", db.settings, db.events, async () => {
     for (const [topic, value] of Object.entries(s.steps)) {
       const id = stepKey(topic);
@@ -127,13 +129,15 @@ export async function restore(progress: Snapshot, navigation: boolean) {
     const prior = Array.isArray(current)
       ? current.filter((id) => visits.has(id))
       : [];
-    const order = navigation ? [...s.trail, ...prior] : [...prior, ...s.trail];
+    const order = navigation()
+      ? [...s.trail, ...prior]
+      : [...prior, ...s.trail];
     await db.settings.put({
       id: trailKey,
       value: [...new Set(order)].slice(0, 100),
     });
   });
-  if (navigation) {
+  if (navigation()) {
     if (s.mode) localStorage.setItem(profileKey(modeKey), s.mode);
     if (s.scene)
       localStorage.setItem(
@@ -144,19 +148,16 @@ export async function restore(progress: Snapshot, navigation: boolean) {
 }
 const table = "academy_pages_progress";
 async function authenticated() {
-  if (
-    !cloud ||
-    !account ||
-    (await cloud.auth.getUser()).data.user?.id !== account.id
-  )
-    throw Error();
-  return { table: cloud.from(table), id: account.id };
+  const scoped = await accountClient();
+  if (!account || !active()) throw Error();
+  return { table: scoped.from(table), id: account.id };
 }
 export async function remote() {
   const { table, id } = await authenticated();
   const { data, error } = await table
     .select("revision,snapshot")
     .eq("user_id", id)
+    .abortSignal(AbortSignal.timeout(9000))
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
@@ -168,17 +169,213 @@ export async function remote() {
     snapshot: s,
   };
 }
-export async function upload() {
-  const old = await remote();
-  const local = await snapshot(db);
+async function save(old: Awaited<ReturnType<typeof remote>>, value: Snapshot) {
   const { table, id } = await authenticated();
-  const row = { snapshot: old ? combine(local, old.snapshot) : local };
+  const row = { snapshot: value };
   const response = await (
     old
       ? table.update(row).eq("user_id", id).eq("revision", old.revision)
       : table.insert(row)
   )
     .select("revision")
+    .abortSignal(AbortSignal.timeout(9000))
     .maybeSingle();
-  if (response.error || !response.data) throw Error("conflict");
+  if (response.error && response.error.code !== "23505") throw response.error;
+  return response.data?.revision as number | undefined;
+}
+
+import { useSyncExternalStore } from "react";
+import type { QueryClient } from "@tanstack/react-query";
+import { active } from "./session";
+let status = "Сохраняем";
+const listeners = new Set<() => void>();
+function report(text: string) {
+  status = text;
+  listeners.forEach((f) => f());
+}
+export function useSyncStatus() {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    () => status,
+  );
+}
+const offline = "Нет сети — сохраним при подключении";
+const key = () => profileKey("nexus:pending");
+const rev = () => profileKey("nexus:revision");
+let scheduled = 0,
+  client: QueryClient,
+  running: Promise<void> | undefined,
+  again = false;
+export function changed(visit?: string, scene?: string) {
+  if (!account || !active()) return;
+  try {
+    if (visit || scene)
+      localStorage.setItem(
+        key(),
+        JSON.stringify({
+          visit,
+          scene,
+          base: Number(localStorage.getItem(rev())),
+          nonce: crypto.randomUUID(),
+        }),
+      );
+    report(navigator.onLine ? "Сохраняем" : offline);
+    clearTimeout(scheduled);
+    scheduled = window.setTimeout(() => void sync(), 120);
+  } catch {
+    report("Не удалось записать шаг на устройстве");
+  }
+}
+function comparable(s: Snapshot) {
+  return JSON.stringify([
+    Object.entries(s.steps).sort(),
+    s.quizzes.slice().sort(),
+    s.trail,
+    s.mode,
+    s.scene,
+    Object.entries(s.receipts)
+      .sort()
+      .map(([k, r]) => [k, packet.parse(r)]),
+  ]);
+}
+async function reconcile() {
+  for (let n = 0; n < 3; n++) {
+    if (!active()) return;
+    const old = await remote();
+    if (!active()) return;
+    const token = localStorage.getItem(key());
+    const pending = token ? JSON.parse(token) : null;
+    const local = await snapshot(db);
+    if (!active() || token !== localStorage.getItem(key())) continue;
+    const isNew = !!pending && pending.base === (old?.revision ?? 0);
+    // A stale device cannot date an offline bookmark against a newer server revision.
+    const merged = old ? combine(old.snapshot, local) : local;
+    if (isNew) {
+      if (pending.visit)
+        merged.trail = [
+          pending.visit,
+          ...merged.trail.filter((t) => t !== pending.visit),
+        ].slice(0, 100);
+      merged.scene = pending.scene ?? null;
+      if (pending.scene) merged.mode = "story";
+    } else if (old) merged.scene = old.snapshot.scene;
+    const valid = schema.parse(merged);
+    const meaningful =
+      valid.scene ||
+      valid.trail.length ||
+      valid.quizzes.length ||
+      Object.keys(valid.steps).length ||
+      Object.keys(valid.receipts).length;
+    let revision = old?.revision ?? 0;
+    let committed = false;
+    if (
+      meaningful &&
+      (!old || comparable(valid) !== comparable(old.snapshot))
+    ) {
+      const updated = await save(old, valid);
+      if (!updated) continue;
+      revision = updated;
+      committed = true;
+    }
+    if (!active()) return;
+    const same = () => active() && localStorage.getItem(key()) === token;
+    if (!same()) {
+      // A newer local action arrived while our own CAS was in flight.
+      const newer = localStorage.getItem(key());
+      if (committed && newer) {
+        const next = JSON.parse(newer);
+        if (next.base === (old?.revision ?? 0))
+          localStorage.setItem(
+            key(),
+            JSON.stringify({ ...next, base: revision }),
+          );
+      }
+      continue;
+    }
+    const previous = Number(localStorage.getItem(rev()));
+    if (
+      previous !== revision ||
+      token ||
+      comparable(local) !== comparable(valid)
+    ) {
+      await restore(valid, same);
+      if (!same()) continue;
+      if (!valid.scene) localStorage.removeItem(profileKey("nexus:reading"));
+      else if (
+        valid.mode !== "plain" &&
+        (previous !== revision || pending?.scene)
+      )
+        localStorage.setItem(profileKey("nexus:reading"), valid.scene);
+      localStorage.setItem(rev(), String(revision));
+      localStorage.removeItem(key());
+      await client.invalidateQueries({
+        predicate: (q) =>
+          [
+            "workshop",
+            "events",
+            "answer",
+            "nexus-r1",
+            "pending-receipt",
+          ].includes(String(q.queryKey[0])),
+      });
+    }
+    report(navigator.onLine ? "Сохранено" : offline);
+    return;
+  }
+  throw Error("revision");
+}
+export function sync(): Promise<void> {
+  if (!account || !active()) return Promise.resolve();
+  if (!navigator.onLine) {
+    report(offline);
+    return Promise.resolve();
+  }
+  if (running) {
+    again = true;
+    return running;
+  }
+  running = (async () => {
+    do {
+      again = false;
+      try {
+        if (navigator.locks)
+          await navigator.locks.request(profileKey("nexus-sync"), reconcile);
+        else await reconcile();
+      } catch {
+        report(
+          navigator.onLine
+            ? "Синхронизация не удалась. Прогресс на устройстве, повторим автоматически."
+            : offline,
+        );
+      }
+    } while (again && active() && navigator.onLine);
+  })().finally(() => {
+    running = undefined;
+  });
+  return running;
+}
+export async function startSync(c: QueryClient) {
+  if (!account) return;
+  client = c;
+  window.addEventListener("nexus:scene", (e) =>
+    changed(undefined, (e as CustomEvent<string>).detail),
+  );
+  window.addEventListener("online", () => void sync());
+  window.addEventListener("offline", () => report(offline));
+  window.addEventListener("focus", () => void sync());
+  window.addEventListener("storage", (e) => {
+    if (e.key === rev()) void client.invalidateQueries();
+  });
+  window.setInterval(() => {
+    if (!document.hidden) void sync();
+  }, 60000);
+  await Promise.race([
+    sync(),
+    new Promise((resolve) => setTimeout(resolve, 5000)),
+  ]);
 }

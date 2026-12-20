@@ -1,3 +1,4 @@
+import {startSync,changed} from "./progress";
 import {study} from "./telegram";
 import {account} from "./session";
 import { PortShift, PortContext, NexusHeader } from "./PortShift";
@@ -17,7 +18,7 @@ import lessons from "../../../content/lessons/index.json";
 import "./styles.css";
 import "./missions.css";
 
-const client=new QueryClient({defaultOptions:{queries:{retry:false}}});
+const client=new QueryClient({defaultOptions:{queries:{retry:false,networkMode:"always"}}});
 function CareerSkills(){
  const {data,error}=useProofs();
  if(error)return <p role="alert">Не удалось прочитать результаты практики.</p>;
@@ -81,7 +82,7 @@ function Quiz({lesson,task,number}:{number:number;lesson:LessonData; task:Lesson
     }
     try{
       const owner=account?.id;
-      await db.events.put({assessmentId:task.id,type:"quiz-submitted",lessonId:lesson.id,occurredAt:new Date().toISOString(),correct:true});
+      await db.events.put({assessmentId:task.id,type:"quiz-submitted",lessonId:lesson.id,occurredAt:new Date().toISOString(),correct:true});changed("lesson-"+lesson.id);
       void study(owner);
       await client.invalidateQueries({queryKey:["events"]});
       await client.invalidateQueries({queryKey:["answer",task.id]});
@@ -153,7 +154,7 @@ function App(){
     <Route path="/labs" element={<Local/>}/>
     <Route path="*" element={<Link to="/">К началу</Link>}/>
    </Routes></main>
-   <footer>NEXUS · From Zero<br/>Прогресс хранится на устройстве. Для переноса выбери «Профиль» и сохрани копию.</footer>
+   <footer>NEXUS · From Zero<br/>{account?"Учебные шаги сохраняются автоматически.":"Гостевой прогресс хранится только на этом устройстве."}</footer>
  </div>
 }
-void openProfile().then(()=>createRoot(document.getElementById("root")!).render(<QueryClientProvider client={client}><BrowserRouter basename="/DevOps"><App/></BrowserRouter></QueryClientProvider>));
+void openProfile().then(()=>startSync(client)).then(()=>createRoot(document.getElementById("root")!).render(<QueryClientProvider client={client}><BrowserRouter basename="/DevOps"><App/></BrowserRouter></QueryClientProvider>));

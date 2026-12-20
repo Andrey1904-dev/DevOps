@@ -88,7 +88,6 @@ try {
   await button(p, "Регистрация").click();
   await auth(p, a);
   await button(p, "Профиль").click();
-  await p.getByText("Telegram · по желанию").click();
   await button(p, "Получить код привязки").click();
   const cmd = await p.locator("dialog details code").innerText();
   await receive(sql, mock, incoming(first, cmd, "group"));
@@ -132,7 +131,6 @@ try {
   const stamp = (await get()).last_active.getTime();
   await p.reload();
   await button(p, "Профиль").click();
-  await button(p, "Сохранить в аккаунт").click();
   await expect
     .poll(
       async () =>
@@ -154,7 +152,6 @@ try {
   }
   await expect.poll(async () => (await get()).last_exam).toBe("fact");
   await button(p, "Профиль").click();
-  await button(p, "Сохранить в аккаунт").click();
   await expect
     .poll(
       async () =>
@@ -170,9 +167,6 @@ try {
   const clean = await tab();
   await clean.goto(base + "?resume=1");
   await auth(clean, a);
-  await button(clean, "Профиль").click();
-  await button(clean, "Из аккаунта").click();
-  await button(clean, "Объединить учебные шаги").click();
   await expect(clean.locator(".mission h1")).toHaveText(topics[1].title);
   assert.equal((await get()).last_active.getTime(), current);
   console.log(
@@ -240,7 +234,6 @@ try {
   );
   await p.keyboard.press("Escape");
   await button(p, "Профиль").click();
-  await p.getByText("Telegram · по желанию").click();
   await button(p, "Отвязать Telegram и отменить код").click();
   await expect.poll(async () => !!(await get())).toBe(false);
   assert.equal(

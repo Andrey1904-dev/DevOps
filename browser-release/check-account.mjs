@@ -96,7 +96,7 @@ try {
   await p.goto(base + "workshop/fact/");
   await button(p, "Далее").click();
   await p.getByLabel(t.choices[t.right]).check();
-  await button(p,"Проверить ответ").click();
+  await button(p, "Проверить ответ").click();
   await p.getByRole("textbox").fill(t.practice[1]);
   await button(p, "Проверить результат").click();
   await p.getByRole("textbox").fill(t.exam[1]);
@@ -108,55 +108,56 @@ try {
   await assertJournal(p, 0);
   let d = await profile(p);
   await expect(d.locator("h2")).toHaveText(a);
-  await button(d, "Из гостевого профиля").click();
-  await button(d, "Объединить учебные шаги").click();
-  await assertJournal(p, 1);
-  d = await profile(p);
-  await button(d, "Сохранить в аккаунт").click();
-  await expect(d).toContainText("Прогресс сохранён");
+
+  for (const width of [375, 1440]) {
+    await p.setViewportSize({ width, height: 812 });
+    await expect(button(d, "Продолжить")).toBeInViewport();
+    await expect(d.locator(".counters")).toContainText("0/42");
+    expect(
+      await d.evaluate(
+        (x) =>
+          x.scrollWidth <= x.clientWidth &&
+          document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await expect(d).not.toContainText("Из аккаунта");
+  }
   await button(d, "Закрыть").click();
   await exit(p);
   await assertJournal(p, 1);
-  console.log("Guest separated, explicit merge, signup, save, logout OK");
   await auth(p, a, true, pw, true);
   await auth(p, b, true, pw.slice(0, 6));
   await assertJournal(p, 0);
-  d = await profile(p);
-  await button(d, "Из аккаунта").click();
-  await expect(d).toContainText("Сохранений в аккаунте пока нет");
-  await button(d, "Сохранить в аккаунт").click();
-  await expect(d).toContainText("Прогресс сохранён");
-  await button(d, "Закрыть").click();
   await exit(p);
   await auth(p, a, false);
-  await assertJournal(p, 1);
+  await assertJournal(p, 0);
+  await p.goto(base + "workshop/fact/");
+  await button(p, "Далее").click();
+  await p.getByLabel(t.choices[t.right]).check();
+  await button(p, "Проверить ответ").click();
+  await p.getByRole("textbox").fill(t.practice[1]);
+  await button(p, "Проверить результат").click();
+  await p.getByRole("textbox").fill(t.exam[1]);
+  await button(p, "Проверить результат").click();
+  await p.getByRole("heading", { name: "Зачёт за мини-экзамен" }).waitFor();
+
+  d = await profile(p);
+  await expect(d.locator(".sync-status")).toHaveText("Сохранено");
+  await expect(d.locator(".counters")).toContainText("1/42");
+  await button(d, "Закрыть").click();
   const q = await tab();
   await auth(q, a, false);
-  await assertJournal(q, 0);
-  d = await profile(q);
-  await button(d, "Из аккаунта").click();
-  await button(d, "Объединить учебные шаги").click();
   await assertJournal(q, 1);
-  await q.reload();
-  await assertJournal(q, 1);
-  await q.goto(base + "workshop/resources/");
-
+  await button(await profile(q), "Продолжить").click();
+  await q.waitForURL(/workshop\/resources/);
+  await button(q, "Далее").waitFor();
+  await q.context().setOffline(true);
   await button(q, "Далее").click();
   await q.getByText(topics[1].question, { exact: true }).waitFor();
   d = await profile(q);
-  await button(d, "Сохранить в аккаунт").click();
-  await expect(d).toContainText("Прогресс сохранён");
-  d = await profile(p);
-  await button(d, "Из аккаунта").click();
-  await d.getByRole("checkbox").check();
-  await button(d, "Объединить учебные шаги").click();
-  await p.locator("dialog[open]").waitFor({state:"hidden"});
-  await expect(p.getByText("Без сюжета")).toHaveCount(0);
-  await p.getByRole("link", { name: "Продолжить", exact: true }).click();
-  await p.getByText(topics[1].question, { exact: true }).waitFor();
-  console.log(
-    "Duplicate, six-character password, login again, device 2, journal and step OK",
-  );
+  await expect(d).toContainText("Нет сети");
+  await p.goto(base + "lesson/it-basics/");
+  await p.getByRole("heading").first().waitFor();
   const ca = client(),
     cb = client(),
     guest = client();
@@ -171,7 +172,54 @@ try {
   const ida = await sign(ca, a, pw),
     idb = await sign(cb, b, pw.slice(0, 6));
   const table = (c) => c.from("academy_pages_progress");
+
+  const before = (await table(ca).select().single()).data.snapshot;
+  expect(before.steps.fact).toBe(4);
+  expect((await table(cb).select()).data).toEqual([]);
+  const concurrent = {
+    ...before,
+    trail: ["lesson-it-basics"],
+    quizzes: [["it-basics-ticket", "2026-12-01T10:00:00.000Z"]],
+  };
+  expect(
+    (await table(ca).update({ snapshot: concurrent }).eq("user_id", ida)).error,
+  ).toBeNull();
+  const pattern = "**/rest/v1/academy_pages_progress*";
+  await q.route(pattern, (route) => route.fulfill({ status: 403, body: "{}" }));
+  await q.context().setOffline(false);
+  await expect(d).toContainText("Синхронизация не удалась");
+  await q.unroute(pattern);
+  let attempts = 0;
+  await q.route(pattern, async (route) => {
+    if (route.request().method() === "PATCH" && ++attempts === 1) {
+      const changed = { ...concurrent, trail: ["lesson-it-basics", "fact"] };
+      expect(
+        (await table(ca).update({ snapshot: changed }).eq("user_id", ida))
+          .error,
+      ).toBeNull();
+    }
+    await route.continue();
+  });
+  await q.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect(d.locator(".sync-status")).toHaveText("Сохранено");
   const current = await table(ca).select().single();
+  expect(attempts).toBeGreaterThanOrEqual(2);
+  expect(current.data.snapshot.steps).toMatchObject({ fact: 4, resources: 1 });
+  expect(current.data.snapshot.trail[0]).toBe("lesson-it-basics");
+  expect(current.data.snapshot.quizzes).toEqual(concurrent.quizzes);
+  await q.close();
+  await p.close();
+  const third = await tab();
+  await auth(third, a, false);
+  const thirdPanel = await profile(third);
+  await button(thirdPanel, "Продолжить").click();
+  await third.waitForURL(/lesson\/it-basics\?task=2/);
+  await expect(third.locator("#task-2")).toBeVisible();
+  await third.close();
+  console.log(
+    "OK guest, automatic second profile, 375/1440, offline conflict, failure and retry",
+  );
+
   expect(current.data.user_id).toBe(ida);
   const { snapshot, revision } = current.data;
   expect(JSON.stringify(snapshot).includes(pw)).toBe(false);
@@ -205,21 +253,30 @@ try {
     ).error,
   ).toBeTruthy();
   // Restore an older cloud copy in a third, clean profile.
-  const legacy={...snapshot, mode:"plain",scene:"4-in",steps:{fact:4,resources:2},trail:["resources"],quizzes:[["it-basics-ticket","2026-12-01T10:00:00.000Z"]]};
-  expect((await table(ca).update({snapshot:legacy}).eq("user_id",ida)).error).toBeNull();
-  const old=await tab();
-  await auth(old,a,false);
-  const panel=await profile(old);
-  await button(panel,"Из аккаунта").click();
-  await panel.getByRole("checkbox").check();
-  await button(panel,"Объединить учебные шаги").click();
-  await assertJournal(old,1);
-  await expect(old.locator('a[href$="scene=4-in"]',{hasText:/Вернуться к сцене/})).toBeVisible();
-  await old.getByRole("link",{name:"Продолжить",exact:true}).click();
-  await expect(button(old,"Проверить результат")).toBeVisible();
-  await expect(button(old,"Обычный")).toHaveCount(0);
-  await old.goto(base+"lesson/it-basics/");
-  await old.getByText("Проверка понимания пройдена.",{exact:true}).waitFor();
+  const legacy = {
+    ...snapshot,
+    mode: "plain",
+    scene: "4-in",
+    steps: { fact: 4, resources: 2 },
+    trail: ["resources"],
+    quizzes: [["it-basics-ticket", "2026-12-01T10:00:00.000Z"]],
+  };
+  expect(
+    (await table(ca).update({ snapshot: legacy }).eq("user_id", ida)).error,
+  ).toBeNull();
+  const old = await tab();
+  await auth(old, a, false);
+  await assertJournal(old, 1);
+  await expect(
+    old.locator('a[href$="scene=4-in"]', { hasText: /Вернуться к сцене/ }),
+  ).toBeVisible();
+  await old.getByRole("link", { name: "Продолжить", exact: true }).click();
+  await expect(button(old, "Проверить результат")).toBeVisible();
+  await expect(button(old, "Обычный")).toHaveCount(0);
+  await old.goto(base + "lesson/it-basics/");
+  await old
+    .getByText("Проверка понимания пройдена.", { exact: true })
+    .waitFor();
   expect(errors).toEqual([]);
   const bad = await guest.auth.signUp({
     email: "ab@nexus-academy.invalid",

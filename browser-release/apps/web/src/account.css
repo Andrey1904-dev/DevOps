@@ -111,3 +111,114 @@ dialog.academy-login {
     padding-top: 12px;
   }
 }
+dialog.dashboard {
+  width: min(738px, 94vw);
+  max-height: 92dvh;
+  background: linear-gradient(145deg, #17263b, #101620 64%);
+  padding: clamp(16px, 3vw, 32px);
+  box-sizing: border-box;
+}
+.dashboard .profile-now,
+.dashboard footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.dashboard .profile-now button,
+.dashboard footer button,
+.dashboard .bot-panel button {
+  width: auto;
+  padding-inline: 18px;
+}
+.dashboard h3 {
+  margin: 0;
+  font: 700 21px/1.26 system-ui;
+}
+.dashboard .counters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 20px 0 10px;
+}
+.counters > div {
+  border: 1px solid #ffffff20;
+  background: #ffffff06;
+  padding: 14px;
+  border-radius: 12px;
+  color: #cad3e2;
+  font-size: 14px;
+}
+.counters strong {
+  display: block;
+  color: white;
+  font-size: 28px;
+}
+.counters span {
+  color: #acbbcf;
+  font-size: 18px;
+}
+.dashboard .sync-status {
+  color: #abd9d6;
+  font-size: 14px;
+}
+.dashboard .bot-panel {
+  border-block: 1px solid #ffffff21;
+  padding: 14px 0;
+  margin: 16px 0;
+}
+.dashboard .bot-panel a {
+  display: inline-block;
+  color: #ffab9f;
+  margin-left: 12px;
+}
+.dashboard details {
+  margin-top: 8px;
+}
+.dashboard summary {
+  cursor: pointer;
+  color: #becbdf;
+}
+.dashboard code {
+  display: block;
+  padding: 10px;
+  background: #0b111c;
+}
+.dashboard footer {
+  padding: 0;
+  text-align: left;
+  background: none;
+}
+.dashboard footer small {
+  max-width: 49ch;
+  margin: 0;
+}
+.dashboard p:empty {
+  display: none;
+}
+@media (max-width: 580px) {
+  .dashboard .profile-now,
+  .dashboard footer {
+    display: block;
+  }
+  .dashboard .profile-now button {
+    width: 100%;
+    margin-top: 12px;
+  }
+  .dashboard .counters {
+    gap: 4px;
+    margin-top: 12px;
+  }
+  .dashboard .counters > div {
+    padding: 9px 4px;
+    font-size: 11px;
+    text-align: center;
+  }
+  .dashboard .counters strong {
+    font-size: 22px;
+  }
+  .dashboard .bot-panel a {
+    display: block;
+    margin: 6px 0;
+  }
+}
