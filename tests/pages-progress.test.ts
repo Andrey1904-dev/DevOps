@@ -63,8 +63,8 @@ it("exports only learning steps, never private notes, bare acceptances or unpubl
   ]) {
     expect(schema.safeParse({ ...before, ...invalid }).success).toBe(false);
   }
-  await restore(next, false);
-  await restore(next, false);
+  await restore(next, () => false);
+  await restore(next, () => false);
   expect((await db.settings.get(step))?.value).toBe(3);
   expect((await db.settings.get("note:nexus-defense-v1"))?.value).toBe(
     "private",
@@ -82,8 +82,8 @@ it("restores v1 plain and scene without losing local proof, quiz or later missio
   await db.settings.put({id:"proof:first-day-files",value:"ok:1797664000000"});
   useProfileKeys("test-account");
   try {
-    await restore(old,true);
-    await restore({...old,steps:{fact:1}},true);
+    await restore(old, () => true);
+    await restore({...old,steps:{fact:1}}, () => true);
     expect(readBookmark(localStorage.getItem(profileKey(bookmarkKey)))?.id).toBe("4-in");
     expect(readBookmark(localStorage.getItem(bookmarkKey))?.id).toBe("3-start");
     expect((await db.events.get("it-basics-ticket"))?.correct).toBe(true);
