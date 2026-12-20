@@ -1,3 +1,5 @@
+import {study} from "./telegram";
+import {account} from "./session";
 import { PortShift, PortContext, NexusHeader } from "./PortShift";
 import { FinalAssignments } from "./FinalAssignments";
 import {JuniorGuide} from "./Junior";
@@ -78,7 +80,9 @@ function Quiz({lesson,task,number}:{number:number;lesson:LessonData; task:Lesson
       return;
     }
     try{
+      const owner=account?.id;
       await db.events.put({assessmentId:task.id,type:"quiz-submitted",lessonId:lesson.id,occurredAt:new Date().toISOString(),correct:true});
+      void study(owner);
       await client.invalidateQueries({queryKey:["events"]});
       await client.invalidateQueries({queryKey:["answer",task.id]});
       setMessage("");

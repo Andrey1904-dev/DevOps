@@ -1,10 +1,12 @@
+import {study} from "./telegram";
+import {account} from "./session";
 import {useProgress} from "./PortShift";
 import {story,missions,readBookmark,bookmarkKey,type Progress} from "../../../../packages/nexus-r1/model";
 import {profileKey} from "../../../../packages/nexus-r1/profileKeys";
 import { JuniorLinks } from "./Junior";
 import { trainingFiles, hasEvidence } from "./TrainingFiles";
 import { useState, useEffect,useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import topics from "../../../content/service-route.json";
 import blocks from "../../../content/first-job.json";
@@ -107,6 +109,10 @@ export function CourseEntry({ cover = false,progress }: { cover?: boolean; progr
     try{reading=localStorage.getItem(profileKey("nexus:reading"))===saved?.id}catch{/* optional */}
     const resumeScene=saved&&progress?.open(saved)&&(!started||reading||saved.kind==="end");
     const resumeTo=saved&&resumeScene?"/port-shift?scene="+saved.id:!topic&&!lesson?"/port-shift?chapter="+(progress?.current.number??7)+"#chapter":to;
+    if(account&&new URLSearchParams(location.search).get("resume")==="1"){
+      if(started||resumeScene)return <Navigate replace to={resumeTo}/>;
+      return <><p>На новом устройстве открой «Профиль» → «Из аккаунта» и подтверди перенос шагов. Если ещё не начинал, открой собеседование.</p><Link className="port-start" to="/port-shift?scene=3-start">Начать обучение</Link></>;
+    }
     return <Link className="port-start" to={started||resumeScene ? resumeTo : "/port-shift?scene=3-start"}>{started||resumeScene ? "Продолжить" : "Начать обучение"}</Link>
   }
   return <>
@@ -297,14 +303,17 @@ export function MiniTopic({ topic }: { topic: Topic }) {
   async function advance() {
     if (busy) return;
     const target = phase + 1;
+    const owner=account?.id;
     setBusy(true);
     try {
-      await db.transaction("rw", db.settings, async () => {
+      const advanced=await db.transaction("rw", db.settings, async () => {
         const id = key(topic.id);
         const row = await db.settings.get(id);
-        if (Number(row?.value ?? 0) < target)
-          await db.settings.put({ id, value: target });
+        if (Number(row?.value ?? 0) >= target) return false;
+        await db.settings.put({ id, value: target });
+        return true;
       });
+      if(advanced)void study(owner,target===4?topic.id:undefined);
       await client.invalidateQueries({ queryKey: ["workshop"] });
       show(target);
     } catch {

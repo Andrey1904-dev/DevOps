@@ -1,3 +1,4 @@
+import {TelegramLink} from "./TelegramLink";
 import { useRef, useState, useEffect } from "react";
 import { account, cloud, loginEmail, logout } from "./session";
 import { db, guestDb } from "./storage";
@@ -7,6 +8,8 @@ import names from "../../../content/lab-names.json";
 import "./account.css";
 type View = "Войти" | "Регистрация" | "Профиль";
 export function Account() {
+  const resume = location.pathname==="/DevOps/" && new URLSearchParams(location.search).get("resume")==="1";
+  const [dialogOpen,show]=useState(false);
   const ref = useRef<HTMLDialogElement>(null);
   const [view, setView] = useState<View>("Войти");
   const [busy, block] = useState(false);
@@ -32,6 +35,7 @@ export function Account() {
   function open(v: View) {
     reset();
     setView(v);
+    show(true);
     ref.current?.showModal();
   }
   async function run(work: () => Promise<void>, failure: string) {
@@ -75,7 +79,7 @@ export function Account() {
       tell("Мгновенный вход пока недоступен. Почтового ящика у логина нет.");
       return;
     }
-    location.replace("/DevOps/");
+    location.replace(resume?"/DevOps/?resume=1":"/DevOps/");
   }
   async function load(guest: boolean) {
     reset();
@@ -91,6 +95,7 @@ export function Account() {
         break;
       }
   }
+  useEffect(()=>{if(resume&&!account)open("Войти")},[resume]);
   const offline = "Проверь сеть и доступ к профилю. Местный прогресс сохранён.";
   return (
     <>
@@ -108,7 +113,7 @@ export function Account() {
         className="academy-login"
         ref={ref}
         aria-labelledby="account-title"
-        onClose={reset}
+        onClose={()=>{reset();show(false)}}
         onCancel={(e) => {
           if (busy) e.preventDefault();
         }}
@@ -123,6 +128,7 @@ export function Account() {
           ×
         </button>
         <h2 id="account-title">{account ? account.name : view}</h2>
+        {resume&&!account&&<p>Войди в профиль Academy, чтобы продолжить. На новом устройстве восстанови шаги через «Профиль» → «Из аккаунта».</p>}
         {!account ? (
           <form
             onSubmit={(e) => {
@@ -351,6 +357,7 @@ export function Account() {
                   )}
                 </section>
               )}
+              {dialogOpen&&<TelegramLink/>}
               <button onClick={() => void logout()}>Выйти</button>
             </fieldset>
           </>

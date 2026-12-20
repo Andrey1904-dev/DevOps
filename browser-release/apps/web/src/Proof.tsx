@@ -1,3 +1,5 @@
+import {study} from "./telegram";
+import {account} from "./session";
 import {useState} from "react";
 import {useQuery,useQueryClient} from "@tanstack/react-query";
 import blocks from "../../../content/first-job.json";
@@ -44,7 +46,9 @@ export function Proof({junior,context}:{context?:(task:string)=>React.ReactNode;
  async function accept(file:File){
   try{
    if(file.size>2048||!current||current.startsWith("ok:"))throw Error();
+   const owner=account?.id;
    await verifyReceipt(task,JSON.parse(await file.text()),pin,current);
+   void study(owner);
    await reload();setPin("");setMsg("Проверка зачтена. Для переноса на другое устройство сохрани отпечаток отдельно от квитанции.");
   }catch{setMsg("Квитанция отклонена. Проверь задание, код, срок, отпечаток и повторное использование.")}
  }
