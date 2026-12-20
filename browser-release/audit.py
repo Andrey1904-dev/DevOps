@@ -94,3 +94,17 @@ for number,(t,m) in enumerate(zip(top,missions),1):
     assert a[0]!=b[0] and a[1]!=b[1] and all(a+b) and len(a[1].split())==len(b[1].split())==len(t["format"].split()),t["id"]
     assert t["format"] not in [a[1],b[1]],t["id"]
 print("NEXUS: 42 mission chains and 132 unique catalogue questions verified")
+
+for lesson in lessons:
+    assert all(lesson[key].strip() for key in ("concept", "example", "walk")), lesson["id"]
+    for task in lesson["practiceTasks"]:
+        assert len(set(task["hints"])) == len(task["hints"]) == 2, task["id"]
+        assert task["explanation"].strip() and all(task["hints"]), task["id"]
+        wrong = [o for o in task["options"] if o["id"] not in task["correctOptionIds"]]
+        assert all(o.get("reason", "").strip() for o in wrong), task["id"]
+        assert len(set(o["reason"] for o in wrong)) == len(wrong), task["id"]
+        assert all("reason" not in o for o in task["options"] if o not in wrong), task["id"]
+for t in top:
+    assert t["nudge"].strip() and t["hint"].strip() and t["nudge"] != t["hint"], t["id"]
+    assert t["exam"][0] != t["sample"] and t["practice"][0] != t["sample"], t["id"]
+print("First explanations, worked examples and choice-specific feedback checked")

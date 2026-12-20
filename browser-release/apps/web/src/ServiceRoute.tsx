@@ -226,7 +226,7 @@ export function BlockProgress({ interview = false }: { interview?: boolean }) {
   </>;
 }
 
-function shuffle(choices: string[]) {
+export function shuffle<T>(choices: readonly T[]) {
   const order = [...choices];
   for (let i = order.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -270,7 +270,7 @@ export function MiniTopic({ topic }: { topic: Topic }) {
   const [output, setOutput] = useState("");
   const [answer, setAnswer] = useState("");
   const [feedback, setFeedback] = useState("");
-  const [hint, setHint] = useState(false);
+  const [hint, setHint] = useState(0);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -289,7 +289,7 @@ export function MiniTopic({ topic }: { topic: Topic }) {
   function show(n: number) {
     setOutput("");
     setAnswer("");
-    setHint(false);
+    setHint(0);
     setFeedback("");
     setStep(n);
     requestAnimationFrame(()=>heading.current?.focus({preventScroll:true}));
@@ -400,14 +400,14 @@ export function MiniTopic({ topic }: { topic: Topic }) {
         >
           <p>
             {phase === 2
-              ? <span role="status">Пора применить навык на новых данных.</span>
-              : "Новый случай. Реши самостоятельно без подсказок."}
+              ? <span role="status">Практика в браузере. Достаточно данных ниже. Верный результат откроет самостоятельный экзамен.</span>
+              : "Новый случай в браузере. Реши самостоятельно. Верный результат даст зачёт за мини-экзамен."}
           </p>
           <pre>{example[0]}</pre>
           {topic.files && (
             <>
               <p>Учебный терминал в браузере. Введи команду и нажми Enter.
-                Затем отправь ответ в том же поле. Файлы компьютера недоступны.</p>
+                Сначала получи нужный вывод, затем отправь ответ в том же поле. Терминал Mac и Ubuntu здесь не нужны.</p>
               <output style={{ whiteSpace: "pre-wrap" }}>{output}</output>
             </>
           )}
@@ -425,8 +425,13 @@ export function MiniTopic({ topic }: { topic: Topic }) {
             />
           </label>
           {phase===2&&topic.reference&&<details><summary>Справка · {topic.reference.title}</summary><p>{topic.reference.body}</p></details>}
-          {phase===2&&<button type="button" onClick={()=>setHint(true)}>Подсказка</button>}
-          {hint&&phase===2&&<p>{topic.hint}</p>}
+          {phase===2&&<>
+            {hint<2&&<button type="button" onClick={()=>setHint(hint+1)}>{hint?"Ещё подсказка":"Подсказка"}</button>}
+            <div aria-live="polite">
+              {hint>0&&<p>{topic.nudge}</p>}
+              {hint>1&&<p>{topic.hint}</p>}
+            </div>
+          </>}
           {feedback&&<p ref={alert} tabIndex={-1} role="alert" className="error-box">{feedback}</p>}
           <div className="mission-actions">
             <button type="button" disabled={busy} onClick={()=>show(phase-1)}>← Вернуться назад</button>

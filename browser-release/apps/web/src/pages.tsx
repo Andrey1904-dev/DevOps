@@ -4,12 +4,12 @@ import {JuniorGuide} from "./Junior";
 import guides from "../../../content/junior.json";
 import {JuniorPath} from "../../../../apps/web/src/JuniorPath";
 import {Defense} from "../../../../apps/web/src/Defense";
-import {Proof,Practice,useProofs} from "./Proof";
-import {useEffect,useState} from "react";
+import {Proof,Practice,useProofs,labName} from "./Proof";
+import {useEffect,useState,useRef} from "react";
 import {createRoot} from "react-dom/client";
 import {BrowserRouter,Link,Route,Routes,useLocation,useParams} from "react-router-dom";
 import {QueryClient,QueryClientProvider,useQuery} from "@tanstack/react-query";
-import {TopicList,TopicPage,TopicLink,BlockProgress,useVisit} from "./ServiceRoute";
+import {TopicList,TopicPage,TopicLink,BlockProgress,useVisit,shuffle} from "./ServiceRoute";
 import {db,openProfile} from "./storage";
 import lessons from "../../../content/lessons/index.json";
 import "./styles.css";
@@ -53,10 +53,29 @@ function Quiz({lesson,task,number}:{number:number;lesson:LessonData; task:Lesson
   const [picked,setPicked]=useState<string[]>([]);
   const [message,setMessage]=useState("");
   const [hints,setHints]=useState(0);
+  const [order,reorder]=useState(()=>shuffle(task.options));
+  const [retrying,setRetrying]=useState(false);
+  const alert=useRef<HTMLParagraphElement>(null);
+  const answers=useRef<HTMLDivElement>(null);
+  const multiple=task.correctOptionIds.length>1;
+  function retry(){
+    const next=shuffle(task.options);
+    if(next.every((o,i)=>o.id===order[i].id))next.push(next.shift()!);
+    reorder(next);
+    setPicked([]);
+    setRetrying(false);
+    setMessage("");
+    requestAnimationFrame(()=>answers.current?.querySelector("input")?.focus());
+  }
   const {data:done}=useQuery({queryKey:["answer",task.id],queryFn:async()=>!!(await db.events.get(task.id))?.correct});
   async function check(){
     if(picked.length!==task.correctOptionIds.length || !picked.every(id=>task.correctOptionIds.includes(id))){
-      setMessage("Пока не совпало. Проверь условия задания и попробуй снова.");return;
+      const errors=order.flatMap(option=>
+        picked.includes(option.id)&&"reason" in option ? ["«"+option.text+"» "+option.reason] : []);
+      setMessage(errors.join(" ")||"Выбранные утверждения верны, но ответ неполный. Проверь остальные варианты.");
+      setRetrying(true);
+      requestAnimationFrame(()=>alert.current?.focus());
+      return;
     }
     try{
       await db.events.put({assessmentId:task.id,type:"quiz-submitted",lessonId:lesson.id,occurredAt:new Date().toISOString(),correct:true});
@@ -67,15 +86,15 @@ function Quiz({lesson,task,number}:{number:number;lesson:LessonData; task:Lesson
   }
   return <section id={"task-"+number}><h2>{task.prompt}</h2>
     {done?<p role="status"><strong>Проверка понимания пройдена. </strong>{task.explanation}</p>:<>
-      <p>{task.correctOptionIds.length>1?"Выбери все подходящие ответы.":"Выбери один ответ."}</p>
-      {task.options.map(o=><label key={o.id} className="answer">
-        <input type={task.correctOptionIds.length>1?"checkbox":"radio"} name={task.id} checked={picked.includes(o.id)}
-         onChange={e=>{setMessage("");setPicked(task.correctOptionIds.length===1?[o.id]:e.target.checked?[...picked,o.id]:picked.filter(id=>id!==o.id))}}/>{o.text}</label>)}
-      <div className="button-row"><button className="button primary" disabled={!picked.length} onClick={check}>Проверить ответ</button>
-      {hints<task.hints.length&&<button className="button secondary" onClick={()=>setHints(hints+1)}>Подсказка</button>}</div>
-      {task.hints.slice(0,hints).map((text,i)=><p key={i}>{text}</p>)}
+      <p>{multiple?"Выбери все подходящие ответы.":"Выбери один ответ."}</p>
+      <div ref={answers}>{order.map(o=><label key={o.id} className="answer">
+        <input disabled={retrying} type={multiple?"checkbox":"radio"} name={task.id} checked={picked.includes(o.id)}
+         onChange={e=>{setMessage("");setPicked(task.correctOptionIds.length===1?[o.id]:e.target.checked?[...picked,o.id]:picked.filter(id=>id!==o.id))}}/>{o.text}</label>)}</div>
+      <div className="button-row"><button className="button primary" disabled={!picked.length} onClick={retrying?retry:check}>{retrying?"Попробовать снова":"Проверить ответ"}</button>
+      {!lesson.id.endsWith("-exam")&&hints<task.hints.length&&<button className="button secondary" onClick={()=>setHints(hints+1)}>{hints?"Ещё подсказка":"Подсказка"}</button>}</div>
+      <div aria-live="polite">{task.hints.slice(0,hints).map((text,i)=><p key={i}>{text}</p>)}</div>
     </>}
-    {message&&<p role="alert">{message}</p>}
+    {message&&<p role="alert" ref={alert} tabIndex={-1}>{message}</p>}
   </section>
 }
 function Lesson({lesson}:{lesson:LessonData}){
@@ -84,7 +103,18 @@ function Lesson({lesson}:{lesson:LessonData}){
   return <article className="reading panel">
     <Link to="/academy">Каталог уроков</Link><h1>{lesson.title}</h1><Practice ids={lesson.labIds}/>
     {failed&&<p role="alert">Не удалось сохранить позицию.</p>}
-    <p>{lesson.description}</p><ul>{lesson.learningObjectives.map(o=><li key={o}>{o}</li>)}</ul>
+    <p>{lesson.concept}</p>
+    <div className="worked">
+      <h2>Разберём пример</h2>
+      <pre>{lesson.example}</pre>
+      <p>{lesson.walk}</p>
+    </div>
+    <details><summary>Чему научишься</summary><ul>{lesson.learningObjectives.map(o=><li key={o}>{o}</li>)}</ul></details>
+    <p>Пример можно разобрать прямо здесь. Выбери ответ и нажми «Проверить ответ». Успех сохранится в этом профиле.</p>
+    {lesson.labIds.length>0&&<aside className="brief">
+      <p>Практика проверяется отдельно на Маке. Понадобятся полная Academy, Docker и локальный агент. Открой инструкцию, получи код попытки и верни квитанцию после проверки. Дата в журнале подтвердит зачёт.</p>
+      {lesson.labIds.map(id=><Link key={id} to={"/labs?task="+id}>{labName(id)}</Link>)}
+    </aside>}
     <TopicLink lesson={lesson.id}/>
     {lesson.practiceTasks.map((t,index)=><Quiz key={t.id} number={index+1} task={t} lesson={lesson}/>)}
     <p>Вопрос для собеседования · {lesson.interviewQuestions[0]}</p>

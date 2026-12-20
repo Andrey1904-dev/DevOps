@@ -1,6 +1,6 @@
 import { chromium,webkit,expect } from "@playwright/test";
 import topics from "./content/service-route.json" with {type:"json"};
-const base="http://127.0.0.1:4183/DevOps/";
+const base=process.argv.includes("--explanations")?"http://127.0.0.1:4186/DevOps/":"http://127.0.0.1:4183/DevOps/";
 for(const engine of [chromium,webkit]){
  const browser=await engine.launch();
  try{
@@ -17,6 +17,9 @@ for(const engine of [chromium,webkit]){
  await expect(p.locator('.r1-reader h1')).toHaveText('Первое собеседование');await fit();
  await link('Далее').click();await link('Далее').click();
  await expect(p.locator('.worked')).toBeVisible();await fit();
+ await expect(p.locator('.worked pre')).toContainText('GET /version');
+ await expect(p.locator('.worked')).toContainText('временной недоступности');
+ await expect(p.locator('.worked')).toContainText('причину установить нельзя');
  if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/'+width+'.png'});
  await btn('Далее').click();
  const t=topics[0],wrong=t.choices[3];
@@ -34,6 +37,16 @@ for(const engine of [chromium,webkit]){
  await check.click();await expect(p.getByRole('alert')).toContainText('Введи ответ');
  await input.fill('X');await check.click();await expect(p.getByRole('alert')).toContainText('формат');
  await input.fill('Z7 100');await check.click();await expect(p.getByRole('alert')).toContainText(phase===2?'не совпало':'не подтверждён');
+ if(phase===2){
+   await btn("Подсказка").click();
+   await expect(p.getByText(t.nudge,{exact:true})).toBeVisible();
+   await expect(p.getByText(t.hint,{exact:true})).toHaveCount(0);
+   await btn("Ещё подсказка").click();
+   await expect(p.getByText(t.hint,{exact:true})).toBeVisible();
+ }else{
+   await expect(btn("Подсказка")).toHaveCount(0);
+   await expect(p.getByText(t.hint,{exact:true})).toHaveCount(0);
+ }
  await input.fill(example[1]);await check.click();
  }
  await p.getByRole('heading',{name:'Зачёт за мини-экзамен'}).waitFor();
