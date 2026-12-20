@@ -117,7 +117,7 @@ try {
       await d.evaluate(
         (x) =>
           x.scrollWidth <= x.clientWidth &&
-          document.documentElement.scrollWidth <= innerWidth,
+          document.documentElement.scrollWidth <= window.innerWidth,
       ),
     ).toBe(true);
     await expect(d).not.toContainText("Из аккаунта");
@@ -200,7 +200,7 @@ try {
     }
     await route.continue();
   });
-  await q.evaluate(() => window.dispatchEvent(new Event("online")));
+  await q.evaluate(() => window.dispatchEvent(new window.Event("online")));
   await expect(d.locator(".sync-status")).toHaveText("Сохранено");
   const current = await table(ca).select().single();
   expect(attempts).toBeGreaterThanOrEqual(2);
