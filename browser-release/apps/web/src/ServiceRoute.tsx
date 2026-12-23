@@ -3,7 +3,7 @@ import {useNavigationType} from "react-router-dom";
 import {study} from "./telegram";
 import {account} from "./session";
 import {useProgress} from "./PortShift";
-import {story,missions,readBookmark,bookmarkKey,type Progress} from "../../../../packages/nexus-r1/model";
+import {story,labsFor,missions,readBookmark,bookmarkKey,type Progress} from "../../../../packages/nexus-r1/model";
 import {profileKey} from "../../../../packages/nexus-r1/profileKeys";
 import { JuniorLinks } from "./Junior";
 import { trainingFiles, hasEvidence } from "./TrainingFiles";
@@ -16,9 +16,6 @@ import lessons from "../../../content/lessons/index.json";
 import { db } from "./storage";
 
 import {labName, Practice, useProofs} from "./Proof";
-function TopicPractice({lesson}:{lesson:string}){
-  return <Practice ids={lessons.find(l=>l.id===lesson)?.labIds ?? []}/>;
-}
 const labels = ["Теория", "Мини-тест", "Практика", "Экзамен"];
 const key = (id: string) => "workshop:v1:" + id;
 type Topic = (typeof topics)[number];
@@ -171,8 +168,8 @@ export function TopicList() {
         <p>Все разборы пройдены. Настоящий сервис запускается отдельно на своём компьютере.</p>
       )}
       <p>Материалы каталога доступны из каждого разбора. После блока открой нужное задание по названию. Рядом есть ссылка на урок для подготовки. Без Docker можно продолжить разборы, практический зачёт останется открытым.</p>
-      <p><Link to="/labs">Как перейти к локальной практике Linux</Link></p>
-      <p>В браузере — 42 мини-темы. В полной Academy на Маке — 20 лабораторий и 9 заданий Junior в соответствующих блоках. Номера заданий совпадают с локальной версией. Для каждого указаны среда и способ проверки. Квитанции Junior учитываются отдельно. Прогресс хранится раздельно, возвращайся на Pages в этот же профиль.</p>
+      <p><Link to="/labs#setup-windows">Подготовить Windows и WSL2</Link> · <Link to="/labs#setup-mac">Подготовить Mac</Link></p>
+      <p>Все 42 миссии доступны в браузере. Для 20 лабораторий нужны Docker и локальный агент на Windows с WSL2 Ubuntu или Mac. У девяти занятий Junior свои условия, их квитанции учитываются отдельно и требуют полной установки Junior.</p>
       <BlockProgress />
     </section>
   );
@@ -180,6 +177,8 @@ export function TopicList() {
 
 export function FilePreparation() {
   return <p>Перед первой файловой лабораторией «{labName("first-day-files")}» пройди по порядку{" "}
+    <Link to="/lesson/terminal-basics">работу в терминале</Link>,{" "}
+    <Link to="/lesson/linux-navigation">навигацию</Link>,{" "}
     <Link to="/lesson/files-create">создание файлов и каталогов</Link>,{" "}
     <Link to="/lesson/files-copy-move">копирование и перемещение</Link>, затем{" "}
     <Link to="/lesson/files-read-delete">чтение и безопасное удаление</Link>.
@@ -207,6 +206,7 @@ export function BlockProgress({ interview = false }: { interview?: boolean }) {
     {blocks.map((block, number) => {
       const items = topics.map((topic, index) => ({ topic, index }))
         .filter(({topic}) => block.topics.includes(topic.id));
+      const chapterLabs = labsFor(story.chapters[number]).map(l=>l.id);
       const missing = items.filter(({index}) => data.steps[index] !== 4);
       const lesson = lessons.find(l => l.id === block.question)!;
       return <section id={"block-" + block.topics.at(-1)} key={block.question}>
@@ -215,14 +215,14 @@ export function BlockProgress({ interview = false }: { interview?: boolean }) {
         <strong>Разборы · {items.length - missing.length} из {items.length}</strong>
         <ol>
           {items.map(({topic, index}) => <li key={topic.id} aria-current={index === data.pending[0] ? "step" : undefined}>
-            <Link to={"/workshop/" + topic.id}>{topic.title}</Link> · {topic.minutes} мин · {labels[data.steps[index]] ?? "экзамен сдан"}<TopicPractice lesson={topic.lesson}/>
+            <Link to={"/workshop/" + topic.id}>{topic.title}</Link> · {topic.minutes} мин · {labels[data.steps[index]] ?? "экзамен сдан"}<Practice ids={story.labs.filter(l=>l.topic===topic.id).map(l=>l.id)}/>
           </li>)}
         </ol>
         <JuniorLinks after={block.topics.at(-1)!} />
-        {block.labs.length > 0 && <>
+        {chapterLabs.length > 0 && <>
           <Link to="/labs">О локальной практике</Link>
-          {block.labs.includes("first-day-files") && <FilePreparation />}
-          <ul>{block.labs.map(id => {
+          {chapterLabs.includes("first-day-files") && <FilePreparation />}
+          <ul>{chapterLabs.map(id => {
             const source = lessons.find(l => l.labIds.includes(id))!;
             return <li key={id}><LabLink id={id} /> · {passed.has(id) ? "Практика зачтена" : "нужна практика"} ·{" "}
               <Link to={"/lesson/" + source.id} aria-label={"Урок к заданию «" + labName(id) + "»"}>Урок</Link></li>;
@@ -334,7 +334,7 @@ export function MiniTopic({ topic }: { topic: Topic }) {
   const mission=missions[pos];
   const chapter=story.chapters.find(c=>c.missions.includes(mission))!;
   const linked=story.labs.filter(l=>l.topic===topic.id);
-  const missing=story.labs.find(l=>chapter.missions.some(m=>m.topic===l.topic)&&!progress?.labs.has(l.id));
+  const missing=labsFor(chapter).find(l=>!progress?.labs.has(l.id));
   const after=chapter.scenes.find(s=>s.kind==="out")!;
   const previous=pos?"/workshop/"+topics[pos-1].id:"/port-shift?scene=4-in";
   return (
@@ -353,7 +353,8 @@ export function MiniTopic({ topic }: { topic: Topic }) {
         <>
           <p>{topic.why}</p>
           <div className="worked"><h3>Разберём пример</h3>
-          {topic.sample&&<pre>{topic.sample}</pre>}<p>{topic.example}</p></div>
+          {topic.sample&&<pre>{topic.sample}</pre>}<p>{topic.example}</p>
+          <p>Пример записи ответа · <code>{topic.format}</code></p></div>
           {topic.reference&&<details><summary>Справка · {topic.reference.title}</summary><p>{topic.reference.body}</p></details>}
           <div className="mission-actions"><Link to={previous}>← Вернуться назад</Link>
           <button className="button primary" disabled={busy} onClick={advance}>Далее</button></div>
@@ -400,7 +401,7 @@ export function MiniTopic({ topic }: { topic: Topic }) {
               }
             }
             if (topic.files && !hasEvidence(topic.id, output, phase === 3 ? submitted : example[1], phase === 3)) {
-              setFeedback(phase === 2 && output
+              setFeedback(phase === 3 && output ? "Вывод не подтверждает результат. Перепроверь его или вернись к практике." : phase === 2 && output
                 ? "Вывод пока не подходит для проверки. Сверь команду и путь с заданием. Если нужно, открой подсказку."
                 : "Сначала получи вывод для задания в учебном терминале.");
               return;
@@ -414,14 +415,14 @@ export function MiniTopic({ topic }: { topic: Topic }) {
         >
           <p>
             {phase === 2
-              ? <span role="status">Практика в браузере. Достаточно данных ниже. Верный результат откроет самостоятельный экзамен.</span>
+              ? <span role="status">Практика в браузере. {topic.files?"Получи данные командой в поле ниже.":"Используй данные ниже."} Верный результат откроет самостоятельный экзамен.</span>
               : "Новый случай в браузере. Реши самостоятельно. Верный результат даст зачёт за мини-экзамен."}
           </p>
           <pre>{example[0]}</pre>
           {topic.files && (
             <>
               <p>Учебный терминал в браузере. Введи команду и нажми Enter.
-                Сначала получи нужный вывод, затем отправь ответ в том же поле. Терминал Mac и Ubuntu здесь не нужны.</p>
+                Сначала получи нужный вывод, затем отправь ответ в том же поле. Команды работают только с учебными данными. Переход на другой этап очищает вывод.</p>
               <output style={{ whiteSpace: "pre-wrap" }}>{output}</output>
             </>
           )}
@@ -448,7 +449,7 @@ export function MiniTopic({ topic }: { topic: Topic }) {
           </>}
           {feedback&&<p ref={alert} tabIndex={-1} role="alert" className="error-box">{feedback}</p>}
           <div className="mission-actions">
-            <button type="button" disabled={busy} onClick={()=>show(phase-1)}>← Вернуться назад</button>
+            <button type="button" disabled={busy} onClick={()=>show(phase-1)}>{phase===3?"← Вернуться к практике":"← Вернуться назад"}</button>
             <button type="submit" className="button primary" disabled={busy}>{isCommand?"Выполнить":"Проверить результат"}</button>
           </div>
         </form>
@@ -470,6 +471,7 @@ export function MiniTopic({ topic }: { topic: Topic }) {
            block&&progress?.current.number===7?<Link className="button primary" to="/labs#final-proof">Финал и защита</Link>:
            block?<Link className="button primary" to={"/port-shift?chapter="+(progress?.current.number??1)+"#chapter"}>Что осталось до итогов</Link>:
            <Link className="button primary" to={next?"/workshop/"+next.id:"/workshop"}>Далее · {next?.title??"Карта"}</Link>}</div>
+          {block&&!missing&&next&&<p><Link to={"/workshop/"+next.id}>К следующей миссии · {next.title}</Link></p>}
           {block&&missing&&next&&<p><Link to={"/workshop/"+next.id}>Продолжить в браузере · {next.title}</Link>. Для завершения главы вернись к практике.</p>}
 
         </>

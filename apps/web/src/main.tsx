@@ -1,3 +1,4 @@
+import LabSetup from "./LabSetup";
 import labNames from "../../../browser-release/content/lab-names.json";
 import { Defense } from "./Defense";
 import { TopicList, TopicPage, TopicLink } from "./ServiceRoute";
@@ -1185,9 +1186,9 @@ function LessonTask({
                     )}
                   </p>
                   <p>
-                    {result || hint === 4
+                    {result || (hint === 4 && !lesson.id.endsWith("-exam"))
                       ? task.explanation
-                      : "Сравните варианты с моделью из урока. Можно запросить последовательные подсказки и попробовать снова."}
+                      : lesson.id.endsWith("-exam") ? "Вернитесь к теории и повторите разбор самостоятельно." : "Сравните варианты с моделью из урока. Можно запросить последовательные подсказки и попробовать снова."}
                   </p>
                   {result && (
                     <p>
@@ -1230,7 +1231,7 @@ function LessonTask({
                   )}
                 </div>
               )}
-              <div className="hint-area">
+              {!lesson.id.endsWith("-exam") && <div className="hint-area">
                 <h3>
                   <Lightbulb size={18} />
                   Подсказки · {hint} / 4
@@ -1265,7 +1266,7 @@ function LessonTask({
                   Максимальный уровень помощи сохраняется в попытке. После
                   разбора нужна новая самостоятельная задача.
                 </small>
-              </div>
+              </div>}
             </>
           ) : (
             <>
@@ -1634,7 +1635,7 @@ function Labs() {
         <div className="requirements">
           <div>
             <CheckCircle2 size={18} />
-            <span>Mac с Apple Silicon и Docker</span>
+            <span>Windows с WSL2 Ubuntu или Mac · Docker для Linux</span>
           </div>
           <div>
             <ShieldCheck size={18} />
@@ -1645,7 +1646,8 @@ function Labs() {
             <span>Локальный интерфейс и проверка результата</span>
           </div>
         </div>
-        <h3>Запуск из каталога проекта</h3>
+        <LabSetup/>
+        <h3>Запуск из каталога проекта · Bash в WSL2 или Терминал Mac</h3>
         <pre>
           <code>npm run agent</code>
         </pre>

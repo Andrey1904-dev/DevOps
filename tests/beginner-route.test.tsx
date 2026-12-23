@@ -102,7 +102,8 @@ it("walks every short topic through its own exam before the terminal exercise", 
   for (const [i, t] of topics.entries()) {
     await screen.findByRole("heading", { name: t.title });
     await screen.findByText(t.why);
-    await screen.findByText(t.example, { exact: false });
+    // Keep the line breaks in logs and match the complete example verbatim.
+    await screen.findByText(t.example, { normalizer: (text) => text });
     fireEvent.click(await screen.findByText("Дальше · Мини-тест"));
     await screen.findByText(t.question);
     if (t.id === "logs") {

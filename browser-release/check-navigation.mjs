@@ -3,13 +3,14 @@ import { chromium, webkit, expect } from "@playwright/test";
 import lessons from "./content/lessons/index.json" with { type: "json" };
 import guides from "./content/junior.json" with { type: "json" };
 
-const base = "http://127.0.0.1:4183/DevOps/";
+const base = process.argv.includes("--explanations") ? "http://127.0.0.1:4186/DevOps/" : "http://127.0.0.1:4183/DevOps/";
 for (const engine of [chromium, webkit]) {
   const browser = await engine.launch({ headless: true });
   try {
     const page = await browser.newPage({
       viewport: { width: 375, height: 812 },
     });
+    await page.route("**/*",route=>route.request().url().startsWith(base) ? route.continue() : route.abort());
     page.setDefaultTimeout(6000);
     const lesson = lessons.find((l) => l.id === "it-basics");
     const first = lesson.practiceTasks[0];

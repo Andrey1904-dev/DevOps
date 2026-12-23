@@ -1,3 +1,4 @@
+import LabSetup from "../../../../apps/web/src/LabSetup";
 import {startSync,changed} from "./progress";
 import {study} from "./telegram";
 import {account} from "./session";
@@ -32,13 +33,14 @@ function Local(){
   const guide=guides.find(g=>String(g.id)===params.get("junior"));
   if(guide)return <JuniorGuide guide={guide} part={params.get("part")}/>;
   return <article className="reading panel">
-    <span className="kicker">NEXUS · Практика</span><h1>Лаборатории на Mac</h1>
-    <p>На сайте ты получаешь код и возвращаешь результат. Стенд работает в Docker на Маке. Поле учебных команд в миссии для этого не подходит.</p>
+    <span className="kicker">NEXUS · Практика</span><h1>Лаборатории на Windows и Mac</h1>
+    <p>На Pages ты получаешь код и возвращаешь результат. Стенд работает в Docker на твоём компьютере. Поле учебных команд в миссии для этого не подходит.</p>
+    <LabSetup/>
     <p><Link to="/workshop">Все миссии и подготовка</Link> · <Link to="/workshop#junior-final">Выпускные работы</Link> · <a href="#final-proof">Защита</a></p>
     <Proof key={search} context={task => <PortContext task={task}/>}/>
     <section id="final-proof">
       <h2>Финал и портфель</h2>
-      <p>Самостоятельный инцидент проходит на Маке. В локальной Academy открой «Практикум NEXUS» и перейди к финалу. Для выпуска и отката выбери соответствующее задание в «Моей практике» выше.</p>
+      <p>Для инцидента нужны обе квитанции задания №7 из отдельной полной установки Junior. Публичный main не содержит этого стенда. Для выпуска и отката выбери соответствующее задание в «Моей практике» выше.</p>
       <p><Link to="/labs?junior=9">Условия защиты и пробного интервью</Link></p>
       <Defense notes={db.settings} pages/>
     </section>
@@ -117,9 +119,10 @@ function Lesson({lesson}:{lesson:LessonData}){
     <details><summary>Чему научишься</summary><ul>{lesson.learningObjectives.map(o=><li key={o}>{o}</li>)}</ul></details>
     <p>Пример можно разобрать прямо здесь. Выбери ответ и нажми «Проверить ответ». Успех сохранится в этом профиле.</p>
     {lesson.labIds.length>0&&<aside className="brief">
-      <p>Практика проверяется отдельно на Маке. Понадобятся полная Academy, Docker и локальный агент. Открой инструкцию, получи код попытки и верни квитанцию после проверки. Дата в журнале подтвердит зачёт.</p>
+      <p>Практика проверяется отдельно на Windows с WSL2 Ubuntu или на Mac. Понадобятся Docker и локальный агент. Открой инструкцию, получи код попытки и верни квитанцию после проверки. Дата в журнале подтвердит зачёт.</p>
       {lesson.labIds.map(id=><Link key={id} to={"/labs?task="+id}>{labName(id)}</Link>)}
     </aside>}
+    {lesson.id==="linux-workspace"&&<Link to="/labs">Подготовка Windows и Mac</Link>}
     <TopicLink lesson={lesson.id}/>
     {lesson.practiceTasks.map((t,index)=><Quiz key={t.id} number={index+1} task={t} lesson={lesson}/>)}
     <p>Вопрос для собеседования · {lesson.interviewQuestions[0]}</p>
@@ -135,6 +138,10 @@ function Topic(){const {id}=useParams();return <TopicPage id={id}/>}
 function App(){
  const {pathname,hash,search}=useLocation();
  useEffect(()=>{
+   if(pathname.startsWith("/labs") && (hash==="#setup-windows" || hash==="#setup-mac")){
+     const guide=document.getElementById(hash.slice(1));
+     if(guide instanceof HTMLDetailsElement){guide.open=true;guide.scrollIntoView();return;}
+   }
    const task = new URLSearchParams(search).get("task");
    const section = pathname.startsWith("/lesson/") && task ? document.getElementById("task-"+task) : null;
    if(section) section.scrollIntoView();

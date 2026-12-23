@@ -1,0 +1,6 @@
+# Linux entrypoints and byte-for-byte lab fixtures must survive Windows checkout.
+labs/** text=auto eol=lf
+content/** text=auto eol=lf
+browser-release/content/** text=auto eol=lf
+*.sh text eol=lf
+*.command text eol=lf

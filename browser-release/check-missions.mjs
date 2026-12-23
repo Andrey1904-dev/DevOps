@@ -6,7 +6,8 @@ for(const engine of [chromium,webkit]){
  try{
  const width=engine===webkit?375:1440;
  const p=await browser.newPage({viewport:{width,height:850}});
- p.setDefaultTimeout(4000);
+ await p.route("**/*",route=>route.request().url().startsWith(base) ? route.continue() : route.abort());
+    p.setDefaultTimeout(4000);
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
  const btn=name=>p.getByRole('button',{name,exact:true});
  const link=name=>p.getByRole('link',{name,exact:true});

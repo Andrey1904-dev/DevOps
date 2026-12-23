@@ -4,7 +4,12 @@ import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import { platform, arch, totalmem } from "node:os";
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
-const npm = process.platform === "win32" ? "npm.cmd" : "npm";
+// npm supplies the CLI path to package scripts. Execute it with this Node
+// on Windows too, without passing a .cmd shim to execFile or invoking a shell.
+const npm = process.env.npm_execpath;
+const runNpm = (args, options) => npm
+  ? run(process.execPath, [npm, ...args], options)
+  : run("npm", args, options);
 const run = (name, args, options = {}) =>
   execFileSync(name, args, { cwd: root, stdio: "inherit", ...options });
 const output = (name, args) =>
@@ -30,7 +35,7 @@ function doctor(requireDocker = false) {
     return process.version;
   });
   check("npm", () => {
-    const version = output(npm, ["--version"]);
+    const version = String(runNpm(["--version"], { stdio: "pipe", timeout: 15000 })).trim();
     if (Number(version.split(".")[0]) !== 11)
       throw new Error("Нужен npm11 из Node24");
     return version;
@@ -42,6 +47,7 @@ function doctor(requireDocker = false) {
       const info = JSON.parse(
         output("docker", ["info", "--format", "{{json .}}"]),
       );
+      if (info.OSType !== "linux") throw new Error("Нужны Linux-контейнеры");
       if (!["aarch64", "arm64", "x86_64", "amd64"].includes(info.Architecture))
         throw new Error(
           "Архитектура Docker не проверена: " + info.Architecture,
@@ -64,8 +70,8 @@ try {
   if (action === "doctor") doctor(process.argv.includes("--docker"));
   else if (action === "setup") {
     doctor();
-    run(npm, ["ci"]);
-    run(npm, ["run", "validate-content"]);
+    runNpm(["ci"]);
+    runNpm(["run", "validate-content"]);
   } else if (action === "labs:build") {
     doctor(true);
     run("docker", [
@@ -88,7 +94,7 @@ try {
   } else if (action === "labs:stop" || action === "labs:clean") {
     if (action === "labs:clean" && !process.argv.includes("--confirm"))
       throw new Error(
-        "Очистка удаляет только временные данные двух лабораторий. Для подтверждения: npm run labs:clean -- --confirm",
+        "Очистка удаляет только временные данные перечисленных одиночных стендов. Для подтверждения: npm run labs:clean -- --confirm",
       );
     for (const [name, id] of [
       ["devops-academy-identity-report","identity-report"],
@@ -129,7 +135,7 @@ try {
       );
     }
     console.log(
-      "Для остановки приложения и агента нажмите Control+C в их окнах. Автоматически чужие процессы не завершаются.",
+      "Стенды site-recovery, Compose и Registry заверши отдельно в агенте. Для остановки приложения и агента нажмите Control+C в их окнах. Автоматически чужие процессы не завершаются.",
     );
   } else throw new Error("Неизвестная команда локального окружения");
 } catch (e) {

@@ -1,6 +1,7 @@
 """Build and distribute a tiny, runnable image inside the isolated lab network."""
 import gzip,hashlib,io,json,sys,tarfile,urllib.request
 from pathlib import Path
+from oci_arch import architecture
 BASE='http://registry:5000/v2/nexus'
 
 def sha(data):return 'sha256:'+hashlib.sha256(data).hexdigest()
@@ -20,7 +21,7 @@ with tarfile.open(fileobj=layer_io,mode='w') as archive:
  info=tarfile.TarInfo('bin/busybox');info.mode=0o755;info.size=len(binary);info.mtime=0
  archive.addfile(info,io.BytesIO(binary))
 raw=layer_io.getvalue();layer=gzip.compress(raw,mtime=0)
-config=encode({'architecture':'arm64','os':'linux','config':{'Entrypoint':['/bin/busybox','echo','NEXUS image accepted']},'rootfs':{'type':'layers','diff_ids':[sha(raw)]},'history':[{'created_by':'NEXUS isolated registry exercise'}]})
+config=encode({'architecture':architecture(),'os':'linux','config':{'Entrypoint':['/bin/busybox','echo','NEXUS image accepted']},'rootfs':{'type':'layers','diff_ids':[sha(raw)]},'history':[{'created_by':'NEXUS isolated registry exercise'}]})
 for blob in [config,layer]:upload(blob)
 manifest=encode({'schemaVersion':2,'mediaType':'application/vnd.oci.image.manifest.v1+json','config':descriptor('application/vnd.oci.image.config.v1+json',config),'layers':[descriptor('application/vnd.oci.image.layer.v1.tar+gzip',layer)]})
 with request(BASE+'/manifests/exercise','PUT',manifest,{'Content-Type':'application/vnd.oci.image.manifest.v1+json'}) as response:

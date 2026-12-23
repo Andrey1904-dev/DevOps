@@ -179,7 +179,7 @@ export function MiniTopic({ topic }: { topic: Topic }) {
       {phase === 0 && (
         <>
           <p>{topic.why}</p>
-          <p>
+          <p style={{whiteSpace:"pre-line"}}>
             <strong>Пример. </strong>
             {topic.example}
           </p>

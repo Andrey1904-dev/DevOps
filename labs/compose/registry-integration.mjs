@@ -20,7 +20,7 @@ try{
  writeFileSync(join(directory,'image.tar'),archive);
  docker(['load','-i',join(directory,'image.tar')]);loaded=true;
  assert.equal(docker(['run','--rm','--network','none','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--user','1000:1000','--memory','64m','--pids-limit','8',image]).trim(),'NEXUS image accepted');
- console.log('PASS real OCI image config/layer/manifest push and digest pull, Docker load and isolated ARM64 execution');
+ console.log('PASS real OCI image config/layer/manifest push and digest pull, Docker load and isolated execution');
 }finally{
  try{compose(['down','--remove-orphans'])}finally{if(loaded)docker(['image','rm',image]);rmSync(directory,{recursive:true,force:true})}
 }

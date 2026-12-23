@@ -250,7 +250,7 @@ function ChapterCard({
       </ol>
       {required.length > 0 && (
         <section>
-          <h3>Лаборатории · Mac и Docker</h3>
+          <h3>Лаборатории · Docker на Windows или Mac</h3>
           <p>
             Для зачёта главы нужны квитанции. Посмотри <Link to="/workshop">подготовку к работе</Link>.
           </p>
